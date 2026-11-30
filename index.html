@@ -257,7 +257,7 @@ details .stack{margin-top:10px}
 </div>
 <script>
 "use strict";
-const APP_VERSION=20;
+const APP_VERSION=21;
 /* ---------- data ---------- */
 const CAT_DEF={
  "מזרחי וים תיכוני":["Bouzouki and Darbuka Intro","Electric Bouzouki Solo","Big Hafla Ending"],
@@ -762,7 +762,12 @@ function renderBlocks(){
       const step=function(d){b.rep=Math.min(4,Math.max(1,(b.rep||1)+d));num.textContent=String(b.rep);refreshOut();};
       const row=el("div",{cls:"row"},[el("span",{text:"כמה פעמים לשיר"}),mk("−","פעם אחת פחות",function(){step(-1);}),num,mk("+","פעם אחת יותר",function(){step(1);})]);
       const nkb=el("button",{type:"button",cls:"chip","aria-pressed":String(b.id===nikId),text:"ניקוד ידני"});
-      nkb.addEventListener("click",function(){nikId=nikId===b.id?null:b.id;renderBlocks();if(nikId!==null){const t=nikTa();if(t){t.setSelectionRange(0,0);nikSelect();}}});
+      nkb.addEventListener("click",function(){
+        const old=$("text"+b.id);let s=0,e=0;
+        if(old&&lastCur&&lastCur.id===b.id){s=old.selectionStart;e=old.selectionEnd;}
+        nikId=nikId===b.id?null:b.id;renderBlocks();
+        if(nikId!==null){const t=nikTa();if(t){t.focus();t.setSelectionRange(s,e);nikSelect();lastCur={id:b.id,pos:e};}}
+      });
       row.appendChild(nkb);
       if(b.type==="chorus"){
         const hb=el("button",{type:"button",cls:"chip","aria-pressed":String(!!b.half),text:"חצי פזמון"});
@@ -839,6 +844,27 @@ function nikWord(){
   mk("הסר מהמילון","הסר את המילה מהמילון האישי",function(){
     const bw=bareOf(nikWord());
     if(bw&&DICT[bw]){delete DICT[bw];saveDict();refreshOut();msg.textContent="הוסר מהמילון: "+bw+".";}else msg.textContent="המילה הזו לא נמצאת במילון.";
+  },"txt");
+  mk("נקד את המילה עם דיקטה","נקד רק את המילה המסומנת בעזרת דיקטה",async function(){
+    const ta=nikTa();if(!ta)return;const v=ta.value,c=nikCluster(ta);if(!c){msg.textContent="בחר קודם מילה.";return;}
+    const inW=function(ch){return isHeb(ch)||isMark(ch);};
+    let a=c[0],z=c[1];while(a>0&&inW(v.charAt(a-1)))a--;while(z<v.length&&inW(v.charAt(z)))z++;
+    const ls=v.lastIndexOf("\n",a-1)+1;let le=v.indexOf("\n",z);if(le<0)le=v.length;
+    const line=v.slice(ls,le),target=bareOf(v.slice(a,z));
+    const wre=/[א-ת][ְ-ׇא-ת]*/g;
+    let m,idx=-1,n=0;while((m=wre.exec(line))){if(ls+m.index===a)idx=n;n++;}
+    msg.textContent="מנקד את המילה "+target+"…";
+    const genre=S.mode==="torani"?"rabbinic":"modern";
+    const ask=async function(text){let err=null;for(const u of (dictaUrl?[dictaUrl]:DICTA)){try{const r=await dictaCall(u,text,genre);dictaUrl=u;return r;}catch(e){err=e;}}throw err||new Error("אין תשובה");};
+    try{
+      const rw=(await ask(bareOf(line))).match(wre)||[];
+      let w=(idx>=0&&rw[idx]&&bareOf(rw[idx])===target)?rw[idx]:(rw.find(function(x){return bareOf(x)===target;})||"");
+      if(!w){const one=(await ask(target)).match(wre)||[];w=one[0]||"";}
+      if(!w||w===bareOf(w)){msg.textContent="דיקטה לא החזיר ניקוד למילה הזו. נקד אותה ידנית.";return;}
+      if(ta.value!==v){msg.textContent="הטקסט השתנה בינתיים. נסה שוב.";return;}
+      ta.value=v.slice(0,a)+w+v.slice(z);ta.focus();ta.setSelectionRange(a,a);nikSelect();nikSync(ta);
+      msg.textContent="נוקד: "+w+". אפשר לתקן אות־אות או לשמור למילון.";
+    }catch(e){msg.textContent="לא הצלחתי להתחבר לדיקטה ("+(e&&e.message?e.message:"אין חיבור")+").";}
   },"txt");
   nikPanel.appendChild(msg);
   nikPanel.addEventListener("pointerdown",function(e){e.preventDefault();});
