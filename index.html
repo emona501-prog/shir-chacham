@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שיר חכם</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#a81c63">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700;900&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* layout: one column, four numbered steps (words, style, text fitting, copy), sticky jump bar */
+:root{
+  --bg:#f2f0f7; --surface:#ffffff; --ink:#1d1830; --muted:#665f7d; --line:#d9d4e6;
+  --accent:#a81c63; --accent-ink:#ffffff; --tag:#0b6a70; --soft:#ece8f4; --warn:#b04a00;
+  --f-display:"Frank Ruhl Libre","David","Times New Roman",serif;
+  --f-body:"Heebo","Arial Hebrew","Arial",sans-serif;
+  --f-lyr:"Noto Sans Hebrew","Arial Hebrew","Arial",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14111e; --surface:#1f1b2d; --ink:#ece8f6; --muted:#a59eba; --line:#383249;
+    --accent:#f26aa6; --accent-ink:#22081a; --tag:#62d3d6; --soft:#2a2540; --warn:#ffb169;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14111e; --surface:#1f1b2d; --ink:#ece8f6; --muted:#a59eba; --line:#383249;
+  --accent:#f26aa6; --accent-ink:#22081a; --tag:#62d3d6; --soft:#2a2540; --warn:#ffb169;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px 96px}
+header{padding:22px 0 10px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--f-display);font-weight:900;font-size:34px;margin:0;line-height:1.1}
+header p{margin:0;color:var(--muted)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;display:flex;gap:6px;overflow-x:auto}
+nav a{flex:1 0 auto;text-align:center;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:500;white-space:nowrap}
+nav a b{color:var(--accent);margin-inline-end:4px}
+section{margin-top:22px;scroll-margin-top:60px}
+h2{font-family:var(--f-display);font-size:24px;font-weight:700;margin:0 0 10px;display:flex;align-items:center;gap:10px;text-wrap:balance}
+h2 .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-family:var(--f-body);font-size:15px;font-weight:700;flex:none}
+.hint{color:var(--muted);font-size:14px;margin:0 0 10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row > .grow{flex:1 1 140px;min-width:0}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:500}
+select,input[type=text],input[type=number],textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:88px;line-height:1.7}
+textarea.he,.out.he,input.he{font-family:var(--f-lyr);font-size:19px}
+.ltr{direction:ltr;text-align:left}
+select:focus-visible,input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 12px;font-weight:500}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+button.ghost{background:transparent}
+button.icon{padding:6px 10px;min-width:38px}
+button:disabled{opacity:.55;cursor:default}
+.block{border-inline-start:4px solid var(--line)}
+.block[data-type=chorus]{border-inline-start-color:var(--accent)}
+.block[data-type=inst]{border-inline-start-color:var(--tag)}
+.block[data-type=hype]{border-inline-start-color:var(--warn)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border-radius:999px;padding:7px 13px;font-size:14px}
+.chip.new{border-style:dashed}
+.audit{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.audit li{padding:6px 10px;border-radius:8px;background:var(--soft);border-inline-start:4px solid var(--tag)}
+.audit li.warn{border-inline-start-color:var(--warn);font-weight:500}
+.bar{position:fixed;inset-inline:0;bottom:0;z-index:6;display:flex;gap:8px;padding:8px 12px;background:var(--surface);border-top:1px solid var(--line)}
+.bar button{flex:1 1 0;min-width:0;padding:9px 4px;font-size:14px}
+.bar .haswarn{border-color:var(--warn);color:var(--warn)}
+.nik{display:flex;flex-wrap:wrap;gap:6px}
+.nik button{font-family:var(--f-lyr);font-size:24px;min-width:48px;padding:4px 8px;line-height:1.5}
+.nik button.txt{font-family:var(--f-body);font-size:14px;padding:9px 10px}
+.sheet{position:fixed;inset-inline:0;bottom:60px;z-index:7;background:var(--surface);border-top:2px solid var(--warn);padding:12px;max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.sheet[hidden]{display:none}
+.audit li.warn{cursor:pointer}
+.repn{min-width:22px;text-align:center;font-size:18px;font-variant-numeric:tabular-nums}
+.block.active{outline:2px solid var(--accent);outline-offset:1px}
+.chip[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;border:0;border-radius:0;background:var(--surface);padding:10px 6px;font-size:14px}
+.seg button + button{border-inline-start:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:15px}
+.check input{margin-top:5px;accent-color:var(--accent);width:17px;height:17px;flex:none}
+.check small{color:var(--muted);display:block}
+.out{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;line-height:1.8}
+.out.he{unicode-bidi:plaintext;text-align:start}
+.count{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.count.over{color:var(--warn);font-weight:700}
+.note{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px}
+.note b{color:var(--accent)}
+.status{font-size:14px;color:var(--muted);min-height:21px}
+details summary{cursor:pointer;font-weight:500}
+details .stack{margin-top:10px}
+.q{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.q button{font-family:var(--f-lyr);font-size:19px;padding:4px 12px}
+.q button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>שיר חכם</h1>
+    <p>מכין את השיר שלך להדבקה בסונו · גרסה <span id="ver"></span> <button id="btnUpd" class="ghost" type="button" style="padding:2px 8px;font-size:13px">בדוק עדכון</button></p>
+    <button id="btnReset" type="button" style="margin-inline-start:auto">שיר חדש / נקה הכל</button>
+  </header>
+  <div id="updBar" class="note" hidden>
+    <div id="updText"></div>
+    <button id="updNow" class="primary" type="button" style="margin-top:8px">עדכן עכשיו</button>
+  </div>
+  <nav aria-label="שלבים">
+    <a href="#words"><b>1</b>מילים</a>
+    <a href="#style"><b>2</b>סגנון</a>
+    <a href="#fit"><b>3</b>התאמה</a>
+    <a href="#copy"><b>4</b>העתקה</a>
+  </nav>
+
+  <section id="words">
+    <h2><span class="n">1</span>המילים והמבנה</h2>
+    <div id="exampleNote" class="note" hidden>זה שיר לדוגמה. <button id="btnNew" class="ghost" type="button">התחל שיר חדש</button></div>
+    <details class="card" id="pasteBox" open>
+      <summary>📋 הדבקת שיר חדש להחלפה</summary>
+      <div class="stack">
+        <textarea id="pasteAll" class="he" rows="7" aria-label="כל המילים של השיר" placeholder="בית 1&#10;המילים של הבית&#10;&#10;פזמון&#10;המילים של הפזמון"></textarea>
+        <p class="hint" style="margin:0">כותרות כמו בית 1, פזמון, גשר, ראפ, מעבר או דרופ הופכות לתגיות באנגלית. "פזמון" לבד, בלי מילים אחריו, מכניס שוב את הפזמון. בלי כותרות, החלוקה לפי שורות ריקות.</p>
+        <button id="btnSplit" class="primary" type="button">חלק את השיר לבד</button>
+      </div>
+    </details>
+    <div id="blocks" class="stack" style="margin-top:10px"></div>
+    <div class="row" style="margin-top:10px">
+      <button type="button" data-add="verse">+ בית</button>
+      <button type="button" data-add="chorus">+ פזמון</button>
+      <button type="button" data-add="bridge">+ גשר</button>
+      <button type="button" data-add="inst">+ קטע אינסטרומנטלי</button>
+      <button type="button" data-add="drop">+ דרופ</button>
+      <button type="button" data-add="hype">+ קריאה לקהל</button>
+      <button type="button" id="btnChorusAgain">הוסף שוב את הפזמון</button>
+    </div>
+    <div id="addStatus" class="status" role="status">חלק חדש נכנס אחרי החלק האחרון שנגעת בו.</div>
+    <details class="card" style="margin-top:10px">
+      <summary>אפקטים וקולות רקע</summary>
+      <div class="stack">
+        <label class="f">סוג<select id="fxCat"></select></label>
+        <div id="fxList" class="chips"></div>
+        <p class="hint" style="margin:0">האפקט נכנס אחרי השורה שבה עמד הסמן. אם עוד לא נגעת בטקסט של אף חלק, הוא נכנס כחלק נפרד.</p>
+      </div>
+    </details>
+    <div class="card" style="margin-top:10px">
+      <label class="check"><input type="checkbox" id="introOn"><span>פתיח אינסטרומנטלי</span></label>
+      <input type="text" id="introTag" class="ltr" aria-label="תגית הפתיח">
+      <input type="text" id="introCue" class="he" style="font-size:17px" aria-label="קריאה בפתיח" placeholder="קריאה בפתיח, למשל: יאללה ידיים באוויר!">
+      <label class="check"><input type="checkbox" id="outroOn"><span>סיום אינסטרומנטלי</span></label>
+      <input type="text" id="outroTag" class="ltr" aria-label="תגית הסיום">
+      <input type="text" id="outroCue" class="he" style="font-size:17px" aria-label="קריאה בסיום" placeholder="קריאה בסיום, למשל: אין ייאוש!">
+      <p class="hint" style="margin:0">[Intro], [Outro] ו־[End] נכנסים תמיד.</p>
+    </div>
+  </section>
+
+  <section id="style">
+    <h2><span class="n">2</span>הסגנון</h2>
+    <div class="card">
+      <label class="f">משפחה<select id="gcat"></select></label>
+      <div id="genres" class="chips"></div>
+      <p class="hint" style="margin:0">מסגרת מקווקוות: סגנון חדש שעוד לא נבדק בסונו.</p>
+      <div class="row">
+        <label class="f grow">קצב (BPM)<input type="number" id="bpm" min="50" max="200" inputmode="numeric"></label>
+        <label class="f grow">קול
+          <select id="vocals">
+            <option value="male">זמר גבר</option>
+            <option value="choir">זמר גבר עם מקהלת גברים</option>
+            <option value="inst">אינסטרומנטלי, בלי שירה</option>
+          </select>
+        </label>
+      </div>
+      <label class="check"><input type="checkbox" id="live"><span>הופעה חיה<small>קהל, מחיאות כפיים וקריאות של הזמר</small></span></label>
+      <div class="f">כלים ואווירה להוספה<div id="addons" class="chips"></div></div>
+      <label class="f">תוספת משלך לסגנון (באנגלית)<input type="text" id="extra" class="ltr" placeholder="Clarinet Solo, Hand Claps"></label>
+    </div>
+  </section>
+
+  <section id="fit">
+    <h2><span class="n">3</span>התאמת הטקסט לסונו</h2>
+    <div class="card">
+      <div class="seg" id="modes" role="group" aria-label="סוג השיר">
+        <button type="button" data-mode="torani">תורני מדוקדק</button>
+        <button type="button" data-mode="modern">מודרני</button>
+        <button type="button" data-mode="rap">ראפ שכונתי</button>
+      </div>
+      <details>
+        <summary>הגדרות ניקוד מתקדמות</summary>
+        <div class="stack">
+      <div class="note">נעשה תמיד: <b>כל</b> נכתב כֹּל · חטפים מוחלפים · ח׳ סופית עם פתח נכתבת אַךְ · שם השם נכתב אַדוֹנַי · טעמי המקרא מוסרים.</div>
+      <label class="check"><input type="checkbox" id="oSegol"><span>סגול הופך לצירה<small>שֶׁל ← שֵׁל, זֶה ← זֵה</small></span></label>
+      <label class="check"><input type="checkbox" id="oSheva"><span>שווא בתחילת מילה הופך לצירה<small>בְּלִבִּי ← בֵּלִבִּי (לא נוגע ב־וְ)</small></span></label>
+      <label class="check"><input type="checkbox" id="oShvaNa"><span>שווא נע באמצע מילה הופך לצירה<small>שׁוֹמְרִים ← שׁוֹמֵרִים. לשירים תורניים</small></span></label>
+      <label class="check"><input type="checkbox" id="oKamatz"><span>קמץ הופך לפתח<small>כל קמץ נכתב פתח</small></span></label>
+      <label class="check"><input type="checkbox" id="oHybrid"><span>כתיב משולב עברית־אנגלית<small>לפסוקים ותפילות שסונו חוסם. פועל רק בניקוד האוטומטי</small></span></label>
+      <label class="check"><input type="checkbox" id="oAllHet"><span>כל ח׳ בסוף מילה הופכת לאַךְ<small>גם בלי פתח תחתיה וגם בלי ניקוד: שמח ← שמאַךְ</small></span></label>
+      <label class="check"><input type="checkbox" id="oSoftResh"><span>ריכוך האות ר׳ (מניעת מבטא אמריקאי/מתגלגל)<small>מַרְגִּישׁ ← מַרֵגִישׁ, אוֹר ← אוֹרְה, ומוסיף הנחיית מבטא לסטייל</small></span></label>
+      <label class="check"><input type="checkbox" id="oHardHet"><span>מבטא ישראלי חד לאות ח׳ (ח׳ ← כ׳ רפה)<small>חַיִּים ← אַכַיִּים, שִׂמְחָה ← שִׂמְכַה (מבטל ח׳ רכה/תימנית)</small></span></label>
+        </div>
+      </details>
+      <div id="aiBox" class="stack">
+        <button id="btnAI" class="primary" type="button">נקד והתאם את כל השיר</button>
+        <button id="btnDicta" type="button">נקד עם דיקטה</button>
+        <button id="btnPrompt" type="button">העתק הנחיה לניקוד בג׳מיני</button>
+        <button id="btnUndo" type="button" hidden>החזר את הטקסט שלפני הניקוד</button>
+        <div id="aiStatus" class="status" role="status"></div>
+      </div>
+      <div id="questions" class="stack" hidden></div>
+      <details>
+        <summary>טיפים להטעמה</summary>
+        <div class="stack">
+          <p class="hint" style="margin:0">מקף או שתי נקודות אחרי ההברה שרוצים להדגיש: פֶּ..לֶא, פֶּלֶ-א. דגש באות מוסיף לה משקל. את התיקונים האלה עושים ידנית בתיבות של שלב 1.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section id="copy">
+    <h2><span class="n">4</span>העתקה לסונו</h2>
+    <div class="stack">
+      <div class="card" id="audit" style="scroll-margin-top:60px">
+        <strong>דוח בדיקה</strong>
+        <ul id="auditList" class="audit"></ul>
+      </div>
+      <div class="card">
+        <div class="row"><strong class="grow">Style of Music</strong><span id="styleCount" class="count"></span></div>
+        <textarea id="styleOut" class="ltr" rows="5" spellcheck="false"></textarea>
+        <button id="copyStyle" class="primary" type="button">העתק סגנון</button>
+      </div>
+      <div class="card">
+        <div class="row"><strong class="grow">Lyrics</strong><span id="lyricsCount" class="count"></span></div>
+        <pre id="lyricsOut" class="out he"></pre>
+        <button id="copyLyrics" class="primary" type="button">העתק מילים</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="alertSheet" class="sheet" hidden>
+  <div class="row"><strong class="grow">התראות</strong><button id="sheetClose" type="button">סגור</button></div>
+  <p class="hint" style="margin:0">לחיצה על התראה מקפיצה אותך למילה הבעייתית ומסמנת אותה. לחיצה נוספת עוברת למילה הבאה.</p>
+  <div id="sheetList" class="stack"></div>
+</div>
+<div class="bar">
+  <button id="barStatus" type="button">✅ מוכן לסונו</button>
+  <button id="barStyle" type="button" class="primary">העתק סגנון</button>
+  <button id="barLyrics" type="button" class="primary">העתק מילים</button>
+</div>
+<script>
+"use strict";
+const APP_VERSION=19;
+/* ---------- data ---------- */
+const CAT_DEF={
+ "מזרחי וים תיכוני":["Bouzouki and Darbuka Intro","Electric Bouzouki Solo","Big Hafla Ending"],
+ "חסידי ויהודי":["Clarinet and Brass Intro","Clarinet Solo","Big Festive Ending"],
+ "טראנס ואלקטרוני":["Atmospheric Synth Intro with Rising Tension","Synth Lead Break","Fading Synths","Build-Up\nMassive Drop"],
+ "פופ ורטרו":["Catchy Intro Hook","Instrumental Break","Final Chorus Fade Out"],
+ "ראפ והיפ הופ":["Hard Beat Intro","Heavy Instrumental Break","Beat Outro"],
+ "רוק":["Electric Guitar Riff Intro","Guitar Solo","Big Rock Ending"],
+ "עולם ולטיני":["Rhythmic Percussion Intro","Instrumental Solo","Festive Ending"],
+ "שקט וקולנועי":["Soft Gentle Intro","Instrumental Interlude","Quiet Fading Ending"]
+};
+const CATS=Object.keys(CAT_DEF);
+function G(cat,he,bpm,base,x){return Object.assign({id:he,cat:CATS[cat],he:he,bpm:bpm,base:base},x||{});}
+const SOFT={i:"Soft Piano Intro",b:"Emotional String Interlude",o:"Quiet Piano Ending"};
+const GENRES=[
+ G(0,"מזרחי קצבי",128,"Upbeat Israeli Mediterranean Pop, Energetic Modern Mizrahi, Rhythmic Darbuka and Percussion, Bright Electric Bouzouki, Acoustic Guitar, Middle Eastern Strings, Catchy Dance Groove, Summer Hafla Vibe"),
+ G(0,"מזרחי כבד",82,"Deep Emotional Heavy Mizrahi, Classic 80s Israeli Oriental Ballad, Soulful Melismatic Vocal Delivery, Dramatic Middle Eastern Violins, Expressive Oud and Kanun, Electric Bouzouki Solo, Slow Heavy Darbuka Groove, Deep Bass",{i:"Sad Middle Eastern Violin Solo",b:"Oud and Kanun Solo",o:"Fading Violins"}),
+ G(0,"חפלה מקפיצה",138,"Fast Celebratory Mizrahi Hafla, Explosive Oriental Dance Beat, Heavy Darbuka and Tabla Percussion, Virtuoso Electric Bouzouki, Driving Bassline, Middle Eastern Brass and Strings, Festive Party Atmosphere"),
+ G(0,"פופ ים תיכוני",112,"Contemporary Israeli Mediterranean Pop, Smooth Modern Production, Warm Acoustic Guitar, Subtle Darbuka Groove, Synth Pads, Deep Punchy Bass, Emotional Chorus, Radio-Ready Mix",{i:"Warm Acoustic Guitar Intro"}),
+ G(0,"יווני בוזוקי",124,"Traditional Greek Laiko, Authentic Fast Bouzouki Lead, Acoustic Rhythm Guitar, Accordion, Upright Bass, Hand Percussion, Passionate Mediterranean Vocals, Zeibekiko and Hasapiko Groove",{i:"Fast Bouzouki Intro",b:"Bouzouki Solo"}),
+ G(0,"יווני עצוב",84,"Melancholic Greek Laiko Ballad, Slow Waltz Rhythm, Sad Turkish Violin, Greek Bouzouki, Soft Accordion, Deep Emotional Delivery, 3/4 Time",{n:1,i:"Sad Turkish Violin Solo",b:"Greek Bouzouki Solo - Melancholic",o:"Fading Low"}),
+ G(0,"תימני חגיגי",110,"Authentic Yemenite Jewish Groove, Traditional Tin Drum and Darbuka, Oud, Qanun, Hand Claps, Call-and-Response Feel, Festive Henna Celebration",{n:1,i:"Tin Drum and Hand Claps Intro",b:"Oud Solo with Hand Claps",o:"Drums and Claps Ending"}),
+ G(0,"טורקי ערבסק",96,"Dramatic Turkish Arabesque, Weeping String Orchestra, Baglama Saz Lead, Kanun Runs, Deep Darbuka and Bendir Groove, Sorrowful Melismatic Delivery, Cinematic Oriental Mood",{n:1,i:"Weeping Strings Intro",b:"Baglama Saz Solo",o:"Slow String Ending"}),
+ G(0,"מרוקאי שעבי",122,"Festive Moroccan Chaabi, Fast 6/8 Maghreb Groove, Violin Lead, Oud, Bendir and Darbuka Percussion, Hand Claps, Call-and-Response Chorus, Wedding Celebration Energy",{n:1,i:"Violin and Bendir Intro",b:"Fast Violin Solo"}),
+ G(0,"קווקזי לזגינקה",150,"Fast Caucasian Lezginka Dance, Rapid Doli Drum Rolls, Virtuoso Accordion Lead, Clarinet, Driving 6/8 Rhythm, Whistles and Shouts, Explosive Wedding Dance Energy",{n:1,i:"Doli Drum Roll Intro",b:"Virtuoso Accordion Solo",o:"Explosive Drum Ending"}),
+ G(0,"דבקה",120,"Powerful Levantine Dabke Dance, Mijwiz Reed Lead, Heavy Stomping Tabla Beat, Synth Bass, Hand Claps on the Beat, Group Chant Chorus, Wedding Line-Dance Energy",{n:1,i:"Mijwiz Reed Intro",b:"Mijwiz and Tabla Break"}),
+
+ G(1,"חסידי מקפיץ",138,"Joyful Upbeat Hasidic Dance, Energetic Jewish Wedding Hora, Brass Section, Trumpets and Trombones, Clarinet Lead, Klezmer Violins, Driving Accordion, Festive Polka Rhythm, Full Male Choir Harmonies"),
+ G(1,"ניגון נשמה",74,"Deeply Emotional Hasidic Soul Ballad, Warm Grand Piano, Lush String Orchestra, Expressive Solo Violin, Gentle Acoustic Guitar, Heartfelt Vocal Harmonies, Spiritual Kumzitz Atmosphere, Slow Building Climax",{i:"Warm Piano Intro",b:"Expressive Violin Solo",o:"Humming Fade Out"}),
+ G(1,"פיוט מזרחי",92,"Traditional Sephardic Oriental Piyyut, Authentic Oud and Kanun, Ney Flute, Middle Eastern Violin Ensemble, Frame Drum and Riqq Percussion, Rich Maqam Scales, Melismatic Vocal Delivery",{i:"Oud Taqsim Intro",b:"Kanun and Ney Solo",o:"Slow Oud Ending"}),
+ G(1,"קומזיץ אקוסטי",105,"Warm Acoustic Jewish Folk, Carlebach Style Melody, Strumming Acoustic Guitars, Upright Bass, Gentle Tambourine and Cajon, Uplifting Male Group Sing-Along Chorus, Campfire Kumzitz Vibe",{i:"Acoustic Guitar Strumming Intro",b:"Guitar and Claps Interlude",o:"Everyone Singing, Slow Ending"}),
+ G(1,"חסידי אלקטרוני",132,"Modern Electronic Hasidic Dance, Jewish Wedding EDM Remix, Heavy Synth Bass, Punchy Four-on-the-Floor Kick, Klezmer Brass and Clarinet Hooks, Energetic Drop, Festival Celebration Vibe",{i:"Clarinet Hook over Rising Synths",b:"Klezmer Brass Break",o:"Final Drop and Fade",d:"Snare Roll Build-Up\nEnergetic Drop"}),
+ G(1,"טראנס חסידי",140,"High-Energy Uplifting Trance, Hasidic Melody Focus, Powerful Driving Bassline, Rhythmic Synth Leads, Euphoric Atmosphere, Fast-Paced Dance Beat, Celebratory, Clear Melodic Solo",{i:"Hasidic Melody on Synth Lead",b:"Clear Melodic Synth Solo",o:"Euphoric Final Melody",d:"Snare Roll Build-Up\nEuphoric Drop"}),
+ G(1,"חסידי פופ",118,"Modern Hasidic Pop, Contemporary Jewish Music, Warm Piano, Acoustic Guitar, Strings Section, Punchy Drums, Uplifting Anthemic Chorus, Polished Radio-Ready Production",{n:1,i:"Warm Piano Intro",b:"Strings and Guitar Interlude",o:"Soft Piano Ending"}),
+ G(1,"ואלס חסידי",90,"Flowing Hasidic Waltz, Graceful 3/4 Time, Warm Accordion, Clarinet and Violin Duet, Soft Piano, Upright Bass, Tender Nostalgic Shtetl Mood, Gentle Group Humming",{n:1,i:"Accordion Waltz Intro",b:"Clarinet and Violin Duet",o:"Slow Waltz Ending"}),
+ G(1,"מארש חסידי",112,"Majestic Hasidic March, Proud Steady 2/4 Beat, Bold Brass Fanfares, Snare Drum Rolls, Tuba Bassline, Clarinet Counter-Melody, Triumphant Processional Feel, Full Male Choir",{n:1,i:"Brass Fanfare Intro",b:"Brass and Snare Interlude",o:"Triumphant Brass Ending"}),
+ G(1,"כליזמר",126,"Traditional Eastern European Klezmer, Wailing Clarinet Lead, Fiddle, Accordion, Tsimbl, Upright Bass, Bouncy Freylekhs Rhythm, Raw Joyful Wedding Band Sound",{n:1,i:"Wailing Clarinet Intro",b:"Fiddle and Clarinet Solo"}),
+ G(1,"חזנות",66,"Grand Ashkenazi Cantorial Prayer, Powerful Operatic Tenor Delivery, Ornamented Melismatic Phrases, Soft Male Choir Humming Underneath, Sparse Piano, Free Rubato Rhythm, Reverent Synagogue Reverb",{n:1,i:"Male Choir Humming Intro",b:"Choir Humming Interlude",o:"Long Held Final Note"}),
+ G(1,"זמירות שבת",96,"A Cappella Shabbat Table Songs, Male Group Singing in Harmony, No Instruments, Table Tapping and Hand Claps Rhythm, Warm Family Room Sound, Heartfelt Traditional Melody",{n:1,i:"Group Humming Intro",b:"Humming and Table Tapping",o:"Slow Group Ending"}),
+ G(1,"ריקוד ברסלב",134,"High-Energy Breslov Street Dance, Jewish Dance Pop, Pumping Four-on-the-Floor Beat, Bright Synth Brass Riff, Darbuka Fills, Clapping Crowd, Joyful Group Chant Chorus",{n:1,i:"Synth Brass Riff Intro",b:"Darbuka and Synth Break",o:"Crowd Clapping Ending"}),
+
+ G(2,"פסיטראנס",145,"High-Energy Full-On Psytrance, Uplifting Festival Trance, Driving Rolling Bassline, Heavy Kick Drum, Acid Synth Leads, Dramatic Build-Ups, Massive Bouncy Drops, Crisp Hi-Hats, Euphoric Atmosphere",{b:"Acid Synth Lead Break",o:"Fading Rolling Bassline",d:"Build-Up\nMassive Bouncy Drop"}),
+ G(2,"טראנס מלודי",138,"Euphoric Uplifting Trance, Soaring Emotional Synth Leads, Lush Atmospheric Pads, Driving Bassline, Dramatic Orchestral Breakdown, Crisp Percussion, Massive Anthemic Drop",{b:"Orchestral Breakdown",d:"Snare Roll Build-Up\nMassive Anthemic Drop"}),
+ G(2,"האוס קלאב",126,"Energetic Commercial Club House, Punchy Four-on-the-Floor Beat, Catchy Piano Chords, Groovy Synth Bassline, Crisp Claps and Hi-Hats, Uplifting Vocal Hook, Summer Festival Vibe",{i:"Catchy Piano Chords Intro",b:"Piano House Break"}),
+ G(2,"דיפ האוס",120,"Smooth Melodic Deep House, Warm Sub Bassline, Soft Atmospheric Plucks, Mellow Electric Piano, Crisp Minimal Percussion, Hypnotic Nighttime Groove, Clean Modern Mix",{i:"Soft Plucks Intro",b:"Mellow Electric Piano Break"}),
+ G(2,"טכנו מלודי",132,"Dark Driving Melodic Techno, Heavy Industrial Kick Drum, Hypnotic Arpeggiated Synths, Deep Rumble Bass, Metallic Percussion, Tense Atmospheric Build-Up, Underground Club Energy",{i:"Dark Arpeggio Intro",b:"Hypnotic Arpeggio Break"}),
+ G(2,"דאבסטפ",140,"Heavy Melodic Dubstep, Massive Wobble Bass Drops, Half-Time Punchy Drums, Screaming Synth Leads, Dramatic Cinematic Intro, Heavy Sub Bass, High-Impact Energy",{i:"Dramatic Cinematic Intro",d:"Build-Up\nMassive Wobble Bass Drop"}),
+ G(2,"ניצחונות",145,"Pure Nitzhonot Psytrance, Uplifting Orchestral Trance, Heavy Four-on-the-Floor Hard Trance Kick, Deep Rolling Bassline, Extreme Sidechain Pumping, Massive Supersaw Synthesizer Leads, Psychedelic Acid Synths, Euphoric Cinematic Pads, Intense Snare Rolls, White Noise Risers, Explosive Drops, High-Energy Euphoric Rave, High-Fidelity Sound",{inst:1,i:"Cinematic Pads with White Noise Riser",b:"Supersaw Lead Melody",o:"Explosive Final Drop and Fade",d:"Intense Snare Roll\nExplosive Drop"}),
+ G(2,"גואה טראנס",146,"Classic 90s Goa Trance, Hypnotic Layered Acid Melodies, Eastern Scale Synth Leads, Galloping Bassline, Swirling Psychedelic Arpeggios, Cosmic Pads, Sunrise Beach Party Atmosphere",{n:1,b:"Eastern Scale Synth Solo"}),
+ G(2,"טראנס פרוגרסיב",132,"Deep Progressive Trance, Slow Evolving Groove, Warm Rolling Bass, Shimmering Plucked Arpeggios, Wide Dreamy Pads, Long Emotional Breakdown, Smooth Uplifting Drop",{n:1,b:"Long Emotional Breakdown",d:"Slow Build-Up\nSmooth Uplifting Drop"}),
+ G(2,"הארדסטייל",150,"Euphoric Hardstyle, Distorted Reverse-Bass Kick, Huge Supersaw Anthem Melody, Screeching Lead Synths, Epic Orchestral Breakdown, Snare Roll Build-Up, Stadium Rave Energy",{n:1,b:"Epic Orchestral Breakdown",d:"Snare Roll Build-Up\nHardstyle Kick Drop"}),
+ G(2,"ביג רום",128,"Festival Big Room EDM, Massive Minimal Drop, Pounding Kick, Huge Reverb Lead Stab, White Noise Risers, Crowd Chant Hook, Mainstage Energy",{n:1,d:"White Noise Riser\nMassive Big Room Drop"}),
+ G(2,"דראם אנד בייס",174,"Uplifting Liquid Drum and Bass, Fast Rolling Breakbeat, Deep Sub Bass, Warm Piano Chords, Airy Pads, Soulful Melodic Hook, Smooth Energetic Flow",{n:1,i:"Warm Piano and Pads Intro",d:"Build-Up\nRolling Breakbeat Drop"}),
+ G(2,"אפרו האוס",122,"Organic Afro House, Tribal Hand Percussion, Deep Hypnotic Bass, Kalimba and Marimba Plucks, Chanted Group Vocals, Warm Desert Sunset Atmosphere, Steady Spiritual Groove",{n:1,i:"Tribal Percussion Intro",b:"Kalimba and Percussion Break"}),
+
+ G(3,"פופ דאנס",124,"Modern Commercial Pop Dance, Upbeat Electro-Pop, Catchy Synth Melodies, Punchy Four-on-the-Floor Beat, Warm Deep Bassline, Crisp Percussion, Dynamic Build-Up, Radio-Ready Production",{i:"Catchy Synth Intro",b:"Synth Lead Break"}),
+ G(3,"בלדת פופ",76,"Emotional Modern Pop Ballad, Intimate Grand Piano, Swelling Cinematic Strings, Subtle Modern Drum Beat, Deep Warm Bass, Powerful Soaring Chorus, Heartfelt Vocal Delivery",SOFT),
+ G(3,"סינת'ווייב",118,"80s Retro Synthwave, Nostalgic Analog Synthesizers, Gated Reverb Snare Drums, Driving Arpeggiated Bassline, Bright Electric Guitar Lead, Neon Night Drive Atmosphere",{i:"Analog Synth Arpeggio Intro",b:"Electric Guitar Lead Solo"}),
+ G(3,"דיסקו פאנק",122,"Upbeat Disco Funk Groove, Slap Bass Guitar, Rhythmic Wah-Wah Electric Guitar, Lush Disco Strings, Punchy Brass Hits, Four-on-the-Floor Disco Drums, Feel-Good Dance Energy",{i:"Slap Bass and Wah Guitar Intro",b:"Brass and Strings Break"}),
+ G(3,"אר אנד בי",88,"Smooth Contemporary R&B, Warm Rhodes Electric Piano, Deep Groovy Sub Bass, Crisp Finger Snaps and Laid-Back Drums, Soulful Melodic Vocals, Lush Harmonies",{i:"Warm Rhodes Intro",b:"Rhodes and Bass Interlude"}),
+ G(3,"בלדת פסנתר",68,"Emotional Israeli Piano Ballad, Slow Heartfelt Pop, Soft Grand Piano, Warm String Quartet, Gentle Acoustic Guitar, Intimate Vocal Delivery, Gradual Build to a Powerful Final Chorus",Object.assign({n:1},SOFT)),
+ G(3,"שירי ארץ ישראל",104,"Nostalgic Israeli Folk Song, Classic Land of Israel Style, Warm Accordion Lead, Strummed Acoustic Guitar, Flute, Light Hand Drum, Group Sing-Along Chorus, Campfire Evening Mood",{n:1,i:"Accordion Intro",b:"Flute and Accordion Interlude",o:"Group Sing-Along Ending"}),
+ G(3,"פופ רוק",120,"Bright Modern Pop Rock, Jangly Electric Guitars, Punchy Live Drums, Driving Bass, Layered Chorus Harmonies, Hand Claps, Feel-Good Radio Anthem",{n:1,i:"Jangly Guitar Intro",b:"Guitar Solo"}),
+ G(3,"אינדי פולק",100,"Warm Indie Folk Pop, Acoustic Guitar and Mandolin, Stomp and Clap Beat, Soft Banjo, Glockenspiel Accents, Big Group Chorus, Hopeful Open-Road Feeling",{n:1,i:"Acoustic Guitar and Mandolin Intro",b:"Stomp and Clap Break"}),
+ G(3,"שיר ילדים שמח",116,"Cheerful Children's Song, Bouncy Simple Melody, Playful Xylophone and Ukulele, Light Hand Claps, Happy Whistling, Friendly Warm Delivery, Easy Sing-Along Chorus",{n:1,i:"Playful Xylophone Intro",b:"Whistling Interlude",o:"Happy Short Ending"}),
+
+ G(4,"ראפ שכונתי",92,"Hard-Hitting Israeli Street Rap, Boom Bap Hip Hop, Heavy 808 Bass, Punchy Kick and Snare, Dark Middle Eastern String Sample, Aggressive Rhythmic Flow, Crowd Chant Hooks, Raw Gritty Energy",{n:1,i:"Hardcore Rap Beat",o:"Epic Rap Outro"}),
+ G(4,"בום באפ",94,"Classic 90s Boom-Bap Hip-Hop, Hard-Hitting Acoustic Drum Break, Deep Warm Bassline, Funky Synth Leads, Vinyl Scratches, Confident Rhythmic Rap Flow, Crisp Snare",{i:"Vinyl Scratch Intro",b:"Drum Break with Scratches"}),
+ G(4,"טראפ כבד",140,"Modern Hard-Hitting Trap, Booming 808 Sub Bass, Rapid Rolling Hi-Hats, Dark Atmospheric Bell Melody, Crisp Snare, Energetic Rhythmic Vocal Delivery",{i:"Dark Bell Melody Intro",b:"808 Break"}),
+ G(4,"טראפ מזרחי",140,"Modern Mizrahi Trap, Middle Eastern Hip Hop, Rolling 808s, Fast Hi-Hat Rolls, Oud and Darbuka Samples, Melodic Hook, Dark Confident Vibe, Half-Time Feel",{n:1,i:"Dark Oud Sample Intro",b:"808 and Darbuka Break",o:"Beat Fades Out"}),
+ G(4,"דריל",142,"Dark UK Drill, Sliding 808 Bass, Skittering Hi-Hat Triplets, Ominous Piano Loop, Hard Snare Hits, Cold Aggressive Flow, Gritty Street Tension",{n:1,i:"Ominous Piano Intro",b:"Sliding 808 Break"}),
+ G(4,"ראפ מלודי",84,"Emotional Melodic Rap, Sad Guitar Loop, Soft 808s, Laid-Back Trap Drums, Sung-Rap Hook, Atmospheric Reverb, Reflective Late-Night Mood",{n:1,i:"Sad Guitar Loop Intro",b:"Guitar Loop Interlude",o:"Guitar Fades Out"}),
+
+ G(5,"רוק ישראלי",116,"Classic Israeli Melodic Rock, Warm Overdriven Electric Guitars, Driving Acoustic Guitar, Punchy Live Drums, Melodic Bassline, Hammond Organ, Anthemic Sing-Along Chorus"),
+ G(5,"רוק אצטדיונים",128,"Powerful Arena Rock Anthem, Big Distorted Power Chords, Thundering Stadium Drums, Soaring Electric Guitar Solo, Driving Bass, Explosive High-Energy Chorus",{b:"Soaring Guitar Solo"}),
+ G(5,"הארד רוק ומטאל",145,"Heavy Hard Rock and Melodic Metal, Aggressive Distorted Guitar Riffs, Double Kick Drums, Heavy Bassline, Shredding Guitar Solo, Dark High-Adrenaline Energy",{i:"Heavy Guitar Riff Intro",b:"Shredding Guitar Solo"}),
+ G(5,"בלדת רוק",72,"Emotional Rock Power Ballad, Clean Arpeggiated Electric Guitar, Slow Heavy Drums, Swelling Strings, Soaring Guitar Solo, Huge Final Chorus, Lighters-in-the-Air Feeling",{n:1,i:"Clean Guitar Arpeggio Intro",b:"Soaring Guitar Solo",o:"Slow Guitar Ending"}),
+ G(5,"בלוז רוק",96,"Gritty Blues Rock, Crunchy Slide Guitar Riffs, Shuffle Drum Groove, Walking Bass, Wailing Harmonica, Hammond Organ, Raw Smoky Bar Sound",{n:1,i:"Slide Guitar Intro",b:"Harmonica Solo"}),
+
+ G(6,"רגאטון",98,"Energetic Modern Reggaeton, Driving Dembow Rhythm, Tropical Acoustic Guitar Riff, Deep Punchy Bass, Bright Brass Accents, Summer Dance Party Vibe",{i:"Tropical Guitar Riff Intro",b:"Dembow Beat Break"}),
+ G(6,"רגאיי",80,"Laid-Back Roots Reggae, Classic Off-Beat Guitar Skank, Deep Round Dub Bassline, One-Drop Drum Groove, Warm Organ Chords, Relaxed Sunny Island Vibe",{i:"Drum Fill and Organ Intro",b:"Dub Bass and Organ Break",o:"Dub Echo Fade Out"}),
+ G(6,"סלסה",96,"Hot Cuban Salsa, Syncopated Piano Montuno, Blazing Trumpet and Trombone Section, Congas, Timbales and Cowbell, Tumbao Bassline, Call-and-Response Chorus, Dance Floor Fire",{n:1,i:"Piano Montuno Intro",b:"Trumpet Section Solo"}),
+ G(6,"פלמנקו ג'יפסי",118,"Fiery Gypsy Rumba Flamenca, Fast Percussive Spanish Guitars, Cajon and Palmas Hand Claps, Passionate Raspy Delivery, Guitar Solo Runs, Warm Mediterranean Night Energy",{n:1,i:"Spanish Guitar Intro",b:"Fast Spanish Guitar Solo"}),
+ G(6,"בלקן ברס",140,"Wild Balkan Brass Band, Blazing Trumpets and Tuba Bassline, Fast Offbeat Rhythm, Accordion Runs, Snare and Tapan Drums, Chaotic Joyful Wedding Energy",{n:1,i:"Blazing Trumpet Intro",b:"Trumpet and Accordion Solo"}),
+ G(6,"אפרוביט",108,"Sunny Afrobeats, Bouncy Syncopated Drum Groove, Log Drum Bass, Bright Guitar Licks, Shakers and Congas, Catchy Chant Hook, Carefree Dance Vibe",{n:1,i:"Bright Guitar Lick Intro",b:"Percussion Break"}),
+ G(6,"קאנטרי",110,"Upbeat Modern Country, Twangy Telecaster Guitar, Banjo and Fiddle, Steady Train Beat Drums, Pedal Steel Swells, Storytelling Delivery, Open Highway Feeling",{n:1,i:"Twangy Guitar Intro",b:"Fiddle Solo"}),
+ G(6,"ג'אז סווינג",136,"Classic Big Band Swing Jazz, Walking Upright Bass, Brushed Swing Drums, Punchy Horn Section Hits, Piano Comping, Smooth Crooner Delivery, Elegant Ballroom Mood",{n:1,i:"Horn Section Intro",b:"Piano Solo",o:"Big Band Ending"}),
+
+ G(7,"אקוסטי אינטימי",85,"Intimate Unplugged Acoustic, Fingerpicked Acoustic Guitar, Soft Upright Bass, Gentle Brush Percussion, Warm Cello Accent, Natural Organic Room Sound",{i:"Fingerpicked Guitar Intro",b:"Cello and Guitar Interlude"}),
+ G(7,"סינמטי אפי",110,"Epic Cinematic Film Score, Massive Orchestral Brass and Strings, Thundering Taiko War Drums, Dramatic Choir Harmonies, Heroic Building Tension, Grand Trailer Climax",{i:"Dramatic Orchestral Intro",b:"Taiko Drums and Brass Build",o:"Grand Orchestral Climax"}),
+ G(7,"התבודדות",60,"Peaceful Meditative Ambient, Slow Floating Pads, Soft Felt Piano, Distant Ney Flute, Gentle Night Forest Atmosphere, Whispered Prayerful Delivery, Deep Calm and Stillness",{n:1,i:"Floating Pads and Ney Flute Intro",b:"Ney Flute Interlude"}),
+ G(7,"לו־פיי",78,"Chill Lo-Fi Hip Hop, Dusty Vinyl Crackle, Mellow Jazzy Piano Chords, Soft Boom-Bap Drums, Warm Tape Bass, Relaxed Humming Hook, Rainy Night Study Mood",{n:1,i:"Vinyl Crackle and Piano Intro",b:"Jazzy Piano Interlude"}),
+ G(7,"שיר ערש",64,"Tender Lullaby, Soft Music Box and Celesta, Gentle Fingerpicked Guitar, Warm Cello, Slow Rocking 6/8 Rhythm, Hushed Loving Delivery, Peaceful Bedtime Mood",{n:1,i:"Music Box Intro",b:"Soft Guitar Interlude"})
+];
+function gi(g,k){const d=CAT_DEF[g.cat];return k==="i"?(g.i||d[0]):k==="b"?(g.b||d[1]):k==="o"?(g.o||d[2]):(g.d||d[3]||"Build-Up\nDrop");}
+const ACCENT="Modern Israeli Accent, Tel Aviv Pop Vocal Diction, Soft Uvular R, Crisp Modern Hebrew Pronunciation";
+const ADDONS=[["מבטא ישראלי חד (תיקון ר׳ וח׳)",ACCENT],["קלרינט","Clarinet Solo"],["כינור","Soulful Violin Lead"],["עוּד","Expressive Oud"],["דרבוקה","Darbuka Groove"],["בוזוקי","Electric Bouzouki"],["פסנתר","Grand Piano"],["אקורדיון","Accordion"],["כלי נשיפה","Brass Section"],["סקסופון","Saxophone Solo"],["גיטרה חשמלית","Electric Guitar Solo"],["גיטרה אקוסטית","Acoustic Guitar"],["חליל","Ney Flute"],["בס 808","Heavy 808 Bass"],["סינתיסייזר","Synth Lead"],["תזמורת כלי קשת","Lush String Orchestra"],["מחיאות כפיים","Hand Claps"],["שמח וחגיגי","Joyful Festive Mood"],["רגשי ועמוק","Deep Emotional Mood"],["אפל ודרמטי","Dark Dramatic Mood"],["אפי ועוצמתי","Epic Powerful Mood"],["רגוע וחולמני","Calm Dreamy Mood"],["געגוע ותפילה","Longing Prayerful Mood"]];
+const FX=[
+ ["קריאות בסוגריים עגולים",[["יַאללַה כַּפַּיִים!"],["הֵיי! הֵיי! הֵיי!"],["קולולולולו!"],["תֵּן לָהֶם בַּקֶּצֶב!"],["עוֹד פַּעַם!"],["כּוּלָּם בְּיַחַד!"],["שְׂמֵאךְ! שְׂמֵאךְ!"],["וואו! יַאללַה בָּלָאגָן!"],["Cheering and rhythmic clapping"],["Crowd roaring with excitement"],["Male DJ airhorn and hype shout"],["Echoing male laughter"],["Energetic crowd whistling"]],1],
+ ["מבנה ומעברים",[["עצירה דרמטית","Sudden Dead Silence"],["דרופ מקפיץ","Massive Bouncy Drop"],["בנייה לפני דרופ","Build-Up"],["מעבר אינסטרומנטלי","Instrumental Break"],["סולו בוזוקי ודרבוקה","Explosive Mizrahi Instrumental Solo, Fast Electric Bouzouki Riff, Heavy Darbuka"],["פזמון שיא","Chorus Climax: Full Peak Energy"]]],
+ ["די ג'יי, קריינות והייפ",[["די ג'יי פסטיבלים","Energetic Male DJ Hype Voice, Festival Mic Reverb, Crowd Energy"],["כרוז אצטדיונים","Deep Dramatic Male Announcer Voice, Arena Echo, Booming Broadcast Tone"],["הייפ־מן למועדונים","High-Energy Male Hype Man Shouts, Punchy Club Mic, Rhythmic Callouts"],["לחישה דרמטית","Close-Mic Deep Male Whisper, Dark Mysterious Tone, Crisp Vocal Presence"],["קריין רדיו","Crisp Professional Male Radio Voiceover, Warm Broadcast Compression, Upbeat Delivery"],["ספירה לאחור","Excited Male Vocal Countdown, Rising Tension, Festival Crowd Anticipation"]]],
+ ["רובוטי ומתכתי",[["רובוטי עמוק","Deep Robotic Male Vocoder Voice, Heavy Digital Modulation, Dark Sci-Fi Tone"],["מתכתי מקוטע","Metallic Processed Male Voice, Rapid Electronic Stutter, Industrial Echo"],["סייבורג / חייזר","Distorted Cyborg Male Voice, Pitch-Shifted Alien FX, Futuristic Synth Layer"],["גליץ' ווקאלי","Glitchy Chopped Male Vocals, Rapid Granular Stutter, Digital Delay FX"],["מגפון / מכשיר קשר","Lo-Fi Megaphone Male Voice, Bandpass Radio Filter, Gritty Distortion"],["אוטוטיון קיצוני","Heavy Hard-Tuned Male Vocals, Synthetic Pitch Correction, Modern Electronic FX"]]],
+ ["ווקאל לטראנס",[["חיתוכי קול לפסיטראנס","Rhythmic Psytrance Male Vocal Chops, Triplet Delay, Acid Synth Echo"],["קריאה לפני דרופ","Explosive Male Pre-Drop Shout, Rising Pitch Riser, Sudden Beat Cut"],["הד חללי","Deep Male Spoken Phrase, Infinite Space Reverb, Cascading Ping-Pong Delay"],["קריאה היפנוטית","Hypnotic Echoing Male Vocal Chant, Filtered Psychedelic Reverb, Driving Groove"],["קול מואץ בעלייה","Rapidly Pitched-Up Male Vocal Snippets, Snare Roll Build-Up, Festival Tension"]]],
+ ["סלסולים למזרחית",[["מוואל פתיחה","Soulful Improvised Male Oriental Mawwal, Expressive Melisma, Oud and Violin Accompaniment"],["סלסולים ברקע","Passionate Male Mizrahi Vocal Ad-Libs, High Melismatic Runs, Oriental Reverb"],["מקהלת גברים מזרחית","Rich Oriental Male Backing Choir, Unison Celebratory Harmonies, Warm Hall Reverb"],["קריאות חפלה","Energetic Male Hafla Vocal Callouts, Festive Party Shouts, Darbuka Accents"],["הד מזרחי דרמטי","Dramatic Mizrahi Male Vocal Callout, Heavy Middle Eastern Reverb, Long Echo Tail"]]],
+ ["קולות רקע לראפ",[["אד־ליבס לראפ","Punchy Male Rap Ad-Libs, Rhythmic Vocal Punctuation, Studio Delay"],["קולות של חבורה","Energetic Male Crew Gang Shouts, Layered Street Hype Vocals, Hard-Hitting Beat"],["ביטבוקס","Crisp Rhythmic Male Beatbox, Vocal Percussion Groove, Close-Mic Bass"],["צחוק של ראפר","Confident Male Rapper Chuckle, Laid-Back Studio Ad-Lib, Clean Vocal Mix"],["ראפ מהיר","Rapid Double-Time Male Rap Delivery, Sharp Articulation, Intense Rhythmic Energy"]]],
+ ["הופעה חיה וקהל",[["קהל שואג","Massive Roaring Concert Crowd Cheering, Live Stadium Atmosphere, High Excitement"],["שירת קהל","Anthemic Live Male Crowd Sing-Along, Stadium Reverb, Uplifting Concert Energy"],["מחיאות כפיים קצביות","Rhythmic Crowd Handclaps on the Beat, Live Concert Audience Participation"],["תשואות סוערות","Thunderous Live Audience Applause and Male Cheers, Grand Finale Atmosphere"],["א־קפלה","Pure A Cappella Male Vocals, No Instruments, Natural Room Acoustics"]]],
+ ["שריקות, צחוק וקולות",[["צהלולים ושמחת חפלה","Festive Middle Eastern Celebration Cheers, Male Party Shouts and Joyful Ululations"],["שריקות קהל","Loud Excited Audience Whistling and Cheering, Live Party Atmosphere"],["שריקה מלודית","Clear Melodic Male Whistling Lead, Natural Acoustic Reverb, Catchy Hook"],["צחוק שמח","Hearty Joyful Male Laughter, Warm Natural Studio Sound, Upbeat Mood"],["צחוק אפל","Deep Sinister Male Laugh, Heavy Cinematic Reverb, Dramatic Tension"],["נשימה ואנחה","Close-Mic Deep Male Breath Intake, Dramatic Pause Before Drop"]]]
+];
+const TYPES={verse:"בית",chorus:"פזמון",pre:"קדם־פזמון",bridge:"גשר",rap:"בית ראפ",inst:"תגית / קטע אינסטרומנטלי",hype:"קריאה / קול רקע"};
+const TAGS={verse:"Verse",chorus:"Chorus",pre:"Pre-Chorus",bridge:"Bridge",rap:"Rap Verse"};
+const DESCS=[["","בלי הנחיה"],["Deep & Slow","עמוק ואיטי"],["Emotional & Low","רגשי ונמוך"],["Quiet Whisper","לחישה שקטה"],["Soft & Gentle","רך ועדין"],["Building Energy","מתגבר"],["Powerful & High","חזק וגבוה"],["Full Energy","שיא האנרגיה"],["Full Peak Energy Climax","שיא מלא"],["Rhythmic Mizrahi Male Vocals","מזרחי קצבי"],["Soulful Melismatic Delivery","מסולסל ורגשי"],["Fast Flow","פלואו מהיר"],["Spoken","דיבור"]];
+const KEY="shir-chacham-v4";
+
+/* ---------- state ---------- */
+let uid=1;
+function nb(type,text,extra){return Object.assign({id:uid++,type:type,desc:"",text:text||"",rep:1,half:false},extra||{});}
+function exampleState(){
+  return {example:true,genre:"ראפ שכונתי",cat:"ראפ והיפ הופ",addons:[],bpm:92,vocals:"male",live:false,extra:"",mode:"rap",
+    o:{segol:true,sheva:false,shvaNa:false,kamatz:true,allHet:true,hybrid:false},
+    introOn:true,outroOn:true,introTag:"Hardcore Rap Beat",outroTag:"Epic Rap Outro",
+    introCue:"",outroCue:"",blocks:[],questions:[]};
+}
+const EXAMPLE=`[Intro]
+[Hardcore Rap Beat]
+(יַאלְלַה יַדַיִם בַּאֲוִיר!)
+
+[Chorus]
+Bebreslev בּוֹעֵר אֵשׁ
+הַבְעֵר אוֹתַהּ בֵּלִבִּי
+Bebreslev בּוֹעֵר אֵשׁ
+הַבְעֵר אוֹתַהּ בֵּלִבִּי
+Hoooooo hooooo
+הַבְעֵר אוֹתַהּ בֵּלִבִּי
+Hoooooo hooooo
+הַבְעֵר אוֹתַהּ בֵּלִבִּי
+
+[Verse 1]
+הַיֵצֶר שׁוּב פּוֹגֵעַ, אוֹמֵר שֵׁאֵין תִּקְוַה
+הַחֹשֵׁךְ מְשַׁגֵּעַ, אוֹרֵס תַּאַבִירָה
+אַבַל רַבֵּנוּ אוֹמֵר, אַסוּר לְהִתְיַאֵשׁ
+תַּאִיר תַ'נְשַׁמַה, TADLIK אֵת הַאֵשׁ
+עֵצוֹת שֵׁל כֹּאַךְ, לַעַמֹד עַל הַרַגְלַיִם
+ גַּם אִם נַפַלְתַּ תַּקוּם, תִּסתַּkel לַשַׁמַיִם
+לִהְיוֹת צַדִּיק זֵה מַאַבַק BA-MEDAME
+LE-AVDIL BEN TOV LERA LIFAMIM ZE ME-OD דומה
+
+[Chorus]
+(כֻּלַּם יַחַד!)
+Bebreslev בּוֹעֵר אֵשׁ
+הַבְעֵר אוֹתַהּ בֵּלִבִּי
+Bebreslev בּוֹעֵר אֵשׁ
+הַבְעֵר אוֹתַהּ בֵּלִבִּי
+Hoooooo hooooo
+הַבְעֵר אוֹתַהּ בֵּלִבִּי
+Hoooooo hooooo
+הַבְעֵר אוֹתַהּ בֵּלִבִּי
+
+[Verse 2]
+אַנַחְנוּ בְּדוֹר קַשֵׁה, נִסְיוֹנוֹת MIKOL פִּנַּה
+אַבַל יֵשׁ לַנוּ כִּווּן, יֵשׁ לַנוּ מַנְגִּינַה
+shel הַהִתְבּוֹדֵדוּת מַעַלַה עֶלְיוֹנָה
+שיחות ve-asagot ze הדרך
+אִם תִּרְצֶה תֵּדַע! אֵין לָנוּ בֵּעֵרֶךְ!!
+צַעַד אַחַר צַעַד, מוֹצִיאִים תַּ'מֵּיטַב
+הַשִּׂמְחַה הִיא trufa, גַּם כְּשֵׁהַלֵּב נִצְרַב
+צַדִּיק אֲמִתִּי, שֵׁמֵּאִיר אֵת הַשְּׁבִיל
+מֵרִים אֵת כֻּלַּם, אֵתַּחֹשֵׁךְ הוּא מַפִּיל
+
+[Chorus]
+(אַל תִּתְיַאֵשׁ!)
+Bebreslev בּוֹעֵר אֵשׁ
+הַבְעֵר אוֹתַהּ בֵּלִבִּי
+Bebreslev בּוֹעֵר אֵשׁ
+הַבְעֵר אוֹתַהּ בֵּלִבִּי
+Hoooooo hooooo
+הַבְעֵר אוֹתַהּ בֵּלִבִּי
+Hoooooo hooooo
+הַבְעֵר אוֹתַהּ בֵּלִבִּי
+
+[Verse 3]
+Ksheamarti כְּלוּם לֹא יֵלֵךְ, asheker כַּאן שׁוֹלֵט
+רַבִּי נַחְמַן צַעַק, אֵין יֵאוּשׁ בֵּאֵמֵת
+קַחסֵפֵר לִיקוּטֵי מוֹהַרַן בַּיַּדַיִם
+זֵה חֵרֵב רוּחַנִית, זֵה אֵשׁ מִן הַשַּׁמַיִם
+אַז שִׂים תַּ'יַּדַיִם בַּאֲוִיר, נִתֵּן כַּאן אֵת הַכֹּל
+מִי שֵׁשַּׂמֵאַךְ לְעוֹלַם אֵינוֹ יַכוֹל לִיפֹּל
+כִּי מִצְוַה גְּדוֹלַה לִהְיוֹת בְּשִׂמְחַה TAMID
+BRESLEV זֵה הַלֵּב הבּוֹעֵרSHEL KOL חַasid
+[Chorus]
+(לְהַרְעִיד אֵת הַבַּמַה!)
+Bebreslev בּוֹעֵר אֵשׁ
+הַבְעֵר אוֹתַהּ בֵּלִבִּי
+Bebreslev בּוֹעֵר אֵשׁ
+הַבְעֵר אוֹתַהּ בֵּלִבִּי
+Hoooooo hooooo
+הַבְעֵר אוֹתַהּ בֵּלִבִּי
+Hoooooo hooooo
+הַבְעֵר אוֹתַהּ בֵּלִבִּי
+
+[Heavy Instrumental Break]
+
+[Chorus]
+(פַּעַם אַחַרוֹנַה, תִּתְעוֹרְרוּ!)
+Bebreslev בּוֹעֵר אֵשׁ
+הַבְעֵר אוֹתַהּ בֵּלִבִּי
+Bebreslev בּוֹעֵר אֵשׁ
+הַבְעֵר אוֹתַהּ בֵּלִבִּי
+Hoooooo hooooo
+הַבְעֵר אוֹתַהּ בֵּלִבִּי
+Hoooooo hooooo
+הַבְעֵר אוֹתַהּ בֵּלִבִּי
+
+[Outro]
+[Epic Rap Outro]
+(אֵין יֵאוּשׁ!)
+
+[End]`;
+let S=load()||exampleState();
+if(S.example&&!S.blocks.length){const ex=splitText(EXAMPLE);S.blocks=ex;if(ex.tags.intro)S.introTag=ex.tags.intro;if(ex.tags.outro)S.outroTag=ex.tags.outro;S.introCue=ex.tags.introCue||"";S.outroCue=ex.tags.outroCue||"";delete ex.tags;}
+function load(){try{const r=JSON.parse(localStorage.getItem(KEY)||"null");if(r&&Array.isArray(r.blocks)&&!r.example){r.blocks.forEach(function(b){b.id=uid++;if(!b.rep)b.rep=b.x2?2:1;delete b.x2;});r.questions=r.questions||[];r.addons=r.addons||[];r.o=r.o||{};if(r.o.kamatz===undefined)r.o.kamatz=true;if(r.o.allHet===undefined)r.o.allHet=true;if(r.o.segol===undefined)r.o.segol=true;if(!GENRES.some(function(g){return g.id===r.genre;}))r.genre=GENRES[0].id;if(!r.cat||!CAT_DEF[r.cat])r.cat=GENRES.find(function(g){return g.id===r.genre;}).cat;return r;}}catch(e){}return null;}
+let saveT=null;
+function save(){clearTimeout(saveT);saveT=setTimeout(function(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}},400);}
+function genre(){return GENRES.find(function(g){return g.id===S.genre;})||GENRES[0];}
+
+/* ---------- Hebrew rules ---------- */
+const VOW="ְֱֲֳִֵֶַָׇֹֺֻ";
+const KOL=new Set(["כל","וכל","בכל","לכל","מכל","שכל","הכל","ככל","ובכל","ולכל","ומכל","שבכל","שלכל","וככל","והכל","שהכל"]);
+const KOL_BARE=new Set(["כל","וכל","בכל","לכל","הכל","ככל","ובכל","ולכל","והכל","שהכל"]);
+const SHEM={"":"אַדוֹנַי","ל":"לַדוֹנַי","ב":"בַּדוֹנַי","ו":"וַדוֹנַי","כ":"כַּדוֹנַי","מ":"מֵאַדוֹנַי","ש":"שֵׁאַדוֹנַי","ול":"וְלַדוֹנַי","וב":"וּבַדוֹנַי","ומ":"וּמֵאַדוֹנַי"};
+function parseWord(w){const cl=[];for(const c of w){if(c>="א"&&c<="ת")cl.push({ch:c,m:[]});else if(cl.length)cl[cl.length-1].m.push(c);}return cl;}
+function ser(cl){return cl.map(function(k){
+  const d=k.m.filter(function(x){return x==="ּ";}),s=k.m.filter(function(x){return x==="ׁ"||x==="ׂ";}),v=k.m.filter(function(x){return VOW.indexOf(x)>=0;});
+  return k.ch+d.join("")+s.join("")+v.join("");}).join("");}
+let DICT={};try{DICT=JSON.parse(localStorage.getItem("shir-chacham-dict")||"{}")||{};}catch(e){DICT={};}
+function saveDict(){try{localStorage.setItem("shir-chacham-dict",JSON.stringify(DICT));}catch(e){}}
+function bareOf(w){return w.replace(/[\u0591-\u05C7]/g,"");}
+let REPORT=null;
+function note(k,n){if(REPORT)REPORT[k]=(REPORT[k]||0)+(n||1);}
+function swap(k,from,to){let c=false;k.m=k.m.map(function(x){if(x===from){c=true;return to;}return x;});return c;}
+function hasV(k,v){return k.m.indexOf(v)>=0;}
+function vowels(k){return k.m.filter(function(x){return VOW.indexOf(x)>=0;});}
+function fixWord(w,o){
+  const cl=parseWord(w);if(!cl.length)return w;
+  const base=cl.map(function(k){return k.ch;}).join("");
+  const sm=base.match(/^(ו?[בלמכש]?)יהוה$/);
+  if(sm){note("shem");return SHEM[sm[1]]!==undefined?SHEM[sm[1]]:sm[1]+"אַדוֹנַי";}
+  if(base==="יי"){note("shem");return "אַדוֹנַי";}
+  const voweled=cl.some(function(k){return vowels(k).length>0||hasV(k,"\u05BC");});
+  if(!voweled&&DICT[base]&&bareOf(DICT[base])===base&&DICT[base]!==base){note("dict");return fixWord(DICT[base],o);}
+  if(!voweled&&base.length>1)note("bare");
+  let c=false;
+  cl.forEach(function(k){c=swap(k,"ֱ","ֶ")||c;c=swap(k,"ֲ","ַ")||c;c=swap(k,"ֳ","ֹ")||c;c=swap(k,"ׇ","ֹ")||c;});
+  if(c)note("hataf");
+  if(KOL.has(base)){
+    const kaf=cl[cl.length-2];
+    if(hasV(kaf,"ָ")){swap(kaf,"ָ","ֹ");note("kol");}
+    else if(!voweled&&KOL_BARE.has(base)){kaf.m.push("ֹ");note("kol");}
+  }
+  const last=cl[cl.length-1];
+  if(cl.length>1&&last.ch==="ח"){
+    if(hasV(last,"ַ")){cl.pop();cl.push({ch:"א",m:["ַ"]},{ch:"ך",m:["ְ"]});note("het");}
+    else if((o.allHet||o.hardHet)&&(voweled||cl.length>2)){const pv=cl[cl.length-2];const hasA=hasV(pv,"ַ")||hasV(pv,"ָ");cl.pop();cl.push({ch:"א",m:hasA?[]:["ַ"]},{ch:"ך",m:["ְ"]});note("het");}
+  }
+  if(o.hardHet&&cl.length>1){
+    c=false;
+    for(let i=cl.length-1;i>=0;i--){
+      if(cl[i].ch!=="ח")continue;
+      const m=cl[i].m.filter(function(x){return x!=="ּ";});
+      if(i===0)cl.splice(0,1,{ch:"א",m:["ַ"]},{ch:"כ",m:m});else cl[i]={ch:"כ",m:m};
+      c=true;
+    }
+    if(c)note("hardHet");
+  }
+  if(o.shvaNa){
+    c=false;
+    for(let i=1;i<cl.length-1;i++){
+      const k=cl[i],pv=cl[i-1];
+      if(!hasV(k,"ְ")||hasV(k,"ּ"))continue;
+      const pvw=vowels(pv);
+      const mater=(pv.ch==="ו"&&hasV(pv,"ּ")&&!pvw.length)||(pv.ch==="י"&&!pvw.length&&i>1&&hasV(cl[i-2],"ִ"));
+      if(hasV(pv,"ְ")||hasV(pv,"ֵ")||hasV(pv,"ֹ")||hasV(pv,"ֺ")||mater){swap(k,"ְ","ֵ");c=true;}
+    }
+    if(c)note("shvaNa");
+  }
+  if(o.softResh&&cl.length>1){
+    c=false;
+    for(let i=0;i<cl.length;i++){
+      const k=cl[i];if(k.ch!=="ר")continue;
+      if(hasV(k,"ּ")){k.m=k.m.filter(function(x){return x!=="ּ";});c=true;}
+      if(i>0&&i<cl.length-1&&swap(k,"ְ","ֵ"))c=true;
+    }
+    const lr=cl[cl.length-1];
+    if(lr.ch==="ר"&&(!vowels(lr).length||hasV(lr,"ְ"))){if(!hasV(lr,"ְ"))lr.m.push("ְ");cl.push({ch:"ה",m:[]});c=true;}
+    if(c)note("softResh");
+  }
+  if(o.segol){c=false;cl.forEach(function(k){c=swap(k,"ֶ","ֵ")||c;});if(c)note("segol");}
+  if(o.kamatz){c=false;cl.forEach(function(k){c=swap(k,"ָ","ַ")||c;});if(c)note("kamatz");}
+  if(o.sheva&&cl.length>1&&cl[0].ch!=="ו"&&swap(cl[0],"ְ","ֵ"))note("sheva");
+  return ser(cl);
+}
+const LAT={"ב":"v","ג":"g","ד":"d","ה":"h","ו":"v","ז":"z","ט":"t","י":"y","כ":"k","ל":"l","מ":"m","ם":"m","נ":"n","ן":"n","ס":"s","פ":"f","ף":"f","ק":"k","ר":"r","ת":"t","א":""};
+function translit(w){
+  const cl=parseWord(w);if(cl.length<2)return "";
+  const base=cl.map(function(k){return k.ch;}).join("");
+  if(/[חצץעך]/.test(base)||/אדוני$/.test(base))return "";
+  let out="",nv=0;
+  for(let i=0;i<cl.length;i++){
+    const k=cl[i],v=vowels(k),dg=hasV(k,"ּ");
+    if(k.ch==="כ"&&!dg)return "";
+    if(k.ch==="ו"&&(hasV(k,"ֹ")||hasV(k,"ֺ"))&&v.length===1){out+="o";nv++;continue;}
+    if(k.ch==="ו"&&dg&&!v.length){out+="u";nv++;continue;}
+    if(k.ch==="י"&&!v.length&&i>0&&(hasV(cl[i-1],"ִ")||hasV(cl[i-1],"ֵ")||hasV(cl[i-1],"ֶ")))continue;
+    let c=LAT[k.ch];if(c===undefined&&k.ch!=="ש")return "";
+    if(k.ch==="ב")c=dg?"b":"v";
+    if(k.ch==="פ")c=dg?"p":"f";
+    if(k.ch==="ש")c=hasV(k,"ׂ")?"s":"sh";
+    if(k.ch==="ה"&&i===cl.length-1&&!v.length)c="";
+    let vw="";
+    if(hasV(k,"ַ")||hasV(k,"ָ"))vw="a";
+    else if(hasV(k,"ֵ")||hasV(k,"ֶ"))vw="e";
+    else if(hasV(k,"ִ"))vw="i";
+    else if(hasV(k,"ֹ")||hasV(k,"ֺ"))vw="o";
+    else if(hasV(k,"ֻ"))vw="u";
+    else if(hasV(k,"ְ")&&i===0)vw="e";
+    if(vw)nv++;
+    out+=c+vw;
+  }
+  return nv?out:"";
+}
+function fixLine(line,o){
+  if(/^\s*\[.*\]\s*$/.test(line))return line;
+  const hyb=!!o.hybrid&&!/[A-Za-z]/.test(line)&&!/^\s*\(/.test(line);let hybN=0;
+  if(/[\u0591-\u05AF]/.test(line))note("taamim");
+  if(/\[[^\]]+\]/.test(line))note("midtag");
+  const lat=line.replace(/\([^)]*\)/g,"").replace(/\[[^\]]*\]/g,"").match(/[A-Za-z]{2,}/g);if(lat)note("latin",lat.length);
+  line=line.replace(/\u05BE/g," ").replace(/[\u0591-\u05AF\u05BD\u05BF\u05C0\u05C3-\u05C6]/g,"");
+  return line.replace(/[א-ת][ְ-ׇּׁׂא-ת]*/g,function(w,pos,all){
+    const prev=pos>0?all.charAt(pos-1):"";
+    const joined=prev==="'"||prev==="׳"||prev==="’";
+    const r=fixWord(w,joined?Object.assign({},o,{sheva:false}):o);
+    if(hyb&&!joined){const t=translit(r);if(t){hybN++;if(hybN%2===1){note("hybrid");return t;}}}
+    return r;});
+}
+function fixText(t){return t.split("\n").map(function(l){return fixLine(l,S.o);}).join("\n");}
+
+/* ---------- build outputs ---------- */
+function br(s){s=s.trim();if(!s)return "";return s.charAt(0)==="["?s:"["+s+"]";}
+function buildStyle(){
+  const g=genre();const parts=[g.base];
+  if(S.live)parts.push("Live Concert Atmosphere, Crowd Cheering and Clapping, Singer Ad-Libs to the Crowd");
+  if(S.addons.length)parts.push(S.addons.join(", "));
+  if(S.extra.trim())parts.push(S.extra.trim().replace(/[,.\s]+$/,""));
+  if((S.o.softResh||S.o.hardHet)&&S.vocals!=="inst"&&S.addons.indexOf(ACCENT)<0)parts.push(ACCENT);
+  parts.push((S.bpm||g.bpm)+" BPM");
+  parts.push(S.vocals==="inst"?"100% Instrumental, STRICTLY NO VOCALS":S.vocals==="choir"?"STRICTLY MALE VOCALS, Male Group Backing Vocals":"STRICTLY MALE VOCALS");
+  return parts.join(", ");
+}
+function buildLyrics(){
+  REPORT={};const out=["[Intro]"];const noVoice=S.vocals==="inst";
+  if(S.introOn&&S.introTag.trim())out.push(br(S.introTag));
+  if(!noVoice&&S.introCue&&S.introCue.trim())out.push("("+fixText(S.introCue.trim())+")");
+  out.push("");
+  const n={verse:0,rap:0};
+  S.blocks.forEach(function(b){
+    const t=b.text.trim();if(!t)return;
+    if(b.type==="inst"){out.push(t.split("\n").map(br).filter(Boolean).join("\n"),"");return;}
+    if(noVoice)return;
+    if(b.type==="hype"){out.push("("+fixText(t.replace(/^\(+|\)+$/g,""))+")","");return;}
+    let ty=b.type,half=!!b.half;const keep=[];
+    t.split("\n").forEach(function(l){
+      const hd=l.trim().charAt(0)==="["?null:headType(l);
+      if(hd){note("heads");if(TAGS[hd.type]&&!keep.length){ty=hd.type;half=half||hd.half;}return;}
+      keep.push(l);});
+    const t2=keep.join("\n").trim();if(!t2)return;
+    let tag=TAGS[ty]||"Verse";
+    if(ty==="verse"||ty==="rap"){n[ty]++;tag+=" "+n[ty];}
+    let body=fixText(t2);
+    if(ty==="chorus"&&half){const ls=body.split("\n");body=ls.slice(0,Math.max(1,Math.ceil(ls.length/2))).join("\n");tag="Short Chorus";if(!b.desc)tag+=" - Soft Transition";}
+    if(b.desc)tag+=" - "+b.desc;
+    const times=b.rep||1,one=body;for(let k=1;k<times;k++)body+="\n"+one;
+    out.push("["+tag+"]",body,"");
+  });
+  out.push("[Outro]");
+  if(S.outroOn&&S.outroTag.trim())out.push(br(S.outroTag));
+  if(!noVoice&&S.outroCue&&S.outroCue.trim())out.push("("+fixText(S.outroCue.trim())+")");
+  out.push("","[End]");
+  return out.join("\n");
+}
+const $=function(id){return document.getElementById(id);};
+const FIXNAMES={kol:"המילה כל נכתבה כֹּל",hataf:"חטפים הוחלפו בתנועה רגילה",het:"ח׳ סופית עם פתח נכתבה אַךְ",shem:"שם השם נכתב אַדוֹנַי",taamim:"טעמי מקרא הוסרו",segol:"סגול הוחלף בצירה",sheva:"שווא בתחילת מילה הוחלף בצירה",shvaNa:"שווא נע באמצע מילה הוחלף בצירה",kamatz:"קמץ הוחלף בפתח",heads:"מילות כותרת הוסרו מהמילים",hybrid:"מילים הוחלפו בתעתיק לטיני",dict:"מילים נוקדו מהמילון האישי שלך",softResh:"האות ר׳ רוככה להגייה ישראלית",hardHet:"האות ח׳ הומרה ל-כ׳ רפה למבטא ישראלי חד"};
+let WARN=[];const jumpIdx={};
+function renderAudit(styleLen,lyrLen){
+  const R=REPORT||{},ul=$("auditList");ul.textContent="";WARN=[];
+  const warn=function(kind,text){
+    WARN.push({kind:kind,text:text});
+    const li=el("li",{cls:"warn",text:text,role:"button",tabindex:"0"});
+    li.addEventListener("click",function(){jumpTo(kind);});ul.appendChild(li);
+  };
+  if(lyrLen>5000)warn("len","המילים ארוכות מ־5,000 תווים. סונו יחתוך את הסוף.");
+  if(styleLen>1000)warn("style","הסגנון ארוך מ־1,000 תווים. סונו יחתוך את הסוף.");
+  if(R.bare)warn("bare",R.bare+" מילים בלי ניקוד. סונו ינחש איך להגות אותן.");
+  if(R.midtag)warn("midtag","יש תגית בסוגריים מרובעים באותה שורה עם מילים. עדיף להעביר אותה לשורה נפרדת.");
+  if(R.latin&&!S.o.hybrid)warn("latin",R.latin+" מילים באותיות לטיניות. ודא שזה בכוונה.");
+  Object.keys(FIXNAMES).forEach(function(k){if(R[k])ul.appendChild(el("li",{cls:"ok",text:FIXNAMES[k]+" ("+R[k]+")"}));});
+  if(!ul.childNodes.length)ul.appendChild(el("li",{cls:"ok",text:"לא נדרשו תיקונים."}));
+  const wn=WARN.length,bs=$("barStatus");
+  bs.textContent=wn?"⚠️ "+wn+" התראות":"✅ מוכן לסונו";bs.classList.toggle("haswarn",!!wn);
+  const box=$("sheetList");box.textContent="";
+  WARN.forEach(function(w){const bt=el("button",{type:"button",text:w.text});bt.style.textAlign="start";bt.addEventListener("click",function(){jumpTo(w.kind);});box.appendChild(bt);});
+  if(!wn)$("alertSheet").hidden=true;
+}
+function findHits(kind){
+  const hits=[];
+  S.blocks.forEach(function(b){
+    if(b.type==="inst")return;
+    const t=b.text;let m,re;
+    const lineOf=function(i){const s=t.lastIndexOf("\n",i-1)+1;let e=t.indexOf("\n",i);if(e<0)e=t.length;return {s:s,text:t.slice(s,e)};};
+    if(kind==="bare"){
+      re=/[א-ת][ְ-ׇא-ת]+/g;
+      while((m=re.exec(t))){const w=m[0];if(/[ְ-ׇּ]/.test(w)||DICT[w])continue;const ln=lineOf(m.index);if(ln.text.trim().charAt(0)==="["||headType(ln.text))continue;hits.push({b:b,a:m.index,z:m.index+w.length});}
+    }else if(kind==="latin"){
+      re=/[A-Za-z][A-Za-z'-]+/g;
+      while((m=re.exec(t))){const ln=lineOf(m.index);const before=ln.text.slice(0,m.index-ln.s);
+        if((before.split("(").length>before.split(")").length)||(before.split("[").length>before.split("]").length))continue;
+        hits.push({b:b,a:m.index,z:m.index+m[0].length});}
+    }else if(kind==="midtag"){
+      re=/\[[^\]\n]+\]/g;
+      while((m=re.exec(t))){if(lineOf(m.index).text.trim()!==m[0])hits.push({b:b,a:m.index,z:m.index+m[0].length});}
+    }
+  });
+  return hits;
+}
+function jumpTo(kind){
+  $("alertSheet").hidden=true;
+  if(kind==="style"){$("styleOut").scrollIntoView({behavior:"smooth",block:"center"});return;}
+  if(kind==="len"){$("lyricsOut").scrollIntoView({behavior:"smooth",block:"start"});return;}
+  const hits=findHits(kind);
+  if(!hits.length){$("audit").scrollIntoView({behavior:"smooth",block:"start"});return;}
+  const i=(jumpIdx[kind]||0)%hits.length;jumpIdx[kind]=i+1;const hit=hits[i];
+  const ta=$("text"+hit.b.id);if(!ta)return;
+  ta.scrollIntoView({block:"center"});ta.focus();ta.setSelectionRange(hit.a,hit.z);
+  activeId=hit.b.id;lastCur={id:hit.b.id,pos:hit.z};
+  $("addStatus").textContent="מסומן מקום "+(i+1)+" מתוך "+hits.length+". לחיצה נוספת על ההתראה עוברת למקום הבא.";
+}
+function refreshOut(styleToo){
+  if(styleToo){$("styleOut").value=buildStyle();}
+  const st=$("styleOut").value;const sc=$("styleCount");
+  sc.textContent=st.length+" / 1000 תווים";sc.classList.toggle("over",st.length>1000);
+  const ly=buildLyrics();$("lyricsOut").textContent=ly;
+  const lc=$("lyricsCount");lc.textContent=ly.length+" / 5000 תווים";lc.classList.toggle("over",ly.length>5000);
+  renderAudit(st.length,ly.length);
+  save();
+}
+
+/* ---------- blocks UI ---------- */
+function el(tag,attrs,kids){const e=document.createElement(tag);if(attrs)for(const k in attrs){if(k==="text")e.textContent=attrs[k];else if(k==="cls")e.className=attrs[k];else e.setAttribute(k,attrs[k]);}(kids||[]).forEach(function(c){e.appendChild(c);});return e;}
+function renderBlocks(){
+  const box=$("blocks");box.textContent="";
+  S.blocks.forEach(function(b,i){
+    const sel=el("select",{id:"type"+b.id,"aria-label":"סוג החלק"});
+    Object.keys(TYPES).forEach(function(t){const o=el("option",{value:t,text:TYPES[t]});if(t===b.type)o.selected=true;sel.appendChild(o);});
+    sel.addEventListener("change",function(){b.type=sel.value;renderBlocks();refreshOut();});
+    const head=el("div",{cls:"row"},[el("div",{cls:"grow"},[sel])]);
+    const sung=b.type!=="inst"&&b.type!=="hype";
+    if(sung){
+      const ds=el("select",{id:"desc"+b.id,"aria-label":"אופי הביצוע"});
+      DESCS.forEach(function(d){const o=el("option",{value:d[0],text:d[1]});if(d[0]===b.desc)o.selected=true;ds.appendChild(o);});
+      if(b.desc&&!DESCS.some(function(d){return d[0]===b.desc;})){const o2=el("option",{value:b.desc,text:b.desc});o2.selected=true;ds.appendChild(o2);}
+      ds.addEventListener("change",function(){b.desc=ds.value;refreshOut();});
+      head.appendChild(el("div",{cls:"grow"},[ds]));
+    }
+    const mk=function(label,title,fn,dis){const bt=el("button",{type:"button",cls:"icon",title:title,"aria-label":title,text:label});if(dis)bt.disabled=true;bt.addEventListener("click",fn);return bt;};
+    const btns=el("div",{cls:"row"},[
+      mk("↑","הזז למעלה",function(){S.blocks.splice(i-1,0,S.blocks.splice(i,1)[0]);renderBlocks();refreshOut();},i===0),
+      mk("↓","הזז למטה",function(){S.blocks.splice(i+1,0,S.blocks.splice(i,1)[0]);renderBlocks();refreshOut();},i===S.blocks.length-1),
+      mk("שכפל","שכפל את החלק",function(){S.blocks.splice(i+1,0,nb(b.type,b.text,{desc:b.desc,rep:b.rep,half:b.half}));renderBlocks();refreshOut();}),
+      mk("מחק","מחק את החלק",function(){S.blocks.splice(i,1);renderBlocks();refreshOut();})
+    ]);
+    head.appendChild(btns);
+    const ta=el("textarea",{id:"text"+b.id,"aria-label":"תוכן החלק",rows:b.type==="hype"?"1":b.type==="inst"?"2":"4"});
+    if(b.type==="inst"){ta.className="ltr";ta.placeholder="Guitar Solo";ta.spellcheck=false;}else{ta.className="he";ta.placeholder=b.type==="hype"?"יאללה ידיים באוויר!":"המילים של החלק הזה";}
+    if(b.type==="hype")ta.style.minHeight="48px";
+    ta.value=b.text;
+    ta.addEventListener("input",function(){b.text=ta.value;refreshOut();});
+    ["blur","keyup","click"].forEach(function(ev){ta.addEventListener(ev,function(){lastCur={id:b.id,pos:ta.selectionStart};});});
+    if(sung)ta.addEventListener("change",function(){
+      const lines=b.text.split("\n").filter(function(l){return l.trim();});
+      if(!lines.some(function(l){return l.trim().charAt(0)!=="["&&headType(l);}))return;
+      const parts=splitText(b.text);if(!parts.length)return;
+      if(!headType(lines[0]))parts[0].type=b.type;
+      parts[0].desc=b.desc;if((b.rep||1)>1&&parts[0].rep===1)parts[0].rep=b.rep;
+      const at=S.blocks.indexOf(b);if(at<0)return;
+      S.blocks.splice.apply(S.blocks,[at,1].concat(parts));renderBlocks();refreshOut();
+    });
+    if(b.id===nikId)ta.inputMode="none";
+    const kids=[head,ta];
+    if(b.id===nikId)kids.push(nikPanel);
+    if(b.type==="inst")kids.push(el("p",{cls:"hint",style:"margin:0",text:"תגיות באנגלית, כל תגית בשורה. הסוגריים המרובעים נוספים לבד."}));
+    if(b.type==="hype")kids.push(el("p",{cls:"hint",style:"margin:0",text:"ייכנס בסוגריים עגולים, כקול רקע."}));
+    if(sung){
+      const num=el("strong",{cls:"repn",text:String(b.rep||1)});
+      const step=function(d){b.rep=Math.min(4,Math.max(1,(b.rep||1)+d));num.textContent=String(b.rep);refreshOut();};
+      const row=el("div",{cls:"row"},[el("span",{text:"כמה פעמים לשיר"}),mk("−","פעם אחת פחות",function(){step(-1);}),num,mk("+","פעם אחת יותר",function(){step(1);})]);
+      const nkb=el("button",{type:"button",cls:"chip","aria-pressed":String(b.id===nikId),text:"ניקוד ידני"});
+      nkb.addEventListener("click",function(){nikId=nikId===b.id?null:b.id;renderBlocks();if(nikId!==null){const t=nikTa();if(t){t.setSelectionRange(0,0);nikSelect();}}});
+      row.appendChild(nkb);
+      if(b.type==="chorus"){
+        const hb=el("button",{type:"button",cls:"chip","aria-pressed":String(!!b.half),text:"חצי פזמון"});
+        hb.addEventListener("click",function(){b.half=!b.half;hb.setAttribute("aria-pressed",String(b.half));refreshOut();});
+        row.appendChild(hb);
+      }
+      kids.push(row);
+      const fxIn=el("input",{type:"text",id:"fx"+b.id,cls:"he","aria-label":"אפקט או קול רקע",placeholder:"אפקט או קול רקע, למשל: יאללה כפיים!"});
+      fxIn.style.fontSize="17px";
+      const fxAdd=function(){
+        const t=fxIn.value.trim().replace(/^\(+|\)+$/g,"").trim();if(!t)return;
+        if(!lastCur||lastCur.id!==b.id)lastCur={id:b.id,pos:b.text.length};
+        insertFx(t,true);fxIn.value="";
+      };
+      fxIn.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();fxAdd();}});
+      const fxBtn=el("button",{type:"button",text:"הוסף מתחת לשורה"});fxBtn.addEventListener("click",fxAdd);
+      kids.push(el("div",{cls:"row"},[el("div",{cls:"grow"},[fxIn]),fxBtn]));
+    }
+    const card=el("div",{cls:"card block"+(b.id===activeId?" active":""),"data-type":b.type,"data-bid":String(b.id)},kids);
+    card.addEventListener("focusin",function(){activeId=b.id;document.querySelectorAll(".block").forEach(function(c){c.classList.toggle("active",c===card);});});
+    box.appendChild(card);
+  });
+  $("exampleNote").hidden=!S.example;
+}
+let nikId=null;const nikPanel=document.createElement("div");
+function isHeb(c){return c>="א"&&c<="ת";}
+function isMark(c){return c>="֑"&&c<="ׇ";}
+function nikTa(){return nikId===null?null:$("text"+nikId);}
+function nikCluster(ta){
+  const v=ta.value,s=ta.selectionStart,e=ta.selectionEnd;let i,k;
+  if(e>s&&isHeb(v.charAt(s))){i=s;}
+  else{i=s-1;while(i>=0&&isMark(v.charAt(i)))i--;
+    if(i<0||!isHeb(v.charAt(i))){i=s;while(i<v.length&&!isHeb(v.charAt(i)))i++;if(i>=v.length)return null;}}
+  k=i+1;while(k<v.length&&isMark(v.charAt(k)))k++;return [i,k];
+}
+function nikSync(ta){const b=S.blocks.find(function(x){return x.id===nikId;});if(b){b.text=ta.value;refreshOut();}}
+function nikSelect(){const ta=nikTa();if(!ta)return;const c=nikCluster(ta);ta.focus();if(c)ta.setSelectionRange(c[0],c[1]);}
+function nikApply(mark){
+  const ta=nikTa();if(!ta)return;const c=nikCluster(ta);if(!c)return;const v=ta.value;
+  let m=v.slice(c[0]+1,c[1]).split("");
+  if(mark==="del")m=[];
+  else if(mark==="ּ"){m=m.indexOf(mark)>=0?m.filter(function(x){return x!==mark;}):m.concat(mark);}
+  else if(mark==="ׁ"||mark==="ׂ"){const had=m.indexOf(mark)>=0;m=m.filter(function(x){return x!=="ׁ"&&x!=="ׂ";});if(!had)m.push(mark);}
+  else{const had=m.indexOf(mark)>=0;m=m.filter(function(x){return VOW.indexOf(x)<0;});if(!had)m.push(mark);}
+  const cl=ser([{ch:v.charAt(c[0]),m:m}]);
+  ta.value=v.slice(0,c[0])+cl+v.slice(c[1]);ta.focus();ta.setSelectionRange(c[0],c[0]+cl.length);nikSync(ta);
+}
+function nikMove(d){
+  const ta=nikTa();if(!ta)return;const v=ta.value,c=nikCluster(ta);if(!c)return;let i,k;
+  if(d>0){i=c[1];while(i<v.length&&!isHeb(v.charAt(i)))i++;if(i>=v.length)return;}
+  else{i=c[0]-1;while(i>=0&&!isHeb(v.charAt(i)))i--;if(i<0)return;}
+  k=i+1;while(k<v.length&&isMark(v.charAt(k)))k++;ta.focus();ta.setSelectionRange(i,k);
+}
+function nikWord(){
+  const ta=nikTa();if(!ta)return "";const v=ta.value,c=nikCluster(ta);if(!c)return "";
+  let a=c[0],z=c[1];const inW=function(ch){return isHeb(ch)||isMark(ch);};
+  while(a>0&&inW(v.charAt(a-1)))a--;while(z<v.length&&inW(v.charAt(z)))z++;return v.slice(a,z);
+}
+(function(){
+  nikPanel.className="nik";nikPanel.id="nikPanel";
+  const msg=document.createElement("div");msg.className="status";msg.style.flexBasis="100%";
+  msg.textContent="בחר אות בנגיעה ולחץ על הניקוד. לחיצה נוספת על אותו ניקוד מסירה אותו.";
+  const mk=function(label,title,fn,cls){const b=document.createElement("button");b.type="button";b.textContent=label;b.title=title;b.setAttribute("aria-label",title);if(cls)b.className=cls;b.addEventListener("click",fn);nikPanel.appendChild(b);};
+  [["א","ְ","שווא"],["א","ִ","חיריק"],["א","ֵ","צירה"],["א","ֶ","סגול"],["א","ַ","פתח"],["א","ָ","קמץ"],["א","ֹ","חולם"],["א","ֻ","קובוץ"],["ב","ּ","דגש"],["ש","ׁ","שין ימנית"],["ש","ׂ","שין שמאלית"]]
+    .forEach(function(p){mk(p[0]+p[1],p[2],function(){nikApply(p[1]);});});
+  mk("מחק ניקוד","מחק את הניקוד מהאות",function(){nikApply("del");},"txt");
+  mk("האות הקודמת","עבור לאות הקודמת",function(){nikMove(-1);},"txt");
+  mk("האות הבאה","עבור לאות הבאה",function(){nikMove(1);},"txt");
+  mk("שמור מילה למילון","שמור את ניקוד המילה למילון האישי",function(){
+    const w=nikWord(),bw=bareOf(w);
+    if(!w||w===bw){msg.textContent="נקד קודם את המילה, ואז שמור אותה.";return;}
+    DICT[bw]=w;saveDict();refreshOut();msg.textContent="נשמר: "+bw+" ← "+w+". במילון "+Object.keys(DICT).length+" מילים.";
+  },"txt");
+  mk("הסר מהמילון","הסר את המילה מהמילון האישי",function(){
+    const bw=bareOf(nikWord());
+    if(bw&&DICT[bw]){delete DICT[bw];saveDict();refreshOut();msg.textContent="הוסר מהמילון: "+bw+".";}else msg.textContent="המילה הזו לא נמצאת במילון.";
+  },"txt");
+  nikPanel.appendChild(msg);
+  nikPanel.addEventListener("pointerdown",function(e){e.preventDefault();});
+})();
+let activeId=null,lastCur=null;
+function insertFx(text,isCue){
+  let b=lastCur?S.blocks.find(function(x){return x.id===lastCur.id;}):null;
+  if(!b&&activeId!==null){b=S.blocks.find(function(x){return x.id===activeId;})||null;if(b)lastCur={id:b.id,pos:b.text.length};}
+  if(!b||b.type==="hype"){insertBlock(isCue?nb("hype",text):nb("inst",text),true);return;}
+  const line=isCue?"("+text+")":(b.type==="inst"?text:"["+text+"]");
+  const v=b.text,pos=Math.min(lastCur.pos||0,v.length);
+  if(!v.trim()){b.text=line;lastCur.pos=line.length;}
+  else if(pos===0){b.text=line+"\n"+v;lastCur.pos=line.length;}
+  else{let eol=v.indexOf("\n",pos);if(eol<0)eol=v.length;b.text=v.slice(0,eol)+"\n"+line+v.slice(eol);lastCur.pos=eol+1+line.length;}
+  S.example=false;const ta=$("text"+b.id);if(ta)ta.value=b.text;refreshOut();
+  $("addStatus").textContent="נוסף בתוך "+TYPES[b.type]+", אחרי השורה שבה עמד הסמן.";
+}
+function insertBlock(b,quiet){
+  const i=S.blocks.findIndex(function(x){return x.id===activeId;});
+  const after=i>=0?S.blocks[i]:null;
+  if(i>=0)S.blocks.splice(i+1,0,b);else S.blocks.push(b);
+  activeId=b.id;S.example=false;renderBlocks();refreshOut();
+  $("addStatus").textContent=after?"נוסף אחרי "+TYPES[after.type]+".":"נוסף בסוף השיר.";
+  if(!quiet){const t=$("text"+b.id);if(t)t.focus();}
+}
+function addBlock(kind){
+  const g=genre();
+  if(kind==="inst")insertBlock(nb("inst","Instrumental Interlude\n"+gi(g,"b")));
+  else if(kind==="drop")insertBlock(nb("inst",gi(g,"d")));
+  else insertBlock(nb(kind,""));
+}
+function headType(line){
+  const rawLine=line.trim();if(!rawLine||rawLine.length>34)return null;
+  let s=rawLine.replace(/[֑-ׇ​-‏‪-‮⁦-⁩﻿]/g,"").replace(/[ ־_-]/g," ").toLowerCase()
+    .replace(/[^א-תa-z0-9\s'׳x×]/g," ").replace(/\s+/g," ").trim();
+  if(!s)return null;
+  let times=1,half=false;
+  const rm=s.match(/\s*(?:[x×]\s*(\d)|(\d)\s*[x×]|פעמיים)$/);
+  if(rm&&rm.index>0){times=parseInt(rm[1]||rm[2]||"2",10)||2;s=s.slice(0,rm.index).trim();}
+  if(/^חצי\s+/.test(s)){half=true;s=s.replace(/^חצי\s+/,"");}
+  const num="(\\s*(\\d+|[א-י]['׳]?|ראשון|שני|שלישי|רביעי|חמישי|אחרון|חוזר))?";
+  const T=[["pre","(קדם\\s?פזמון|פרה\\s?פזמון|pre\\s?chorus)"],["chorus","(פזמון|פיזמון|הפזמון|chorus|hook)"],["verse","(בית|verse)"],["bridge","(גשר|bridge|סי\\s?פארט)"],["rap","(ראפ|בית ראפ|rap|rap verse)"],["inst","(מעבר|אינסטרומנטלי|קטע מוזיקלי|סולו|interlude|instrumental|instrumental interlude|solo)"],["drop","(דרופ|drop)"],["edge","(פתיחה|פתיח|intro|סיום|outro)"],["skip","(סוף|end)"]];
+  for(const t of T){if(new RegExp("^"+t[1]+num+"$").test(s))return {type:t[0],times:Math.min(4,times),half:half};}
+  return null;
+}
+function splitText(raw){
+  const g=genre(),blocks=[],tags={};let cur=null,edge=null;
+  const flush=function(){if(cur){cur.text=cur.lines.join("\n").replace(/\n{3,}/g,"\n\n").trim();delete cur.lines;if(cur.text||cur.headed)blocks.push(cur);}cur=null;};
+  raw.replace(/\r/g,"").split("\n").forEach(function(line){
+    const tr=line.trim();
+    const bm=tr.match(/^\[([^\]]+)\]$/);
+    let hd=headType(line),desc="";
+    if(!hd&&bm){const parts=bm[1].split(/\s*[:–]\s*|\s+-\s+/);if(parts.length>1){hd=headType(parts[0]);if(hd)desc=parts.slice(1).join(" - ").trim();}}
+    if(hd){flush();edge=null;
+      if(hd.type==="inst"){blocks.push(nb("inst",bm?bm[1]:"Instrumental Interlude\n"+gi(g,"b")));return;}
+      if(hd.type==="drop"){blocks.push(nb("inst",bm?bm[1]:gi(g,"d")));return;}
+      if(hd.type==="skip")return;
+      if(hd.type==="edge"){edge=/outro|סיום/i.test(tr)?"outro":"intro";if(desc&&!tags[edge])tags[edge]=desc;cur=nb("verse","",{lines:[],auto:true,sticky:true});return;}
+      cur=nb(hd.type,"",{lines:[],rep:hd.times,half:hd.half,desc:desc,headed:true,sticky:true});return;}
+    if(!tr){if(cur&&cur.lines.length){if(cur.sticky)cur.lines.push("");else flush();}return;}
+    if(bm){
+      if(edge&&cur&&!cur.lines.length&&!tags[edge]){tags[edge]=bm[1];return;}
+      if(edge&&cur&&!cur.lines.length){flush();blocks.push(nb("inst",bm[1]));cur=nb("verse","",{lines:[],auto:true,sticky:true});return;}
+      if(cur&&cur.sticky&&cur.lines.length&&cur.lines[cur.lines.length-1]!==""){cur.lines.push(tr);return;}
+      flush();blocks.push(nb("inst",bm[1]));return;
+    }
+    if(/^\(.*\)$/.test(tr)){
+      const cue=tr.replace(/^\(+|\)+$/g,"");
+      if(edge&&cur&&!cur.lines.length&&!tags[edge+"Cue"]){tags[edge+"Cue"]=cue;return;}
+      if(!cur||(cur.auto&&!cur.lines.length)){blocks.push(nb("hype",cue));return;}
+    }
+    if(!cur)cur=nb("verse","",{lines:[],auto:true});
+    cur.lines.push(tr);
+  });
+  flush();
+  const firstChorus=blocks.find(function(b){return b.type==="chorus"&&b.text;});
+  const seen={};blocks.forEach(function(b){if(b.auto)seen[b.text]=(seen[b.text]||0)+1;});
+  const out=blocks.filter(function(b){
+    if(b.headed&&!b.text){if(b.type==="chorus"&&firstChorus){b.text=firstChorus.text;}else return false;}
+    if(b.auto&&seen[b.text]>1)b.type="chorus";
+    delete b.auto;delete b.headed;delete b.sticky;return true;
+  });
+  out.tags=tags;
+  return out;
+}
+function splitPaste(){
+  const raw=$("pasteAll").value.trim();if(!raw)return;
+  const out=splitText(raw);if(!out.length)return;
+  S.blocks=out;S.example=false;S.questions=[];activeId=null;lastCur=null;$("pasteAll").value="";$("pasteBox").open=false;
+  if(out.tags.intro){S.introTag=out.tags.intro;S.introOn=true;}
+  if(out.tags.outro){S.outroTag=out.tags.outro;S.outroOn=true;}
+  S.introCue=out.tags.introCue||"";S.outroCue=out.tags.outroCue||"";
+  delete out.tags;syncControls();
+  renderBlocks();renderQuestions();refreshOut();
+  $("addStatus").textContent="השיר חולק ל־"+out.length+" חלקים. בדוק שכל חלק סומן נכון.";
+  let bare=0,all=0;
+  out.forEach(function(b){if(b.type==="inst")return;(b.text.match(/[\u05D0-\u05EA][\u05B0-\u05C7\u05D0-\u05EA]+/g)||[]).forEach(function(w){all++;if(!/[\u05B0-\u05BC\u05C7]/.test(w))bare++;});});
+  if(all&&bare/all>0.3){if(window.claude&&window.claude.use){if(sampleFn)runAI();}else runDicta();}
+}
+/* ---------- style UI ---------- */
+function renderGenres(){
+  const sel=$("gcat");
+  if(!sel.options.length)CATS.forEach(function(c){sel.appendChild(el("option",{value:c,text:c}));});
+  sel.value=S.cat;
+  const box=$("genres");box.textContent="";
+  GENRES.filter(function(g){return g.cat===S.cat;}).forEach(function(g){
+    const b=el("button",{type:"button",cls:"chip"+(g.n?" new":""),"aria-pressed":String(g.id===S.genre),text:g.he});
+    b.addEventListener("click",function(){S.genre=g.id;S.bpm=g.bpm;S.introTag=gi(g,"i");S.outroTag=gi(g,"o");
+      if(g.inst)S.vocals="inst";
+      if(g.cat==="ראפ והיפ הופ"){S.mode="rap";S.o.sheva=false;S.o.shvaNa=false;}
+      const fxMap={"מזרחי וים תיכוני":"סלסולים למזרחית","טראנס ואלקטרוני":"ווקאל לטראנס","ראפ והיפ הופ":"קולות רקע לראפ"};
+      const fi=FX.findIndex(function(c){return c[0]===fxMap[g.cat];});if(fi>=0){$("fxCat").value=String(fi);renderFx();}
+      syncControls();renderGenres();refreshOut(true);});
+    box.appendChild(b);
+  });
+}
+function renderAddons(){
+  const box=$("addons");box.textContent="";
+  ADDONS.forEach(function(a){
+    const on=S.addons.indexOf(a[1])>=0;
+    const b=el("button",{type:"button",cls:"chip","aria-pressed":String(on),text:a[0]});
+    b.addEventListener("click",function(){if(on)S.addons=S.addons.filter(function(x){return x!==a[1];});else S.addons.push(a[1]);renderAddons();refreshOut(true);});
+    box.appendChild(b);
+  });
+}
+function renderFx(){
+  const sel=$("fxCat");
+  if(!sel.options.length)FX.forEach(function(c,i){sel.appendChild(el("option",{value:String(i),text:c[0]}));});
+  const c=FX[parseInt(sel.value,10)||0];const box=$("fxList");box.textContent="";
+  c[1].forEach(function(it){
+    const b=el("button",{type:"button",cls:"chip",text:it[0]});
+    b.addEventListener("click",function(){insertFx(c[2]?it[0]:it[1],!!c[2]);});
+    box.appendChild(b);
+  });
+}
+function syncControls(){
+  $("bpm").value=S.bpm||genre().bpm;$("vocals").value=S.vocals;$("live").checked=S.live;$("extra").value=S.extra;
+  $("introOn").checked=S.introOn;$("outroOn").checked=S.outroOn;$("introTag").value=S.introTag;$("outroTag").value=S.outroTag;$("introCue").value=S.introCue||"";$("outroCue").value=S.outroCue||"";
+  $("oSegol").checked=S.o.segol;$("oSheva").checked=S.o.sheva;$("oShvaNa").checked=!!S.o.shvaNa;$("oAllHet").checked=!!S.o.allHet;$("oSoftResh").checked=!!S.o.softResh;$("oHardHet").checked=!!S.o.hardHet;$("oKamatz").checked=S.o.kamatz;$("oHybrid").checked=S.o.hybrid;
+  document.querySelectorAll("#modes button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.mode===S.mode));});
+}
+
+/* ---------- automatic nikud (asks Claude) ---------- */
+let sampleFn=null,aiReady=false;
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
+async function initAI(){
+  for(let i=0;i<20&&!(window.claude&&window.claude.use);i++)await sleep(300);
+  if(window.claude&&window.claude.use){try{sampleFn=await window.claude.use("sample");}catch(e){sampleFn=null;}}
+  aiReady=true;
+  if(!sampleFn){$("btnAI").hidden=true;$("aiStatus").textContent="כאן הניקוד נעשה עם דיקטה. אחריו פועלים הכללים הקבועים.";}
+}
+function songAsText(){
+  const n={verse:0,rap:0};
+  return S.blocks.filter(function(b){return b.text.trim();}).map(function(b){
+    if(b.type==="inst")return b.text.trim().split("\n").map(br).join("\n");
+    if(b.type==="hype")return "("+b.text.trim()+")";
+    let hn=b.type==="verse"?"בית "+(++n.verse):b.type==="rap"?"ראפ "+(++n.rap):b.type==="chorus"?(b.half?"חצי פזמון":"פזמון"):b.type==="pre"?"קדם פזמון":"גשר";
+    if((b.rep||1)>1)hn+=" x"+b.rep;
+    return hn+"\n"+b.text.trim();
+  }).join("\n\n");
+}
+function aiPrompt(items,ext){
+  const modeTxt={
+    torani:"מצב תורני מדוקדק: ניקוד דקדוקי מלא ומדויק. דגש קל בבג\"ד כפ\"ת בראש מילה ואחרי שווא נח, דגש חזק במקומו, הבחנה בין שווא נע לנח. פסוק מהתנ\"ך או קטע תפילה מנקדים לפי הנוסח המסורתי. לא משנים שום מילה.",
+    modern:"מצב מודרני: הגייה ישראלית מדוברת, קלילה ושכונתית, בלי דקדוקי שווא. למשל שְׁלִי ולא שֶׁלִּי. מותר לחבר \"את ה\" למילה הבאה בצורת תַ' (תַ'לֵּב). לא משנים את המילים עצמן.",
+    rap:"מצב ראפ שכונתי: כמו המצב המודרני, עם יותר חיבורי מילים וקיצורים כמו שראפר שר. דוגמאות: \"את הנשמה\" → תַ'נְשַׁמַה, \"את החושך\" → אֵתַּחֹשֵׁךְ, \"קח ספר\" → קַחסֵפֵר, \"את האווירה\" → תַּאַבִירָה. לא משנים את התוכן."
+  }[S.mode];
+  const hybrid=S.o.hybrid?"\nכתיב משולב פעיל: בערך חצי מהמילים בכל שורה נכתבות בתעתיק לטיני פשוט באותיות קטנות, והשאר בעברית מנוקדת. בלטינית כותבים מילים קלות להגייה (al, sham, gam, et, ki, shir, im, lo, lanu, yashavnu). בעברית מנוקדת נשארות מילים עם ח, כ רפה, צ או ע, ומילים ארוכות וקשות. שם השם נשאר בעברית. דוגמאות:\n\"על נהרות בבל שם ישבנו גם בכינו\" → \"al נַהַרוֹת bavel, sham yashavnu gam בַּכִינוּ\"\n\"אם אשכחך ירושלים תשכח ימיני\" → \"im אֶשְׁכַּחֵךְ יֵרוּשַׁלַיִם תִּשְׁכַּח yemini\"\n\"איך נשיר את שיר ה' על אדמת נכר\" → \"אֵיךְ nashir et shir אַדוֹנַי al admat נֵכַר\"":"\nכתיב משולב כבוי: הכול בעברית מנוקדת. מילים שכבר כתובות באותיות לטיניות נשארות כמו שהן.";
+  let acc="";
+  if(S.o.hardHet)acc+="\nמבטא ישראלי חד לאות ח: ח בסוף מילה נכתבת אַךְ (או אךְ אם לפניה פתח). ח בראש מילה נכתבת אַ ואחריה כ בלי דגש עם הניקוד של הח (חַיִּים → אַכַיִּים). ח באמצע מילה נכתבת כ בלי דגש עם אותו ניקוד (רַחֲמִים → רַכַמִים, שִׂמְחָה → שִׂמְכַה).";
+  if(S.o.softResh)acc+="\nריכוך האות ר: בלי דגש בר. ר באמצע מילה עם שווא מקבלת צירה (מַרְגִּישׁ → מַרֵגִישׁ). ר בסוף מילה מקבלת שווא ואחריה ה (אוֹר → אוֹרְה, שִׁיר → שִׁירְה).";
+  return "אתה מכין מילות שיר בעברית כדי שמחולל המוזיקה Suno ישיר אותן בהגייה נכונה. לפניך חלקי השיר. החזר כל חלק מנוקד ומותאם לפי הכללים.\n\nכללים לכל מצב:\n- נקד כל מילה עברית בניקוד מלא.\n- בלי חטפים בכלל: חטף־פתח נכתב פתח, חטף־סגול נכתב סגול, חטף־קמץ נכתב חולם.\n- קמץ קטן נכתב תמיד חולם: כֹּל, חֹכְמָה, קֹדְשׁוֹ, אֹזְנַיִם, קֹרְבָּן, צֹהֳרַיִם → צֹהֹרַיִם.\n- ח בסוף מילה שיש תחתיה פתח גנובה נכתבת אַךְ: שָׂמֵאַךְ, כֹּאַךְ, רוּאַךְ, פּוֹתֵאַךְ. ח סופית בלי פתח תחתיה (שָׂמַח, פָּתַח) לא משתנה. ע וה סופיות לא משתנות.\n- שם הוי\"ה נכתב אַדוֹנַי.\n- ראשי תיבות ומספרים נכתבים במילים מלאות, כפי שהוגים אותם.\n- שורה שכולה בתוך [סוגריים מרובעים] מוחזרת בלי שינוי. טקסט בתוך (סוגריים עגולים) מנקדים ומשאירים בסוגריים.\n- שומרים בדיוק על חלוקת השורות, על סימני הפיסוק ועל מקפים או נקודות שהכותב שם בתוך מילה."+(ext?"":"\n- מילה שהניקוד שלה תלוי בפנייה לזכר או לנקבה (לך, שלך, אותך, בך, עמך, אליך) או שהיא דו־משמעית באמת: כתוב {{האפשרות הסבירה|האפשרות השנייה}}. רק כשיש ספק אמיתי, ולא יותר מ־6 בכל השיר.")+"\n\n"+modeTxt+hybrid+acc+(ext?"\n\nפורמט: שורות הכותרת (בית 1, פזמון, גשר וכדומה) נשארות בדיוק כמו שהן, בלי ניקוד. החזר רק את השיר המעובד, בלי הסברים ובלי שום טקסט נוסף.\n\n"+songAsText():"\n\nפורמט: כל חלק מתחיל בשורת סימון <<<מספר>>>. החזר את אותם סימונים באותו סדר, ואחרי כל אחד את החלק המעובד. בלי הסברים ובלי שום טקסט נוסף.\n\n"+items.map(function(b,i){return "<<<"+(i+1)+">>>\n"+b.text.trim();}).join("\n\n"));
+}
+async function runAI(){
+  const st=$("aiStatus"),btn=$("btnAI");
+  if(!aiReady){st.textContent="רגע, עוד נטען.";return;}
+  if(!sampleFn){st.textContent="ניקוד אוטומטי לא זמין כרגע.";return;}
+  const items=S.blocks.filter(function(b){return b.type!=="inst"&&b.text.trim();});
+  if(!items.length){st.textContent="אין עדיין מילים לנקד.";return;}
+  btn.disabled=true;st.textContent="מנקד את השיר, זה לוקח כמה שניות…";
+  try{
+    const r=await sampleFn(aiPrompt(items),{cache:false});
+    const parts=String(r.text||"").split(/<<<\s*(\d+)\s*>>>/);
+    const got={};for(let i=1;i<parts.length;i+=2)got[parseInt(parts[i],10)]=parts[i+1].trim();
+    if(Object.keys(got).length!==items.length){st.textContent="התשובה חזרה לא שלמה. לחץ שוב כדי לנסות פעם נוספת.";return;}
+    const qs=[];
+    items.forEach(function(b,i){
+      if(b.orig===undefined)b.orig=b.text;
+      b.text=got[i+1].replace(/\{\{([^|{}]+)\|([^|{}]+)\}\}/g,function(_,a,c){a=a.trim();c=c.trim();if(!qs.some(function(q){return q.a===a&&q.b===c;}))qs.push({a:a,b:c,cur:"a"});return a;});
+    });
+    S.questions=qs;S.example=false;
+    renderBlocks();renderQuestions();refreshOut();$("btnUndo").hidden=false;
+    st.textContent=r.truncated?"השיר ארוך והתשובה נקטעה. בדוק את החלקים האחרונים.":"נוקד. עבור על המילים בשלב 1 ותקן מה שצריך.";
+  }catch(e){
+    const code=e&&e.code;
+    st.textContent=code==="rate_limited"?"יותר מדי בקשות. נסה שוב בעוד דקה.":code==="not_granted"?"הניקוד האוטומטי צריך אישור שלך כדי לפעול.":"הניקוד לא הצליח. נסה שוב.";
+  }finally{btn.disabled=false;}
+}
+const DICTA=["https://nakdan-u1-0.loadbalancer.dicta.org.il/api","https://nakdan-2-0.loadbalancer.dicta.org.il/api"];
+let dictaUrl=null;const dictaCache={};
+function dictaParse(j){
+  const pick=function(s){return String(s||"").replace(/\|/g,"").replace(/ֽ/g,"");};
+  if(Array.isArray(j))return j.map(function(k){const o=k.options&&k.options[0];if(!o)return k.word||"";return pick(Array.isArray(o)?o[0]:(o.w||o));}).join("");
+  if(j&&Array.isArray(j.data))return j.data.map(function(k){const os=k.nakdan&&k.nakdan.options;if(!os||!os.length)return k.str||"";const c=os.find(function(o){return o.levelChoice===1;})||os[0];return pick(c.w||c);}).join("");
+  throw new Error("תשובה בפורמט לא מוכר");
+}
+async function dictaCall(url,text,genre){
+  const r=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({task:"nakdan",data:text,genre:genre,addmorph:true,keepqq:true,keepmetagim:false,matchpartial:true,nodageshdefmem:false,patachma:false,useTokenization:true})});
+  if(!r.ok)throw new Error("שגיאה "+r.status);
+  return dictaParse(await r.json());
+}
+async function dictaLine(line,genre){
+  if(/^\s*\[.*\]\s*$/.test(line))return line;
+  const ws=line.match(/[א-ת][ְ-ׇא-ת]+/g)||[];
+  const bare=ws.filter(function(w){return !/[ְ-ׇּ]/.test(w);}).length;
+  if(!ws.length||bare/ws.length<0.5)return line;
+  const key=genre+"|"+line;if(dictaCache[key])return dictaCache[key];
+  const urls=dictaUrl?[dictaUrl]:DICTA;let err=null;
+  for(const u of urls){
+    try{const t=(await dictaCall(u,line,genre)).replace(/\s*\n\s*/g," ").trim();if(t&&/[ְ-ׇּ]/.test(t)){dictaUrl=u;dictaCache[key]=t;return t;}err=new Error("התשובה חזרה בלי ניקוד");}
+    catch(e){err=e;}
+  }
+  throw err||new Error("אין תשובה");
+}
+async function runDicta(){
+  const st=$("aiStatus"),btn=$("btnDicta");
+  const items=S.blocks.filter(function(b){return b.type!=="inst"&&b.text.trim();});
+  if(!items.length){st.textContent="אין עדיין מילים לנקד.";return;}
+  if(btn.disabled)return;
+  btn.disabled=true;
+  const genre=S.mode==="torani"?"rabbinic":"modern";
+  const jobs=[];items.forEach(function(b){b.text.split("\n").forEach(function(l,i){jobs.push({b:b,i:i,l:l,out:l});});});
+  let done=0,ok=0,fail=null;
+  const work=async function(j){try{j.out=(await dictaLine(j.l,genre)).replace(/[\u05D0-\u05EA][\u05B0-\u05C7\u05D0-\u05EA]*/g,function(w){const d=DICT[bareOf(w)];return d||w;});ok++;}catch(e){fail=e;}done++;st.textContent="מנקד עם דיקטה: "+done+" מתוך "+jobs.length+" שורות";};
+  try{
+    await work(jobs[0]);
+    if(!fail){let k=1;await Promise.all([0,1,2,3].map(async function(){while(k<jobs.length){const j=jobs[k++];await work(j);}}));}
+    if(!ok){st.textContent="לא הצלחתי להתחבר לדיקטה ("+(fail&&fail.message?fail.message:"אין חיבור")+"). בתוך Claude החיבור הזה חסום. פתח את הקובץ shir-chacham.html בדפדפן ונסה שם.";return;}
+    items.forEach(function(b){
+      const lines=jobs.filter(function(j){return j.b===b;}).map(function(j){return j.out;});
+      if(b.orig===undefined)b.orig=b.text;b.text=lines.join("\n");
+    });
+    S.questions=[];S.example=false;renderBlocks();renderQuestions();refreshOut();$("btnUndo").hidden=false;
+    st.textContent=fail?"נוקד חלקית: בחלק מהשורות דיקטה לא ענה ("+fail.message+"). לחץ שוב כדי להשלים.":"נוקד עם דיקטה. עבור על המילים בשלב 1 ותקן מה שצריך.";
+  }finally{btn.disabled=false;}
+}
+function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}
+function renderQuestions(){
+  const box=$("questions");box.textContent="";
+  if(!S.questions.length){box.hidden=true;return;}
+  box.hidden=false;
+  box.appendChild(el("strong",{text:"למה התכוונת?"}));
+  S.questions.forEach(function(q){
+    const mk=function(which){const b=el("button",{type:"button","aria-pressed":String(q.cur===which),text:q[which]});
+      b.addEventListener("click",function(){if(q.cur===which)return;
+        const from=q[q.cur],to=q[which];let re;
+        try{re=new RegExp("(?<![\\u0591-\\u05EA])"+esc(from)+"(?![\\u0591-\\u05EA])","g");}catch(e){re=new RegExp(esc(from),"g");}
+        S.blocks.forEach(function(bl){bl.text=bl.text.replace(re,to);});
+        q.cur=which;renderBlocks();renderQuestions();refreshOut();});
+      return b;};
+    box.appendChild(el("div",{cls:"q"},[mk("a"),el("span",{text:"או"}),mk("b")]));
+  });
+}
+
+/* ---------- copy ---------- */
+async function copyText(text,btn){
+  const label=btn.dataset.label||(btn.dataset.label=btn.textContent);let ok=false;
+  try{await navigator.clipboard.writeText(text);ok=true;}catch(e){
+    try{const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();ok=document.execCommand("copy");ta.remove();}catch(e2){ok=false;}
+  }
+  btn.textContent=ok?"הועתק":"ההעתקה נחסמה. סמן את הטקסט והעתק ידנית";
+  setTimeout(function(){btn.textContent=label;},2200);
+}
+
+/* ---------- wiring ---------- */
+document.querySelectorAll("[data-add]").forEach(function(b){b.addEventListener("click",function(){addBlock(b.dataset.add);});});
+$("btnChorusAgain").addEventListener("click",function(){
+  const c=S.blocks.find(function(b){return b.type==="chorus";});
+  if(!c){addBlock("chorus");return;}
+  insertBlock(nb("chorus",c.text,{desc:c.desc,rep:c.rep,half:c.half}),true);
+});
+$("btnSplit").addEventListener("click",splitPaste);
+$("pasteAll").addEventListener("paste",function(){if(!$("pasteAll").value.trim())setTimeout(splitPaste,60);});
+function newSong(){S.introCue="";S.outroCue="";S.blocks=[];S.example=false;S.questions=[];activeId=null;lastCur=null;$("pasteAll").value="";$("pasteBox").open=true;renderBlocks();renderQuestions();refreshOut();$("btnUndo").hidden=true;$("addStatus").textContent="שיר חדש: הדבק את המילים בתיבה.";}
+$("btnNew").addEventListener("click",newSong);
+let armT=null;
+$("btnReset").addEventListener("click",function(){
+  const b=$("btnReset");
+  if(b.dataset.arm){clearTimeout(armT);delete b.dataset.arm;b.textContent="שיר חדש / נקה הכל";newSong();return;}
+  b.dataset.arm="1";b.textContent="לחץ שוב כדי למחוק הכל";
+  armT=setTimeout(function(){delete b.dataset.arm;b.textContent="שיר חדש / נקה הכל";},3000);
+});
+$("barStatus").addEventListener("click",function(){
+  if(WARN.length){const sh=$("alertSheet");sh.hidden=!sh.hidden;}
+  else $("audit").scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("sheetClose").addEventListener("click",function(){$("alertSheet").hidden=true;});
+$("barStyle").addEventListener("click",function(){copyText($("styleOut").value,$("barStyle"));});
+$("barLyrics").addEventListener("click",function(){copyText($("lyricsOut").textContent,$("barLyrics"));});
+$("bpm").addEventListener("input",function(){S.bpm=parseInt($("bpm").value,10)||genre().bpm;refreshOut(true);});
+$("vocals").addEventListener("change",function(){S.vocals=$("vocals").value;refreshOut(true);});
+$("live").addEventListener("change",function(){S.live=$("live").checked;refreshOut(true);});
+$("extra").addEventListener("input",function(){S.extra=$("extra").value;refreshOut(true);});
+$("styleOut").addEventListener("input",function(){refreshOut(false);});
+[["introOn","introOn"],["outroOn","outroOn"]].forEach(function(p){$(p[0]).addEventListener("change",function(){S[p[1]]=$(p[0]).checked;refreshOut();});});
+[["introTag","introTag"],["outroTag","outroTag"],["introCue","introCue"],["outroCue","outroCue"]].forEach(function(p){$(p[0]).addEventListener("input",function(){S[p[1]]=$(p[0]).value;refreshOut();});});
+[["oSegol","segol"],["oSheva","sheva"],["oShvaNa","shvaNa"],["oAllHet","allHet"],["oSoftResh","softResh"],["oHardHet","hardHet"],["oKamatz","kamatz"],["oHybrid","hybrid"]].forEach(function(p){$(p[0]).addEventListener("change",function(){S.o[p[1]]=$(p[0]).checked;refreshOut(p[1]==="softResh"||p[1]==="hardHet");});});
+document.querySelectorAll("#modes button").forEach(function(b){b.addEventListener("click",function(){S.mode=b.dataset.mode;S.o.sheva=S.mode==="torani";S.o.shvaNa=S.mode==="torani";syncControls();refreshOut();});});
+$("gcat").addEventListener("change",function(){S.cat=$("gcat").value;renderGenres();save();});
+$("fxCat").addEventListener("change",renderFx);
+$("btnAI").addEventListener("click",runAI);
+$("btnDicta").addEventListener("click",runDicta);
+$("btnPrompt").addEventListener("click",function(){
+  if(!S.blocks.some(function(b){return b.type!=="inst"&&b.text.trim();})){$("aiStatus").textContent="אין עדיין מילים לנקד.";return;}
+  copyText(aiPrompt([],true),$("btnPrompt"));
+  $("aiStatus").textContent="הדבק את ההנחיה בג׳מיני, ואת התשובה שלו הדבק בתיבת ההדבקה שבראש הדף.";
+});
+$("btnUndo").addEventListener("click",function(){S.blocks.forEach(function(b){if(b.orig!==undefined){b.text=b.orig;delete b.orig;}});S.questions=[];renderBlocks();renderQuestions();refreshOut();$("btnUndo").hidden=true;$("aiStatus").textContent="הטקסט המקורי הוחזר.";});
+$("copyStyle").addEventListener("click",function(){copyText($("styleOut").value,$("copyStyle"));});
+$("copyLyrics").addEventListener("click",function(){copyText($("lyricsOut").textContent,$("copyLyrics"));});
+
+renderGenres();renderAddons();renderFx();syncControls();renderBlocks();renderQuestions();refreshOut(true);
+$("btnUndo").hidden=!S.blocks.some(function(b){return b.orig!==undefined;});
+$("pasteBox").open=!!S.example||!S.blocks.length;
+initAI();
+/* ---------- install as app + in-app update ---------- */
+$("ver").textContent=String(APP_VERSION);
+const HOSTED=/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname);
+let swReg=null;
+if(HOSTED&&"serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){swReg=r;}).catch(function(){});}
+async function checkUpdate(manual){
+  if(!HOSTED){if(manual)$("btnUpd").textContent="עדכון אוטומטי פועל רק באפליקציה המותקנת";return;}
+  try{
+    const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("x");
+    const j=await r.json();
+    if(Number(j.version)>APP_VERSION){
+      $("updText").textContent="יש גרסה חדשה ("+j.version+")."+(j.notes?" מה חדש: "+j.notes:"");
+      $("updBar").hidden=false;
+    }else if(manual){$("btnUpd").textContent="הגרסה שלך מעודכנת";setTimeout(function(){$("btnUpd").textContent="בדוק עדכון";},2500);}
+  }catch(e){if(manual){$("btnUpd").textContent="אין חיבור, נסה שוב";setTimeout(function(){$("btnUpd").textContent="בדוק עדכון";},2500);}}
+}
+$("btnUpd").addEventListener("click",function(){checkUpdate(true);});
+$("updNow").addEventListener("click",async function(){
+  $("updNow").disabled=true;$("updNow").textContent="מעדכן…";
+  try{if(swReg)await swReg.update();if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(function(k){return caches.delete(k);}));}}catch(e){}
+  location.reload();
+});
+checkUpdate(false);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)checkUpdate(false);});
+setInterval(function(){checkUpdate(false);},30*60*1000);
+</script>
+</body>
+</html>
