@@ -35,8 +35,8 @@
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px 96px}
-header{padding:22px 0 10px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-h1{font-family:var(--f-display);font-weight:900;font-size:34px;margin:0;line-height:1.1}
+header{padding:14px 0 6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h1{font-family:var(--f-display);font-weight:900;font-size:28px;margin:0;line-height:1.1}
 header p{margin:0;color:var(--muted)}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;display:flex;gap:6px;overflow-x:auto}
 nav a{flex:1 0 auto;text-align:center;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:500;white-space:nowrap}
@@ -79,6 +79,21 @@ button:disabled{opacity:.55;cursor:default}
 .sheet{position:fixed;inset-inline:0;bottom:60px;z-index:7;background:var(--surface);border-top:2px solid var(--warn);padding:12px;max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
 .sheet[hidden]{display:none}
 .audit li.warn{cursor:pointer}
+.styleRow{display:flex;align-items:center;gap:10px;width:100%;text-align:start;background:var(--soft);border-color:transparent;padding:12px 14px;margin-top:6px;font-size:15px}
+.styleRow .chg{color:var(--accent);font-weight:700;font-size:14px;flex:none}
+.song{display:flex;flex-direction:column;gap:4px;margin-top:12px}
+.part{display:flex;flex-direction:column;gap:2px;align-items:flex-start;padding:10px 12px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+.part:active,.part.open{background:var(--surface);border-color:var(--line)}
+.ptag{font-size:12px;font-weight:700;padding:1px 10px;border-radius:999px;background:var(--soft);color:var(--tag)}
+.part[data-type=chorus] .ptag{color:var(--accent)}
+.part[data-type=inst] .ptag,.part.edge .ptag{color:var(--muted)}
+.part[data-type=hype] .ptag{color:var(--warn)}
+.ptxt{font-family:var(--f-lyr);font-size:18px;line-height:1.75;white-space:pre-wrap;unicode-bidi:plaintext;text-align:start;align-self:stretch}
+.pinst{font-size:13px;color:var(--muted);white-space:pre-wrap;align-self:stretch}
+.panel{position:fixed;inset:0;z-index:8;background:var(--bg);overflow:auto;padding:0 16px 32px;display:flex;flex-direction:column;gap:12px}
+.panel[hidden]{display:none}
+.phead{position:sticky;top:0;z-index:1;background:var(--bg);display:flex;align-items:center;gap:10px;padding:12px 0;font-size:18px}
+#addBox summary{color:var(--accent);padding:8px 0}
 .repn{min-width:22px;text-align:center;font-size:18px;font-variant-numeric:tabular-nums}
 .block.active{outline:2px solid var(--accent);outline-offset:1px}
 .chip[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
@@ -108,32 +123,33 @@ details .stack{margin-top:10px}
 <div class="wrap">
   <header>
     <h1>שיר חכם</h1>
-    <p>מכין את השיר שלך להדבקה בסונו · גרסה <span id="ver"></span> <button id="btnUpd" class="ghost" type="button" style="padding:2px 8px;font-size:13px">בדוק עדכון</button></p>
     <button id="btnReset" type="button" style="margin-inline-start:auto">שיר חדש / נקה הכל</button>
+    <button id="btnMore" type="button">עוד</button>
   </header>
   <div id="updBar" class="note" hidden>
     <div id="updText"></div>
     <button id="updNow" class="primary" type="button" style="margin-top:8px">עדכן עכשיו</button>
   </div>
-  <nav aria-label="שלבים">
-    <a href="#words"><b>1</b>מילים</a>
-    <a href="#style"><b>2</b>סגנון</a>
-    <a href="#fit"><b>3</b>התאמה</a>
-    <a href="#copy"><b>4</b>העתקה</a>
-  </nav>
-
-  <section id="words">
-    <h2><span class="n">1</span>המילים והמבנה</h2>
-    <div id="exampleNote" class="note" hidden>זה שיר לדוגמה. <button id="btnNew" class="ghost" type="button">התחל שיר חדש</button></div>
-    <details class="card" id="pasteBox" open>
-      <summary>📋 הדבקת שיר חדש להחלפה</summary>
-      <div class="stack">
-        <textarea id="pasteAll" class="he" rows="7" aria-label="כל המילים של השיר" placeholder="בית 1&#10;המילים של הבית&#10;&#10;פזמון&#10;המילים של הפזמון"></textarea>
-        <p class="hint" style="margin:0">כותרות כמו בית 1, פזמון, גשר, ראפ, מעבר או דרופ הופכות לתגיות באנגלית. "פזמון" לבד, בלי מילים אחריו, מכניס שוב את הפזמון. בלי כותרות, החלוקה לפי שורות ריקות.</p>
-        <button id="btnSplit" class="primary" type="button">חלק את השיר לבד</button>
-      </div>
-    </details>
-    <div id="blocks" class="stack" style="margin-top:10px"></div>
+  <button id="styleRow" class="styleRow" type="button"><span id="styleRowText" class="grow"></span><span class="chg">שנה סגנון</span></button>
+  <div id="exampleNote" class="note" hidden>זה שיר לדוגמה. <button id="btnNew" class="ghost" type="button">התחל שיר חדש</button></div>
+  <details class="card" id="pasteBox" open>
+    <summary>📋 הדבקת שיר חדש להחלפה</summary>
+    <div class="stack">
+      <textarea id="pasteAll" class="he" rows="7" aria-label="כל המילים של השיר" placeholder="בית 1&#10;המילים של הבית&#10;&#10;פזמון&#10;המילים של הפזמון"></textarea>
+      <p class="hint" style="margin:0">כותרות כמו בית 1, פזמון, גשר, ראפ, מעבר או דרופ הופכות לתגיות באנגלית. "פזמון" לבד, בלי מילים אחריו, מכניס שוב את הפזמון. בלי כותרות, החלוקה לפי שורות ריקות.</p>
+      <button id="btnSplit" class="primary" type="button">חלק את השיר לבד</button>
+    </div>
+  </details>
+  <div id="aiBox" class="row">
+    <button id="btnAI" type="button">נקד את השיר</button>
+    <button id="btnDicta" type="button">נקד את השיר</button>
+    <button id="btnUndo" type="button" hidden>בטל ניקוד</button>
+  </div>
+  <div id="aiStatus" class="status" role="status"></div>
+  <div id="questions" class="stack" hidden></div>
+  <div id="blocks" class="song"></div>
+  <details id="addBox">
+    <summary>הוסף חלק</summary>
     <div class="row" style="margin-top:10px">
       <button type="button" data-add="verse">+ בית</button>
       <button type="button" data-add="chorus">+ פזמון</button>
@@ -143,111 +159,105 @@ details .stack{margin-top:10px}
       <button type="button" data-add="hype">+ קריאה לקהל</button>
       <button type="button" id="btnChorusAgain">הוסף שוב את הפזמון</button>
     </div>
-    <div id="addStatus" class="status" role="status">חלק חדש נכנס אחרי החלק האחרון שנגעת בו.</div>
-    <details class="card" style="margin-top:10px">
-      <summary>אפקטים וקולות רקע</summary>
+  </details>
+  <div id="addStatus" class="status" role="status"></div>
+</div>
+
+<div id="pPart" class="panel" hidden>
+  <div class="phead"><strong class="grow">עריכת חלק</strong><button type="button" class="primary" data-close="pPart">סיימתי</button></div>
+  <div id="partBody"></div>
+  <button type="button" id="btnFxLib">ספריית אפקטים וקולות רקע</button>
+</div>
+
+<div id="pFx" class="panel" hidden>
+  <div class="phead"><strong class="grow">אפקטים וקולות רקע</strong><button type="button" data-close="pFx">סגור</button></div>
+  <label class="f">סוג<select id="fxCat"></select></label>
+  <div id="fxList" class="chips"></div>
+  <p class="hint" style="margin:0">האפקט נכנס לחלק הפתוח, אחרי השורה שבה עמד הסמן. בלי חלק פתוח הוא נכנס כחלק נפרד בסוף השיר.</p>
+</div>
+
+<div id="pStyle" class="panel" hidden>
+  <div class="phead"><strong class="grow">הסגנון</strong><button type="button" class="primary" data-close="pStyle">סיימתי</button></div>
+  <div class="card">
+    <label class="f">משפחה<select id="gcat"></select></label>
+    <div id="genres" class="chips"></div>
+    <p class="hint" style="margin:0">מסגרת מקווקוות: סגנון חדש שעוד לא נבדק בסונו.</p>
+    <div class="row">
+      <label class="f grow">קצב (BPM)<input type="number" id="bpm" min="50" max="200" inputmode="numeric"></label>
+      <label class="f grow">קול
+        <select id="vocals">
+          <option value="male">זמר גבר</option>
+          <option value="choir">זמר גבר עם מקהלת גברים</option>
+          <option value="inst">אינסטרומנטלי, בלי שירה</option>
+        </select>
+      </label>
+    </div>
+    <label class="check"><input type="checkbox" id="live"><span>הופעה חיה<small>קהל, מחיאות כפיים וקריאות של הזמר</small></span></label>
+    <div class="f">כלים ואווירה להוספה<div id="addons" class="chips"></div></div>
+    <label class="f">תוספת משלך לסגנון (באנגלית)<input type="text" id="extra" class="ltr" placeholder="Clarinet Solo, Hand Claps"></label>
+  </div>
+  <div class="card">
+    <div class="row"><strong class="grow">Style of Music</strong><span id="styleCount" class="count"></span></div>
+    <textarea id="styleOut" class="ltr" rows="5" spellcheck="false"></textarea>
+    <button id="copyStyle" class="primary" type="button">העתק סגנון</button>
+  </div>
+</div>
+
+<div id="pMore" class="panel" hidden>
+  <div class="phead"><strong class="grow">עוד אפשרויות</strong><button type="button" class="primary" data-close="pMore">סיימתי</button></div>
+  <div class="card">
+    <strong>סוג השיר</strong>
+    <div class="seg" id="modes" role="group" aria-label="סוג השיר">
+      <button type="button" data-mode="torani">תורני מדוקדק</button>
+      <button type="button" data-mode="modern">מודרני</button>
+      <button type="button" data-mode="rap">ראפ שכונתי</button>
+    </div>
+    <details>
+      <summary>הגדרות ניקוד מתקדמות</summary>
       <div class="stack">
-        <label class="f">סוג<select id="fxCat"></select></label>
-        <div id="fxList" class="chips"></div>
-        <p class="hint" style="margin:0">האפקט נכנס אחרי השורה שבה עמד הסמן. אם עוד לא נגעת בטקסט של אף חלק, הוא נכנס כחלק נפרד.</p>
-      </div>
-    </details>
-    <div class="card" style="margin-top:10px">
-      <label class="check"><input type="checkbox" id="introOn"><span>פתיח אינסטרומנטלי</span></label>
-      <input type="text" id="introTag" class="ltr" aria-label="תגית הפתיח">
-      <input type="text" id="introCue" class="he" style="font-size:17px" aria-label="קריאה בפתיח" placeholder="קריאה בפתיח, למשל: יאללה ידיים באוויר!">
-      <label class="check"><input type="checkbox" id="outroOn"><span>סיום אינסטרומנטלי</span></label>
-      <input type="text" id="outroTag" class="ltr" aria-label="תגית הסיום">
-      <input type="text" id="outroCue" class="he" style="font-size:17px" aria-label="קריאה בסיום" placeholder="קריאה בסיום, למשל: אין ייאוש!">
-      <p class="hint" style="margin:0">[Intro], [Outro] ו־[End] נכנסים תמיד.</p>
-    </div>
-  </section>
-
-  <section id="style">
-    <h2><span class="n">2</span>הסגנון</h2>
-    <div class="card">
-      <label class="f">משפחה<select id="gcat"></select></label>
-      <div id="genres" class="chips"></div>
-      <p class="hint" style="margin:0">מסגרת מקווקוות: סגנון חדש שעוד לא נבדק בסונו.</p>
-      <div class="row">
-        <label class="f grow">קצב (BPM)<input type="number" id="bpm" min="50" max="200" inputmode="numeric"></label>
-        <label class="f grow">קול
-          <select id="vocals">
-            <option value="male">זמר גבר</option>
-            <option value="choir">זמר גבר עם מקהלת גברים</option>
-            <option value="inst">אינסטרומנטלי, בלי שירה</option>
-          </select>
-        </label>
-      </div>
-      <label class="check"><input type="checkbox" id="live"><span>הופעה חיה<small>קהל, מחיאות כפיים וקריאות של הזמר</small></span></label>
-      <div class="f">כלים ואווירה להוספה<div id="addons" class="chips"></div></div>
-      <label class="f">תוספת משלך לסגנון (באנגלית)<input type="text" id="extra" class="ltr" placeholder="Clarinet Solo, Hand Claps"></label>
-    </div>
-  </section>
-
-  <section id="fit">
-    <h2><span class="n">3</span>התאמת הטקסט לסונו</h2>
-    <div class="card">
-      <div class="seg" id="modes" role="group" aria-label="סוג השיר">
-        <button type="button" data-mode="torani">תורני מדוקדק</button>
-        <button type="button" data-mode="modern">מודרני</button>
-        <button type="button" data-mode="rap">ראפ שכונתי</button>
-      </div>
-      <details>
-        <summary>הגדרות ניקוד מתקדמות</summary>
-        <div class="stack">
       <div class="note">נעשה תמיד: <b>כל</b> נכתב כֹּל · חטפים מוחלפים · ח׳ סופית עם פתח נכתבת אַךְ · שם השם נכתב אַדוֹנַי · טעמי המקרא מוסרים.</div>
       <label class="check"><input type="checkbox" id="oSegol"><span>סגול הופך לצירה<small>שֶׁל ← שֵׁל, זֶה ← זֵה</small></span></label>
       <label class="check"><input type="checkbox" id="oSheva"><span>שווא בתחילת מילה הופך לצירה<small>בְּלִבִּי ← בֵּלִבִּי (לא נוגע ב־וְ)</small></span></label>
       <label class="check"><input type="checkbox" id="oShvaNa"><span>שווא נע באמצע מילה הופך לצירה<small>שׁוֹמְרִים ← שׁוֹמֵרִים. לשירים תורניים</small></span></label>
       <label class="check"><input type="checkbox" id="oKamatz"><span>קמץ הופך לפתח<small>כל קמץ נכתב פתח</small></span></label>
-      <label class="check"><input type="checkbox" id="oHybrid"><span>כתיב משולב עברית־אנגלית<small>לפסוקים ותפילות שסונו חוסם. פועל רק בניקוד האוטומטי</small></span></label>
+      <label class="check"><input type="checkbox" id="oHybrid"><span>כתיב משולב עברית־אנגלית<small>לפסוקים ותפילות שסונו חוסם</small></span></label>
       <label class="check"><input type="checkbox" id="oAllHet"><span>כל ח׳ בסוף מילה הופכת לאַךְ<small>גם בלי פתח תחתיה וגם בלי ניקוד: שמח ← שמאַךְ</small></span></label>
       <label class="check"><input type="checkbox" id="oSoftResh"><span>ריכוך האות ר׳ (מניעת מבטא אמריקאי/מתגלגל)<small>מַרְגִּישׁ ← מַרֵגִישׁ, אוֹר ← אוֹרְה, ומוסיף הנחיית מבטא לסטייל</small></span></label>
       <label class="check"><input type="checkbox" id="oHardHet"><span>מבטא ישראלי חד לאות ח׳ (ח׳ ← כ׳ רפה)<small>חַיִּים ← אַכַיִּים, שִׂמְחָה ← שִׂמְכַה (מבטל ח׳ רכה/תימנית)</small></span></label>
-        </div>
-      </details>
-      <div id="aiBox" class="stack">
-        <button id="btnAI" class="primary" type="button">נקד והתאם את כל השיר</button>
-        <button id="btnDicta" type="button">נקד עם דיקטה</button>
-        <button id="btnPrompt" type="button">העתק הנחיה לניקוד בג׳מיני</button>
-        <button id="btnUndo" type="button" hidden>החזר את הטקסט שלפני הניקוד</button>
-        <div id="aiStatus" class="status" role="status"></div>
       </div>
-      <div id="questions" class="stack" hidden></div>
-      <details>
-        <summary>טיפים להטעמה</summary>
-        <div class="stack">
-          <p class="hint" style="margin:0">מקף או שתי נקודות אחרי ההברה שרוצים להדגיש: פֶּ..לֶא, פֶּלֶ-א. דגש באות מוסיף לה משקל. את התיקונים האלה עושים ידנית בתיבות של שלב 1.</p>
-        </div>
-      </details>
-    </div>
-  </section>
-
-  <section id="copy">
-    <h2><span class="n">4</span>העתקה לסונו</h2>
+    </details>
+    <button id="btnPrompt" type="button">העתק הנחיה לניקוד בג׳מיני</button>
+    <p class="hint" style="margin:0">הטעמה: מקף או שתי נקודות אחרי ההברה שרוצים להדגיש (פֶּ..לֶא, פֶּלֶ-א). דגש באות מוסיף לה משקל.</p>
+  </div>
+  <div class="card" id="edgeCard">
+    <strong>פתיח וסיום</strong>
+    <label class="check"><input type="checkbox" id="introOn"><span>פתיח אינסטרומנטלי</span></label>
+    <input type="text" id="introTag" class="ltr" aria-label="תגית הפתיח">
+    <input type="text" id="introCue" class="he" style="font-size:17px" aria-label="קריאה בפתיח" placeholder="קריאה בפתיח, למשל: יאללה ידיים באוויר!">
+    <label class="check"><input type="checkbox" id="outroOn"><span>סיום אינסטרומנטלי</span></label>
+    <input type="text" id="outroTag" class="ltr" aria-label="תגית הסיום">
+    <input type="text" id="outroCue" class="he" style="font-size:17px" aria-label="קריאה בסיום" placeholder="קריאה בסיום, למשל: אין ייאוש!">
+    <p class="hint" style="margin:0">[Intro], [Outro] ו־[End] נכנסים תמיד.</p>
+  </div>
+  <button type="button" id="btnFxLib2">ספריית אפקטים וקולות רקע</button>
+  <div class="card" id="audit">
+    <strong>דוח בדיקה</strong>
+    <ul id="auditList" class="audit"></ul>
+  </div>
+  <details class="card">
+    <summary>הטקסט המלא כפי שיועתק</summary>
     <div class="stack">
-      <div class="card" id="audit" style="scroll-margin-top:60px">
-        <strong>דוח בדיקה</strong>
-        <ul id="auditList" class="audit"></ul>
-      </div>
-      <div class="card">
-        <div class="row"><strong class="grow">Style of Music</strong><span id="styleCount" class="count"></span></div>
-        <textarea id="styleOut" class="ltr" rows="5" spellcheck="false"></textarea>
-        <button id="copyStyle" class="primary" type="button">העתק סגנון</button>
-      </div>
-      <div class="card">
-        <div class="row"><strong class="grow">Lyrics</strong><span id="lyricsCount" class="count"></span></div>
-        <pre id="lyricsOut" class="out he"></pre>
-        <button id="copyLyrics" class="primary" type="button">העתק מילים</button>
-      </div>
+      <span id="lyricsCount" class="count"></span>
+      <pre id="lyricsOut" class="out he"></pre>
+      <button id="copyLyrics" class="primary" type="button">העתק מילים</button>
     </div>
-  </section>
+  </details>
+  <div class="row"><span class="grow hint" style="margin:0">גרסה <span id="ver"></span></span><button id="btnUpd" type="button">בדוק עדכון</button></div>
 </div>
 
 <div id="alertSheet" class="sheet" hidden>
   <div class="row"><strong class="grow">התראות</strong><button id="sheetClose" type="button">סגור</button></div>
-  <p class="hint" style="margin:0">לחיצה על התראה מקפיצה אותך למילה הבעייתית ומסמנת אותה. לחיצה נוספת עוברת למילה הבאה.</p>
+  <p class="hint" style="margin:0">לחיצה על התראה פותחת את החלק ומסמנת את המילה הבעייתית. לחיצה נוספת עוברת למילה הבאה.</p>
   <div id="sheetList" class="stack"></div>
 </div>
 <div class="bar">
@@ -257,7 +267,7 @@ details .stack{margin-top:10px}
 </div>
 <script>
 "use strict";
-const APP_VERSION=21;
+const APP_VERSION=22;
 /* ---------- data ---------- */
 const CAT_DEF={
  "מזרחי וים תיכוני":["Bouzouki and Darbuka Intro","Electric Bouzouki Solo","Big Hafla Ending"],
@@ -692,14 +702,14 @@ function findHits(kind){
 }
 function jumpTo(kind){
   $("alertSheet").hidden=true;
-  if(kind==="style"){$("styleOut").scrollIntoView({behavior:"smooth",block:"center"});return;}
-  if(kind==="len"){$("lyricsOut").scrollIntoView({behavior:"smooth",block:"start"});return;}
+  if(kind==="style"){openPanel("pStyle");return;}
+  if(kind==="len"){openPanel("pMore");$("lyricsOut").scrollIntoView({block:"start"});return;}
   const hits=findHits(kind);
-  if(!hits.length){$("audit").scrollIntoView({behavior:"smooth",block:"start"});return;}
+  if(!hits.length){openPanel("pMore");$("audit").scrollIntoView({block:"start"});return;}
   const i=(jumpIdx[kind]||0)%hits.length;jumpIdx[kind]=i+1;const hit=hits[i];
+  lastCur={id:hit.b.id,pos:hit.z};openPart(hit.b.id);
   const ta=$("text"+hit.b.id);if(!ta)return;
-  ta.scrollIntoView({block:"center"});ta.focus();ta.setSelectionRange(hit.a,hit.z);
-  activeId=hit.b.id;lastCur={id:hit.b.id,pos:hit.z};
+  ta.focus();ta.setSelectionRange(hit.a,hit.z);
   $("addStatus").textContent="מסומן מקום "+(i+1)+" מתוך "+hits.length+". לחיצה נוספת על ההתראה עוברת למקום הבא.";
 }
 function refreshOut(styleToo){
@@ -709,14 +719,62 @@ function refreshOut(styleToo){
   const ly=buildLyrics();$("lyricsOut").textContent=ly;
   const lc=$("lyricsCount");lc.textContent=ly.length+" / 5000 תווים";lc.classList.toggle("over",ly.length>5000);
   renderAudit(st.length,ly.length);
+  const g0=genre();$("styleRowText").textContent=g0.he+" · "+(S.bpm||g0.bpm)+" BPM · "+(S.vocals==="inst"?"אינסטרומנטלי":S.vocals==="choir"?"זמר ומקהלה":"זמר גבר");
+  renderSong();
   save();
 }
 
 /* ---------- blocks UI ---------- */
 function el(tag,attrs,kids){const e=document.createElement(tag);if(attrs)for(const k in attrs){if(k==="text")e.textContent=attrs[k];else if(k==="cls")e.className=attrs[k];else e.setAttribute(k,attrs[k]);}(kids||[]).forEach(function(c){e.appendChild(c);});return e;}
+let openId=null;const panelStack=[];let skipPop=0;
+function hosted(){return /^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname);}
+function openPanel(id){const p=$(id);if(panelStack.indexOf(id)>=0)return;p.hidden=false;panelStack.push(id);p.scrollTop=0;if(hosted()){try{history.pushState({p:id},"");}catch(e){}}}
+function hidePanel(id){$(id).hidden=true;const k=panelStack.lastIndexOf(id);if(k>=0)panelStack.splice(k,1);if(id==="pPart"){openId=null;nikId=null;activeId=null;renderSong();}}
+function closePanel(id){if(panelStack.indexOf(id)<0)return;hidePanel(id);if(hosted()){skipPop++;try{history.back();}catch(e){skipPop--;}}}
+function openPart(id){
+  const b=S.blocks.find(function(x){return x.id===id;});if(!b)return;
+  openId=id;activeId=id;if(!lastCur||lastCur.id!==id)lastCur={id:id,pos:b.text.length};
+  renderBlocks();openPanel("pPart");
+}
+function renderSong(){
+  const box=$("blocks");const keepR=REPORT;REPORT=null;box.textContent="";
+  const edge=function(label,tag,cue){
+    const d=el("div",{cls:"part edge",role:"button",tabindex:"0"},[el("span",{cls:"ptag",text:label})]);
+    if(tag)d.appendChild(el("span",{cls:"pinst ltr",text:tag}));
+    if(cue&&cue.trim())d.appendChild(el("span",{cls:"ptxt",text:"("+fixText(cue.trim())+")"}));
+    d.addEventListener("click",function(){openPanel("pMore");$("edgeCard").scrollIntoView({block:"center"});});
+    return d;
+  };
+  if(S.blocks.length)box.appendChild(edge("פתיח",S.introOn?S.introTag:"",S.introCue));
+  const n={verse:0,rap:0};
+  S.blocks.forEach(function(b){
+    const t=b.text.trim();let label=TYPES[b.type],ty=b.type,body="";
+    if(b.type==="inst"){label="מעבר";body=t;}
+    else if(b.type==="hype"){label="קריאה";body=t?"("+fixText(t.replace(/^\(+|\)+$/g,""))+")":"";}
+    else{
+      const keepL=[];
+      t.split("\n").forEach(function(l){const hd=l.trim().charAt(0)==="["?null:headType(l);if(hd){if(TAGS[hd.type]&&!keepL.length)ty=hd.type;return;}keepL.push(l);});
+      label=TYPES[ty]||label;if(ty==="verse"||ty==="rap"){n[ty]++;label+=" "+n[ty];}
+      body=fixText(keepL.join("\n").trim());
+      if(ty==="chorus"&&b.half){const ls=body.split("\n");body=ls.slice(0,Math.max(1,Math.ceil(ls.length/2))).join("\n");label="חצי פזמון";}
+      if((b.rep||1)>1)label+=" ×"+b.rep;
+      if(b.desc)label+=" · "+b.desc;
+    }
+    const d=el("div",{cls:"part"+(b.id===openId?" open":""),"data-type":ty,role:"button",tabindex:"0"},[el("span",{cls:"ptag",text:label}),el("span",{cls:b.type==="inst"?"pinst ltr":"ptxt",text:body||"ריק. גע כדי לכתוב."})]);
+    d.addEventListener("click",function(){openPart(b.id);});
+    box.appendChild(d);
+  });
+  if(S.blocks.length)box.appendChild(edge("סיום",S.outroOn?S.outroTag:"",S.outroCue));
+  REPORT=keepR;$("exampleNote").hidden=!S.example;
+}
 function renderBlocks(){
-  const box=$("blocks");box.textContent="";
-  S.blocks.forEach(function(b,i){
+  renderSong();
+  const host=$("partBody");host.textContent="";
+  const i=S.blocks.findIndex(function(x){return x.id===openId;});
+  if(i>=0)host.appendChild(buildCard(S.blocks[i],i));
+  else if(openId!==null){openId=null;closePanel("pPart");}
+}
+function buildCard(b,i){
     const sel=el("select",{id:"type"+b.id,"aria-label":"סוג החלק"});
     Object.keys(TYPES).forEach(function(t){const o=el("option",{value:t,text:TYPES[t]});if(t===b.type)o.selected=true;sel.appendChild(o);});
     sel.addEventListener("change",function(){b.type=sel.value;renderBlocks();refreshOut();});
@@ -788,9 +846,7 @@ function renderBlocks(){
     }
     const card=el("div",{cls:"card block"+(b.id===activeId?" active":""),"data-type":b.type,"data-bid":String(b.id)},kids);
     card.addEventListener("focusin",function(){activeId=b.id;document.querySelectorAll(".block").forEach(function(c){c.classList.toggle("active",c===card);});});
-    box.appendChild(card);
-  });
-  $("exampleNote").hidden=!S.example;
+    return card;
 }
 let nikId=null;const nikPanel=document.createElement("div");
 function isHeb(c){return c>="א"&&c<="ת";}
@@ -888,7 +944,7 @@ function insertBlock(b,quiet){
   if(i>=0)S.blocks.splice(i+1,0,b);else S.blocks.push(b);
   activeId=b.id;S.example=false;renderBlocks();refreshOut();
   $("addStatus").textContent=after?"נוסף אחרי "+TYPES[after.type]+".":"נוסף בסוף השיר.";
-  if(!quiet){const t=$("text"+b.id);if(t)t.focus();}
+  if(!quiet){$("addBox").open=false;openPart(b.id);const t=$("text"+b.id);if(t)t.focus();}
 }
 function addBlock(kind){
   const g=genre();
@@ -996,7 +1052,7 @@ function renderFx(){
   const c=FX[parseInt(sel.value,10)||0];const box=$("fxList");box.textContent="";
   c[1].forEach(function(it){
     const b=el("button",{type:"button",cls:"chip",text:it[0]});
-    b.addEventListener("click",function(){insertFx(c[2]?it[0]:it[1],!!c[2]);});
+    b.addEventListener("click",function(){insertFx(c[2]?it[0]:it[1],!!c[2]);closePanel("pFx");});
     box.appendChild(b);
   });
 }
@@ -1014,7 +1070,7 @@ async function initAI(){
   for(let i=0;i<20&&!(window.claude&&window.claude.use);i++)await sleep(300);
   if(window.claude&&window.claude.use){try{sampleFn=await window.claude.use("sample");}catch(e){sampleFn=null;}}
   aiReady=true;
-  if(!sampleFn){$("btnAI").hidden=true;$("aiStatus").textContent="כאן הניקוד נעשה עם דיקטה. אחריו פועלים הכללים הקבועים.";}
+  if(sampleFn){$("btnAI").hidden=false;$("btnDicta").hidden=true;}else{$("btnAI").hidden=true;$("btnDicta").hidden=false;}
 }
 function songAsText(){
   const n={verse:0,rap:0};
@@ -1148,7 +1204,7 @@ $("btnChorusAgain").addEventListener("click",function(){
 });
 $("btnSplit").addEventListener("click",splitPaste);
 $("pasteAll").addEventListener("paste",function(){if(!$("pasteAll").value.trim())setTimeout(splitPaste,60);});
-function newSong(){S.introCue="";S.outroCue="";S.blocks=[];S.example=false;S.questions=[];activeId=null;lastCur=null;$("pasteAll").value="";$("pasteBox").open=true;renderBlocks();renderQuestions();refreshOut();$("btnUndo").hidden=true;$("addStatus").textContent="שיר חדש: הדבק את המילים בתיבה.";}
+function newSong(){panelStack.slice().forEach(closePanel);S.introCue="";S.outroCue="";S.blocks=[];S.example=false;S.questions=[];activeId=null;lastCur=null;$("pasteAll").value="";$("pasteBox").open=true;renderBlocks();renderQuestions();refreshOut();$("btnUndo").hidden=true;$("addStatus").textContent="שיר חדש: הדבק את המילים בתיבה.";}
 $("btnNew").addEventListener("click",newSong);
 let armT=null;
 $("btnReset").addEventListener("click",function(){
@@ -1159,8 +1215,14 @@ $("btnReset").addEventListener("click",function(){
 });
 $("barStatus").addEventListener("click",function(){
   if(WARN.length){const sh=$("alertSheet");sh.hidden=!sh.hidden;}
-  else $("audit").scrollIntoView({behavior:"smooth",block:"start"});
+  else{openPanel("pMore");$("audit").scrollIntoView({block:"start"});}
 });
+$("btnMore").addEventListener("click",function(){openPanel("pMore");});
+$("styleRow").addEventListener("click",function(){openPanel("pStyle");});
+$("btnFxLib").addEventListener("click",function(){openPanel("pFx");});
+$("btnFxLib2").addEventListener("click",function(){openPanel("pFx");});
+document.querySelectorAll("[data-close]").forEach(function(b){b.addEventListener("click",function(){closePanel(b.dataset.close);});});
+window.addEventListener("popstate",function(){if(skipPop>0){skipPop--;return;}const id=panelStack[panelStack.length-1];if(id)hidePanel(id);});
 $("sheetClose").addEventListener("click",function(){$("alertSheet").hidden=true;});
 $("barStyle").addEventListener("click",function(){copyText($("styleOut").value,$("barStyle"));});
 $("barLyrics").addEventListener("click",function(){copyText($("lyricsOut").textContent,$("barLyrics"));});
@@ -1189,10 +1251,11 @@ $("copyLyrics").addEventListener("click",function(){copyText($("lyricsOut").text
 renderGenres();renderAddons();renderFx();syncControls();renderBlocks();renderQuestions();refreshOut(true);
 $("btnUndo").hidden=!S.blocks.some(function(b){return b.orig!==undefined;});
 $("pasteBox").open=!!S.example||!S.blocks.length;
+$("btnAI").hidden=true;
 initAI();
 /* ---------- install as app + in-app update ---------- */
 $("ver").textContent=String(APP_VERSION);
-const HOSTED=/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname);
+const HOSTED=hosted();
 let swReg=null;
 if(HOSTED&&"serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(r){swReg=r;}).catch(function(){});}
 async function checkUpdate(manual){
