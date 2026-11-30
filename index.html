@@ -94,6 +94,9 @@ button:disabled{opacity:.55;cursor:default}
 .panel[hidden]{display:none}
 .phead{position:sticky;top:0;z-index:1;background:var(--bg);display:flex;align-items:center;gap:10px;padding:12px 0;font-size:18px}
 #addBox summary{color:var(--accent);padding:8px 0}
+.tiles{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%;padding:6px 0 4px}
+.nik .tile{font-size:32px;min-width:56px;padding:6px 8px}
+.nik .tile.cur{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .repn{min-width:22px;text-align:center;font-size:18px;font-variant-numeric:tabular-nums}
 .block.active{outline:2px solid var(--accent);outline-offset:1px}
 .chip[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
@@ -267,7 +270,7 @@ details .stack{margin-top:10px}
 </div>
 <script>
 "use strict";
-const APP_VERSION=22;
+const APP_VERSION=23;
 /* ---------- data ---------- */
 const CAT_DEF={
  "מזרחי וים תיכוני":["Bouzouki and Darbuka Intro","Electric Bouzouki Solo","Big Hafla Ending"],
@@ -811,6 +814,7 @@ function buildCard(b,i){
       S.blocks.splice.apply(S.blocks,[at,1].concat(parts));renderBlocks();refreshOut();
     });
     if(b.id===nikId)ta.inputMode="none";
+    ta.addEventListener("click",function(){if(nikId===b.id)nikSelect();});
     const kids=[head,ta];
     if(b.id===nikId)kids.push(nikPanel);
     if(b.type==="inst")kids.push(el("p",{cls:"hint",style:"margin:0",text:"תגיות באנגלית, כל תגית בשורה. הסוגריים המרובעים נוספים לבד."}));
@@ -824,7 +828,12 @@ function buildCard(b,i){
         const old=$("text"+b.id);let s=0,e=0;
         if(old&&lastCur&&lastCur.id===b.id){s=old.selectionStart;e=old.selectionEnd;}
         nikId=nikId===b.id?null:b.id;renderBlocks();
-        if(nikId!==null){const t=nikTa();if(t){t.focus();t.setSelectionRange(s,e);nikSelect();lastCur={id:b.id,pos:e};}}
+        if(nikId!==null){const t=nikTa();if(t){
+          t.setSelectionRange(s,e);nikSelect();
+          if(s===e){const w=nikWord();if(!w||/[\u05B0-\u05BC\u05C7]/.test(w))nikWordMove(1,true);}
+          lastCur={id:b.id,pos:t.selectionEnd};
+          nikPanel.scrollIntoView({block:"center"});
+        }}
       });
       row.appendChild(nkb);
       if(b.type==="chorus"){
@@ -848,7 +857,7 @@ function buildCard(b,i){
     card.addEventListener("focusin",function(){activeId=b.id;document.querySelectorAll(".block").forEach(function(c){c.classList.toggle("active",c===card);});});
     return card;
 }
-let nikId=null;const nikPanel=document.createElement("div");
+let nikId=null;const nikPanel=document.createElement("div");let nikTiles=null,nikMsg=null;const nikBtns=[];
 function isHeb(c){return c>="א"&&c<="ת";}
 function isMark(c){return c>="֑"&&c<="ׇ";}
 function nikTa(){return nikId===null?null:$("text"+nikId);}
@@ -859,70 +868,106 @@ function nikCluster(ta){
     if(i<0||!isHeb(v.charAt(i))){i=s;while(i<v.length&&!isHeb(v.charAt(i)))i++;if(i>=v.length)return null;}}
   k=i+1;while(k<v.length&&isMark(v.charAt(k)))k++;return [i,k];
 }
+function nikWordRange(v,c){let a=c[0],z=c[1];const inW=function(ch){return isHeb(ch)||isMark(ch);};while(a>0&&inW(v.charAt(a-1)))a--;while(z<v.length&&inW(v.charAt(z)))z++;return [a,z];}
+function nikClusters(v,a,z){const out=[];let i=a;while(i<z){if(isHeb(v.charAt(i))){let k=i+1;while(k<z&&isMark(v.charAt(k)))k++;out.push([i,k]);i=k;}else i++;}return out;}
 function nikSync(ta){const b=S.blocks.find(function(x){return x.id===nikId;});if(b){b.text=ta.value;refreshOut();}}
-function nikSelect(){const ta=nikTa();if(!ta)return;const c=nikCluster(ta);ta.focus();if(c)ta.setSelectionRange(c[0],c[1]);}
+function nikRender(){
+  const ta=nikTa();if(!ta||!nikTiles)return;nikTiles.textContent="";
+  const c=nikCluster(ta);
+  if(!c){nikMsg.textContent="אין כאן מילה בעברית. גע במילה בטקסט.";return;}
+  const v=ta.value,w=nikWordRange(v,c);
+  nikClusters(v,w[0],w[1]).forEach(function(k){
+    const t=document.createElement("button");t.type="button";t.className="tile"+(k[0]===c[0]?" cur":"");t.textContent=v.slice(k[0],k[1]);
+    t.addEventListener("click",function(){ta.setSelectionRange(k[0],k[1]);nikRender();});nikTiles.appendChild(t);
+  });
+  const ch=v.charAt(c[0]),m=v.slice(c[0]+1,c[1]);
+  const keepM=(m.indexOf("ּ")>=0?"ּ":"")+(m.indexOf("ׁ")>=0?"ׁ":"")+(m.indexOf("ׂ")>=0?"ׂ":"");
+  nikBtns.forEach(function(p){
+    if(p.kind==="v")p.btn.textContent=ch+keepM+p.mark;
+    else if(p.kind==="d")p.btn.textContent=ch+"ּ";
+    else p.btn.disabled=ch!=="ש";
+  });
+}
+function nikSelect(){const ta=nikTa();if(!ta)return;const c=nikCluster(ta);if(c)ta.setSelectionRange(c[0],c[1]);nikRender();}
 function nikApply(mark){
   const ta=nikTa();if(!ta)return;const c=nikCluster(ta);if(!c)return;const v=ta.value;
-  let m=v.slice(c[0]+1,c[1]).split("");
+  let m=v.slice(c[0]+1,c[1]).split(""),added=false;
   if(mark==="del")m=[];
   else if(mark==="ּ"){m=m.indexOf(mark)>=0?m.filter(function(x){return x!==mark;}):m.concat(mark);}
   else if(mark==="ׁ"||mark==="ׂ"){const had=m.indexOf(mark)>=0;m=m.filter(function(x){return x!=="ׁ"&&x!=="ׂ";});if(!had)m.push(mark);}
-  else{const had=m.indexOf(mark)>=0;m=m.filter(function(x){return VOW.indexOf(x)<0;});if(!had)m.push(mark);}
+  else{const had=m.indexOf(mark)>=0;m=m.filter(function(x){return VOW.indexOf(x)<0;});if(!had){m.push(mark);added=true;}}
   const cl=ser([{ch:v.charAt(c[0]),m:m}]);
-  ta.value=v.slice(0,c[0])+cl+v.slice(c[1]);ta.focus();ta.setSelectionRange(c[0],c[0]+cl.length);nikSync(ta);
+  ta.value=v.slice(0,c[0])+cl+v.slice(c[1]);ta.setSelectionRange(c[0],c[0]+cl.length);nikSync(ta);
+  nikMsg.textContent="";
+  if(added)nikStep();else nikRender();
 }
-function nikMove(d){
-  const ta=nikTa();if(!ta)return;const v=ta.value,c=nikCluster(ta);if(!c)return;let i,k;
-  if(d>0){i=c[1];while(i<v.length&&!isHeb(v.charAt(i)))i++;if(i>=v.length)return;}
-  else{i=c[0]-1;while(i>=0&&!isHeb(v.charAt(i)))i--;if(i<0)return;}
-  k=i+1;while(k<v.length&&isMark(v.charAt(k)))k++;ta.focus();ta.setSelectionRange(i,k);
+function nikStep(){
+  const ta=nikTa();if(!ta)return;const c=nikCluster(ta);if(!c)return;const v=ta.value,w=nikWordRange(v,c),cls=nikClusters(v,w[0],w[1]);
+  const i=cls.findIndex(function(k){return k[0]===c[0];});
+  if(i>=0&&i<cls.length-1)ta.setSelectionRange(cls[i+1][0],cls[i+1][1]);
+  else nikMsg.textContent="סוף המילה. עבור למילה הבאה או שמור אותה למילון.";
+  nikRender();
 }
-function nikWord(){
-  const ta=nikTa();if(!ta)return "";const v=ta.value,c=nikCluster(ta);if(!c)return "";
-  let a=c[0],z=c[1];const inW=function(ch){return isHeb(ch)||isMark(ch);};
-  while(a>0&&inW(v.charAt(a-1)))a--;while(z<v.length&&inW(v.charAt(z)))z++;return v.slice(a,z);
+function nikWordMove(d,bareOnly){
+  const ta=nikTa();if(!ta)return false;const v=ta.value,c=nikCluster(ta),w=c?nikWordRange(v,c):[-1,-1];
+  const re=/[א-ת][ְ-ׇא-ת]*/g,words=[];let m;
+  while((m=re.exec(v)))words.push([m.index,m.index+m[0].length,m[0]]);
+  if(!words.length)return false;
+  const cur=words.findIndex(function(x){return x[0]===w[0];});
+  const pick=function(x){const k=nikClusters(v,x[0],x[1])[0];ta.setSelectionRange(k[0],k[1]);nikMsg.textContent="";nikRender();return true;};
+  if(bareOnly){
+    for(let n=1;n<=words.length;n++){const x=words[(Math.max(cur,0)+n*d+words.length*2)%words.length];if(x[2].length>1&&!/[ְ-ׇּ]/.test(x[2])&&!DICT[x[2]])return pick(x);}
+    nikMsg.textContent="אין עוד מילים בלי ניקוד בחלק הזה.";return false;
+  }
+  const j=cur+d;if(j<0||j>=words.length){nikMsg.textContent="אין עוד מילים בחלק הזה.";return false;}
+  return pick(words[j]);
 }
+function nikWord(){const ta=nikTa();if(!ta)return "";const c=nikCluster(ta);if(!c)return "";const w=nikWordRange(ta.value,c);return ta.value.slice(w[0],w[1]);}
 (function(){
   nikPanel.className="nik";nikPanel.id="nikPanel";
-  const msg=document.createElement("div");msg.className="status";msg.style.flexBasis="100%";
-  msg.textContent="בחר אות בנגיעה ולחץ על הניקוד. לחיצה נוספת על אותו ניקוד מסירה אותו.";
-  const mk=function(label,title,fn,cls){const b=document.createElement("button");b.type="button";b.textContent=label;b.title=title;b.setAttribute("aria-label",title);if(cls)b.className=cls;b.addEventListener("click",fn);nikPanel.appendChild(b);};
-  [["א","ְ","שווא"],["א","ִ","חיריק"],["א","ֵ","צירה"],["א","ֶ","סגול"],["א","ַ","פתח"],["א","ָ","קמץ"],["א","ֹ","חולם"],["א","ֻ","קובוץ"],["ב","ּ","דגש"],["ש","ׁ","שין ימנית"],["ש","ׂ","שין שמאלית"]]
-    .forEach(function(p){mk(p[0]+p[1],p[2],function(){nikApply(p[1]);});});
+  nikTiles=document.createElement("div");nikTiles.className="tiles";nikPanel.appendChild(nikTiles);
+  nikMsg=document.createElement("div");nikMsg.className="status";nikMsg.style.flexBasis="100%";
+  const mk=function(label,title,fn,cls){const b=document.createElement("button");b.type="button";b.textContent=label;b.title=title;b.setAttribute("aria-label",title);if(cls)b.className=cls;b.addEventListener("click",fn);nikPanel.appendChild(b);return b;};
+  [["ְ","שווא"],["ִ","חיריק"],["ֵ","צירה"],["ֶ","סגול"],["ַ","פתח"],["ָ","קמץ"],["ֹ","חולם"],["ֻ","קובוץ"]]
+    .forEach(function(p){nikBtns.push({kind:"v",mark:p[0],btn:mk("א"+p[0],p[1],function(){nikApply(p[0]);})});});
+  nikBtns.push({kind:"d",btn:mk("בּ","דגש",function(){nikApply("ּ");})});
+  nikBtns.push({kind:"s",btn:mk("שׁ","שין ימנית",function(){nikApply("ׁ");})});
+  nikBtns.push({kind:"s",btn:mk("שׂ","שין שמאלית",function(){nikApply("ׂ");})});
+  mk("בלי ניקוד, לאות הבאה","השאר את האות בלי ניקוד ועבור לאות הבאה",function(){nikMsg.textContent="";nikStep();},"txt");
   mk("מחק ניקוד","מחק את הניקוד מהאות",function(){nikApply("del");},"txt");
-  mk("האות הקודמת","עבור לאות הקודמת",function(){nikMove(-1);},"txt");
-  mk("האות הבאה","עבור לאות הבאה",function(){nikMove(1);},"txt");
-  mk("שמור מילה למילון","שמור את ניקוד המילה למילון האישי",function(){
-    const w=nikWord(),bw=bareOf(w);
-    if(!w||w===bw){msg.textContent="נקד קודם את המילה, ואז שמור אותה.";return;}
-    DICT[bw]=w;saveDict();refreshOut();msg.textContent="נשמר: "+bw+" ← "+w+". במילון "+Object.keys(DICT).length+" מילים.";
-  },"txt");
-  mk("הסר מהמילון","הסר את המילה מהמילון האישי",function(){
-    const bw=bareOf(nikWord());
-    if(bw&&DICT[bw]){delete DICT[bw];saveDict();refreshOut();msg.textContent="הוסר מהמילון: "+bw+".";}else msg.textContent="המילה הזו לא נמצאת במילון.";
-  },"txt");
+  mk("המילה הקודמת","עבור למילה הקודמת",function(){nikWordMove(-1,false);},"txt");
+  mk("המילה הבאה","עבור למילה הבאה",function(){nikWordMove(1,false);},"txt");
+  mk("המילה הבאה בלי ניקוד","קפוץ למילה הבאה שאין לה ניקוד",function(){nikWordMove(1,true);},"txt");
   mk("נקד את המילה עם דיקטה","נקד רק את המילה המסומנת בעזרת דיקטה",async function(){
-    const ta=nikTa();if(!ta)return;const v=ta.value,c=nikCluster(ta);if(!c){msg.textContent="בחר קודם מילה.";return;}
-    const inW=function(ch){return isHeb(ch)||isMark(ch);};
-    let a=c[0],z=c[1];while(a>0&&inW(v.charAt(a-1)))a--;while(z<v.length&&inW(v.charAt(z)))z++;
+    const ta=nikTa();if(!ta)return;const v=ta.value,c=nikCluster(ta);if(!c){nikMsg.textContent="בחר קודם מילה.";return;}
+    const w0=nikWordRange(v,c),a=w0[0],z=w0[1];
     const ls=v.lastIndexOf("\n",a-1)+1;let le=v.indexOf("\n",z);if(le<0)le=v.length;
     const line=v.slice(ls,le),target=bareOf(v.slice(a,z));
     const wre=/[א-ת][ְ-ׇא-ת]*/g;
     let m,idx=-1,n=0;while((m=wre.exec(line))){if(ls+m.index===a)idx=n;n++;}
-    msg.textContent="מנקד את המילה "+target+"…";
+    nikMsg.textContent="מנקד את המילה "+target+"…";
     const genre=S.mode==="torani"?"rabbinic":"modern";
     const ask=async function(text){let err=null;for(const u of (dictaUrl?[dictaUrl]:DICTA)){try{const r=await dictaCall(u,text,genre);dictaUrl=u;return r;}catch(e){err=e;}}throw err||new Error("אין תשובה");};
     try{
       const rw=(await ask(bareOf(line))).match(wre)||[];
       let w=(idx>=0&&rw[idx]&&bareOf(rw[idx])===target)?rw[idx]:(rw.find(function(x){return bareOf(x)===target;})||"");
       if(!w){const one=(await ask(target)).match(wre)||[];w=one[0]||"";}
-      if(!w||w===bareOf(w)){msg.textContent="דיקטה לא החזיר ניקוד למילה הזו. נקד אותה ידנית.";return;}
-      if(ta.value!==v){msg.textContent="הטקסט השתנה בינתיים. נסה שוב.";return;}
-      ta.value=v.slice(0,a)+w+v.slice(z);ta.focus();ta.setSelectionRange(a,a);nikSelect();nikSync(ta);
-      msg.textContent="נוקד: "+w+". אפשר לתקן אות־אות או לשמור למילון.";
-    }catch(e){msg.textContent="לא הצלחתי להתחבר לדיקטה ("+(e&&e.message?e.message:"אין חיבור")+").";}
+      if(!w||w===bareOf(w)){nikMsg.textContent="דיקטה לא החזיר ניקוד למילה הזו. נקד אותה ידנית.";return;}
+      if(ta.value!==v){nikMsg.textContent="הטקסט השתנה בינתיים. נסה שוב.";return;}
+      ta.value=v.slice(0,a)+w+v.slice(z);ta.setSelectionRange(a,a);nikSelect();nikSync(ta);
+      nikMsg.textContent="נוקד: "+w+". אפשר לתקן אות־אות או לשמור למילון.";
+    }catch(e){nikMsg.textContent="לא הצלחתי להתחבר לדיקטה ("+(e&&e.message?e.message:"אין חיבור")+").";}
   },"txt");
-  nikPanel.appendChild(msg);
+  mk("שמור מילה למילון","שמור את ניקוד המילה למילון האישי",function(){
+    const w=nikWord(),bw=bareOf(w);
+    if(!w||w===bw){nikMsg.textContent="נקד קודם את המילה, ואז שמור אותה.";return;}
+    DICT[bw]=w;saveDict();refreshOut();nikMsg.textContent="נשמר: "+bw+" ← "+w+". במילון "+Object.keys(DICT).length+" מילים.";
+  },"txt");
+  mk("הסר מהמילון","הסר את המילה מהמילון האישי",function(){
+    const bw=bareOf(nikWord());
+    if(bw&&DICT[bw]){delete DICT[bw];saveDict();refreshOut();nikMsg.textContent="הוסר מהמילון: "+bw+".";}else nikMsg.textContent="המילה הזו לא נמצאת במילון.";
+  },"txt");
+  nikPanel.appendChild(nikMsg);
   nikPanel.addEventListener("pointerdown",function(e){e.preventDefault();});
 })();
 let activeId=null,lastCur=null;
