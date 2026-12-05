@@ -223,6 +223,7 @@ details .stack{margin-top:10px}
       <button type="button" data-mode="modern">מודרני</button>
       <button type="button" data-mode="rap">ראפ שכונתי</button>
     </div>
+    <label class="check"><input type="checkbox" id="oHybrid"><span>כתב פונטי משולב (עברית ואנגלית)<small>חלק מהמילים המנוקדות נכתבות באותיות לטיניות. לפסוקים ותפילות שסונו חוסם. נקד את השיר לפני שמדליקים.</small></span></label>
     <details>
       <summary>הגדרות ניקוד מתקדמות</summary>
       <div class="stack">
@@ -231,7 +232,6 @@ details .stack{margin-top:10px}
       <label class="check"><input type="checkbox" id="oSheva"><span>שווא בתחילת מילה הופך לצירה<small>בְּלִבִּי ← בֵּלִבִּי (לא נוגע ב־וְ)</small></span></label>
       <label class="check"><input type="checkbox" id="oShvaNa"><span>שווא נע באמצע מילה הופך לצירה<small>שׁוֹמְרִים ← שׁוֹמֵרִים. לשירים תורניים</small></span></label>
       <label class="check"><input type="checkbox" id="oKamatz"><span>קמץ הופך לפתח<small>כל קמץ נכתב פתח</small></span></label>
-      <label class="check"><input type="checkbox" id="oHybrid"><span>כתיב משולב עברית־אנגלית<small>לפסוקים ותפילות שסונו חוסם</small></span></label>
       <label class="check"><input type="checkbox" id="oAllHet"><span>כל ח׳ בסוף מילה הופכת לאַךְ<small>גם בלי פתח תחתיה וגם בלי ניקוד: שמח ← שמאַךְ</small></span></label>
       <label class="check"><input type="checkbox" id="oSoftResh"><span>ריכוך האות ר׳ (מניעת מבטא אמריקאי/מתגלגל)<small>מַרְגִּישׁ ← מַרֵגִישׁ, אוֹר ← אוֹרְה, ומוסיף הנחיית מבטא לסטייל</small></span></label>
       <label class="check"><input type="checkbox" id="oHardHet"><span>מבטא ישראלי חד לאות ח׳ (ח׳ ← כ׳ רפה)<small>חַיִּים ← אַכַיִּים, שִׂמְחָה ← שִׂמְכַה (מבטל ח׳ רכה/תימנית)</small></span></label>
@@ -278,7 +278,7 @@ details .stack{margin-top:10px}
 </div>
 <script>
 "use strict";
-const APP_VERSION=26;
+const APP_VERSION=27;
 /* ---------- data ---------- */
 const CAT_DEF={
  "מזרחי וים תיכוני":["Bouzouki and Darbuka Intro","Electric Bouzouki Solo","Big Hafla Ending"],
