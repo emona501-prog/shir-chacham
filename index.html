@@ -93,7 +93,9 @@ button:disabled{opacity:.55;cursor:default}
 .panel{position:fixed;inset:0;z-index:8;background:var(--bg);overflow:auto;padding:0 16px 32px;display:flex;flex-direction:column;gap:12px}
 .panel[hidden]{display:none}
 .phead{position:sticky;top:0;z-index:1;background:var(--bg);display:flex;align-items:center;gap:10px;padding:12px 0;font-size:18px}
-#addBox summary{color:var(--accent);padding:8px 0}
+#addBox summary,#fixBox summary{color:var(--accent);padding:8px 0}
+.fixrow{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:8px;padding:6px 10px}
+.fixrow .w{font-family:var(--f-lyr);font-size:18px;flex:1;min-width:0;overflow-wrap:anywhere}
 .tiles{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%;padding:6px 0 4px}
 .nik .tile{font-size:32px;min-width:56px;padding:6px 8px}
 .nik .tile.cur{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
@@ -168,6 +170,17 @@ details .stack{margin-top:10px}
     </div>
   </details>
   <div id="addStatus" class="status" role="status"></div>
+  <details id="fixBox">
+    <summary>מילים לתיקון</summary>
+    <div class="stack" style="margin-top:10px">
+      <label class="f">איך לכתוב את המילה<input type="text" id="fixTo" class="he" placeholder="למשל: שַׂמֵאַךְ"></label>
+      <label class="f">המילה כמו שהיא כתובה בשיר (רק אם האותיות שונות)<input type="text" id="fixFrom" class="he" placeholder="למשל: שמח"></label>
+      <label class="check"><input type="checkbox" id="fixKeep"><span>זכור את התיקון גם לשירים הבאים</span></label>
+      <button id="fixAdd" class="primary" type="button">תקן בכל השיר</button>
+      <div id="fixMsg" class="status" role="status"></div>
+      <div id="fixList" class="stack"></div>
+    </div>
+  </details>
 </div>
 
 <div id="pPart" class="panel" hidden>
@@ -278,7 +291,7 @@ details .stack{margin-top:10px}
 </div>
 <script>
 "use strict";
-const APP_VERSION=27;
+const APP_VERSION=28;
 /* ---------- data ---------- */
 const CAT_DEF={
  "מזרחי וים תיכוני":["Bouzouki and Darbuka Intro","Electric Bouzouki Solo","Big Hafla Ending"],
@@ -402,7 +415,7 @@ function exampleState(){
   return {example:true,genre:"ראפ שכונתי",cat:"ראפ והיפ הופ",addons:[],bpm:92,vocals:"male",live:false,extra:"",mode:"rap",
     o:{segol:true,sheva:false,shvaNa:false,kamatz:true,allHet:true,hybrid:false},
     introOn:true,outroOn:true,introTag:"Hardcore Rap Beat",outroTag:"Epic Rap Outro",
-    introCue:"",outroCue:"",blocks:[],questions:[]};
+    introCue:"",outroCue:"",fixes:{},blocks:[],questions:[]};
 }
 const EXAMPLE=`[Intro]
 [Hardcore Rap Beat]
@@ -501,7 +514,7 @@ Hoooooo hooooo
 [End]`;
 let S=load()||exampleState();
 if(S.example&&!S.blocks.length){const ex=splitText(EXAMPLE);S.blocks=ex;if(ex.tags.intro)S.introTag=ex.tags.intro;if(ex.tags.outro)S.outroTag=ex.tags.outro;S.introCue=ex.tags.introCue||"";S.outroCue=ex.tags.outroCue||"";delete ex.tags;}
-function load(){try{const r=JSON.parse(localStorage.getItem(KEY)||"null");if(r&&Array.isArray(r.blocks)&&!r.example){r.blocks.forEach(function(b){b.id=uid++;if(!b.rep)b.rep=b.x2?2:1;delete b.x2;});r.questions=r.questions||[];r.addons=r.addons||[];r.o=r.o||{};if(r.o.kamatz===undefined)r.o.kamatz=true;if(r.o.allHet===undefined)r.o.allHet=true;if(r.o.segol===undefined)r.o.segol=true;if(!GENRES.some(function(g){return g.id===r.genre;}))r.genre=GENRES[0].id;if(!r.cat||!CAT_DEF[r.cat])r.cat=GENRES.find(function(g){return g.id===r.genre;}).cat;return r;}}catch(e){}return null;}
+function load(){try{const r=JSON.parse(localStorage.getItem(KEY)||"null");if(r&&Array.isArray(r.blocks)&&!r.example){r.blocks.forEach(function(b){b.id=uid++;if(!b.rep)b.rep=b.x2?2:1;delete b.x2;});r.questions=r.questions||[];r.fixes=r.fixes||{};r.addons=r.addons||[];r.o=r.o||{};if(r.o.kamatz===undefined)r.o.kamatz=true;if(r.o.allHet===undefined)r.o.allHet=true;if(r.o.segol===undefined)r.o.segol=true;if(!GENRES.some(function(g){return g.id===r.genre;}))r.genre=GENRES[0].id;if(!r.cat||!CAT_DEF[r.cat])r.cat=GENRES.find(function(g){return g.id===r.genre;}).cat;return r;}}catch(e){}return null;}
 let saveT=null;
 function save(){clearTimeout(saveT);saveT=setTimeout(function(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}},400);}
 function genre(){return GENRES.find(function(g){return g.id===S.genre;})||GENRES[0];}
@@ -518,6 +531,19 @@ function ser(cl){return cl.map(function(k){
 let DICT={};try{DICT=JSON.parse(localStorage.getItem("shir-chacham-dict")||"{}")||{};}catch(e){DICT={};}
 function saveDict(){try{localStorage.setItem("shir-chacham-dict",JSON.stringify(DICT));}catch(e){}}
 function bareOf(w){return w.replace(/[\u0591-\u05C7]/g,"");}
+let GFIX={};try{GFIX=JSON.parse(localStorage.getItem("shir-chacham-fixes")||"{}")||{};}catch(e){GFIX={};}
+function saveGfix(){try{localStorage.setItem("shir-chacham-fixes",JSON.stringify(GFIX));}catch(e){}}
+function fixKey(s){s=String(s||"").trim();return /[\u05D0-\u05EA]/.test(s)?bareOf(s).replace(/[^\u05D0-\u05EA]/g,""):s.toLowerCase();}
+function fixFor(key){const f=(typeof S!=="undefined"&&S&&S.fixes)||{};return Object.prototype.hasOwnProperty.call(f,key)?f[key]:(Object.prototype.hasOwnProperty.call(GFIX,key)?GFIX[key]:undefined);}
+function latinFixes(line){
+  const f=(typeof S!=="undefined"&&S&&S.fixes)||{};
+  Object.keys(Object.assign({},GFIX,f)).forEach(function(k){
+    if(!/^[a-z0-9'-]+$/.test(k))return;
+    let re;try{re=new RegExp("(?<![A-Za-z])"+k.replace(/[.*+?^${}()|[\]\\-]/g,"\\$&")+"(?![A-Za-z])","gi");}catch(e){return;}
+    line=line.replace(re,function(){note("fixes");return fixFor(k);});
+  });
+  return line;
+}
 let REPORT=null;
 function note(k,n){if(REPORT)REPORT[k]=(REPORT[k]||0)+(n||1);}
 function swap(k,from,to){let c=false;k.m=k.m.map(function(x){if(x===from){c=true;return to;}return x;});return c;}
@@ -618,12 +644,14 @@ function fixLine(line,o){
   if(/\[[^\]]+\]/.test(line))note("midtag");
   const lat=line.replace(/\([^)]*\)/g,"").replace(/\[[^\]]*\]/g,"").match(/[A-Za-z]{2,}/g);if(lat)note("latin",lat.length);
   line=line.replace(/\u05BE/g," ").replace(/[\u0591-\u05AF\u05BD\u05BF\u05C0\u05C3-\u05C6]/g,"");
-  return line.replace(/[א-ת][ְ-ׇּׁׂא-ת]*/g,function(w,pos,all){
+  line=line.replace(/[א-ת][ְ-ׇּׁׂא-ת]*/g,function(w,pos,all){
+    const fx=fixFor(bareOf(w));if(fx!==undefined){note("fixes");return fx;}
     const prev=pos>0?all.charAt(pos-1):"";
     const joined=prev==="'"||prev==="׳"||prev==="’";
     const r=fixWord(w,joined?Object.assign({},o,{sheva:false}):o);
     if(hyb&&!joined){const t=translit(r);if(t){hybN++;if(hybN%2===1){note("hybrid");return t;}}}
     return r;});
+  return latinFixes(line);
 }
 function fixText(t){return t.split("\n").map(function(l){return fixLine(l,S.o);}).join("\n");}
 
@@ -671,7 +699,7 @@ function buildLyrics(){
   return out.join("\n");
 }
 const $=function(id){return document.getElementById(id);};
-const FIXNAMES={kol:"המילה כל נכתבה כֹּל",hataf:"חטפים הוחלפו בתנועה רגילה",het:"ח׳ סופית עם פתח נכתבה אַךְ",shem:"שם השם נכתב אַדוֹנַי",taamim:"טעמי מקרא הוסרו",segol:"סגול הוחלף בצירה",sheva:"שווא בתחילת מילה הוחלף בצירה",shvaNa:"שווא נע באמצע מילה הוחלף בצירה",kamatz:"קמץ הוחלף בפתח",heads:"מילות כותרת הוסרו מהמילים",hybrid:"מילים הוחלפו בתעתיק לטיני",dict:"מילים נוקדו מהמילון האישי שלך",softResh:"האות ר׳ רוככה להגייה ישראלית",hardHet:"האות ח׳ הומרה ל-כ׳ רפה למבטא ישראלי חד"};
+const FIXNAMES={kol:"המילה כל נכתבה כֹּל",hataf:"חטפים הוחלפו בתנועה רגילה",het:"ח׳ סופית עם פתח נכתבה אַךְ",shem:"שם השם נכתב אַדוֹנַי",taamim:"טעמי מקרא הוסרו",segol:"סגול הוחלף בצירה",sheva:"שווא בתחילת מילה הוחלף בצירה",shvaNa:"שווא נע באמצע מילה הוחלף בצירה",kamatz:"קמץ הוחלף בפתח",heads:"מילות כותרת הוסרו מהמילים",hybrid:"מילים הוחלפו בתעתיק לטיני",fixes:"מילים הוחלפו לפי רשימת התיקונים שלך",dict:"מילים נוקדו מהמילון האישי שלך",softResh:"האות ר׳ רוככה להגייה ישראלית",hardHet:"האות ח׳ הומרה ל-כ׳ רפה למבטא ישראלי חד"};
 let WARN=[];const jumpIdx={};
 function renderAudit(styleLen,lyrLen){
   const R=REPORT||{},ul=$("auditList");ul.textContent="";WARN=[];
@@ -701,7 +729,7 @@ function findHits(kind){
     const lineOf=function(i){const s=t.lastIndexOf("\n",i-1)+1;let e=t.indexOf("\n",i);if(e<0)e=t.length;return {s:s,text:t.slice(s,e)};};
     if(kind==="bare"){
       re=/[א-ת][ְ-ׇא-ת]+/g;
-      while((m=re.exec(t))){const w=m[0];if(/[ְ-ׇּ]/.test(w)||DICT[w])continue;const ln=lineOf(m.index);if(ln.text.trim().charAt(0)==="["||headType(ln.text))continue;hits.push({b:b,a:m.index,z:m.index+w.length});}
+      while((m=re.exec(t))){const w=m[0];if(/[ְ-ׇּ]/.test(w)||DICT[w]||fixFor(w)!==undefined)continue;const ln=lineOf(m.index);if(ln.text.trim().charAt(0)==="["||headType(ln.text))continue;hits.push({b:b,a:m.index,z:m.index+w.length});}
     }else if(kind==="latin"){
       re=/[A-Za-z][A-Za-z'-]+/g;
       while((m=re.exec(t))){const ln=lineOf(m.index);const before=ln.text.slice(0,m.index-ln.s);
@@ -1282,6 +1310,38 @@ function renderQuestions(){
   });
 }
 
+/* ---------- word fixes ---------- */
+function countWord(key){
+  let n=0;const lat=/^[a-z0-9'-]+$/.test(key);
+  S.blocks.forEach(function(b){
+    if(b.type==="inst")return;
+    if(lat){const m=b.text.toLowerCase().split(/[^a-z0-9'-]+/).filter(function(x){return x===key;});n+=m.length*(b.rep||1);}
+    else (b.text.match(/[\u05D0-\u05EA][\u05B0-\u05C7\u05D0-\u05EA]*/g)||[]).forEach(function(w){if(bareOf(w)===key)n+=(b.rep||1);});
+  });
+  return n;
+}
+function renderFixes(){
+  const box=$("fixList");box.textContent="";
+  const all=Object.assign({},GFIX,S.fixes||{});
+  Object.keys(all).forEach(function(k){
+    const fixed=Object.prototype.hasOwnProperty.call(GFIX,k)&&!Object.prototype.hasOwnProperty.call(S.fixes||{},k);
+    const rm=el("button",{type:"button",text:"הסר"});
+    rm.addEventListener("click",function(){delete S.fixes[k];if(Object.prototype.hasOwnProperty.call(GFIX,k)){delete GFIX[k];saveGfix();}renderFixes();refreshOut();$("fixMsg").textContent="התיקון הוסר.";});
+    box.appendChild(el("div",{cls:"fixrow"},[el("span",{cls:"w",text:k+" ← "+all[k]+(Object.prototype.hasOwnProperty.call(GFIX,k)?"  (קבוע)":"")}),rm]));
+  });
+}
+$("fixAdd").addEventListener("click",function(){
+  const to=$("fixTo").value.trim(),from=$("fixFrom").value.trim()||to,msg=$("fixMsg");
+  if(!to){msg.textContent="כתוב קודם איך המילה צריכה להיכתב.";return;}
+  if(/\s/.test(from)){msg.textContent="מילה אחת בכל פעם. את המילה מהשיר כותבים בלי רווחים.";return;}
+  const key=fixKey(from);
+  if(!key){msg.textContent="לא זיהיתי את המילה שצריך לתקן.";return;}
+  S.fixes=S.fixes||{};S.fixes[key]=to;
+  if($("fixKeep").checked){GFIX[key]=to;saveGfix();}
+  const n=countWord(key);
+  $("fixTo").value="";$("fixFrom").value="";renderFixes();refreshOut();
+  msg.textContent=n?"המילה "+key+" תוקנה ב־"+n+" מקומות בשיר.":"התיקון נשמר, אבל המילה "+key+" לא נמצאת כרגע בשיר. בדוק את האותיות.";
+});
 /* ---------- copy ---------- */
 async function copyText(text,btn){
   const label=btn.dataset.label||(btn.dataset.label=btn.textContent);let ok=false;
@@ -1301,7 +1361,7 @@ $("btnChorusAgain").addEventListener("click",function(){
 });
 $("btnSplit").addEventListener("click",splitPaste);
 $("pasteAll").addEventListener("paste",function(){if(!$("pasteAll").value.trim())setTimeout(splitPaste,60);});
-function newSong(){panelStack.slice().forEach(closePanel);S.introCue="";S.outroCue="";S.blocks=[];S.example=false;S.questions=[];activeId=null;lastCur=null;$("pasteAll").value="";$("pasteBox").open=true;renderBlocks();renderQuestions();refreshOut();$("btnUndo").hidden=true;$("addStatus").textContent="שיר חדש: הדבק את המילים בתיבה.";}
+function newSong(){panelStack.slice().forEach(closePanel);S.fixes={};renderFixes();S.introCue="";S.outroCue="";S.blocks=[];S.example=false;S.questions=[];activeId=null;lastCur=null;$("pasteAll").value="";$("pasteBox").open=true;renderBlocks();renderQuestions();refreshOut();$("btnUndo").hidden=true;$("addStatus").textContent="שיר חדש: הדבק את המילים בתיבה.";}
 $("btnNew").addEventListener("click",newSong);
 let armT=null;
 $("btnReset").addEventListener("click",function(){
@@ -1345,7 +1405,7 @@ $("btnUndo").addEventListener("click",function(){S.blocks.forEach(function(b){if
 $("copyStyle").addEventListener("click",function(){copyText($("styleOut").value,$("copyStyle"));});
 $("copyLyrics").addEventListener("click",function(){copyText($("lyricsOut").textContent,$("copyLyrics"));});
 
-renderGenres();renderAddons();renderFx();syncControls();renderBlocks();renderQuestions();refreshOut(true);
+renderGenres();renderAddons();renderFx();renderFixes();syncControls();renderBlocks();renderQuestions();refreshOut(true);
 $("btnUndo").hidden=!S.blocks.some(function(b){return b.orig!==undefined;});
 $("pasteBox").open=!!S.example||!S.blocks.length;
 $("btnAI").hidden=true;
