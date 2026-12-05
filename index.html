@@ -273,7 +273,7 @@ details .stack{margin-top:10px}
 </div>
 <script>
 "use strict";
-const APP_VERSION=24;
+const APP_VERSION=25;
 /* ---------- data ---------- */
 const CAT_DEF={
  "מזרחי וים תיכוני":["Bouzouki and Darbuka Intro","Electric Bouzouki Solo","Big Hafla Ending"],
@@ -1090,24 +1090,30 @@ function applyGenreTags(){
   const parts=[];if(drops)parts.push(drops+" דרופים");if(brk)parts.push("מעבר אינסטרומנטלי");
   return parts.length?"תגיות של "+g.he+" נכנסו למילים: "+parts.join(", ")+", פתיח וסיום.":"";
 }
+function chooseGenre(g){
+  S.genre=g.id;S.cat=g.cat;S.bpm=g.bpm;S.introTag=gi(g,"i");S.outroTag=gi(g,"o");
+  S.vocals=g.inst?"inst":(S.vocals==="inst"?"male":S.vocals);
+  if(g.cat==="ראפ והיפ הופ"){S.mode="rap";S.o.sheva=false;S.o.shvaNa=false;}
+  const fxMap={"מזרחי וים תיכוני":"סלסולים למזרחית","טראנס ואלקטרוני":"ווקאל לטראנס","ראפ והיפ הופ":"קולות רקע לראפ"};
+  const fi=FX.findIndex(function(c){return c[0]===fxMap[g.cat];});if(fi>=0){$("fxCat").value=String(fi);renderFx();}
+  const msg=applyGenreTags();
+  syncControls();renderGenres();renderBlocks();refreshOut(true);
+  $("styleMsg").textContent="נבחר: "+g.he+"."+(msg?" "+msg:"");$("addStatus").textContent=msg;
+}
 function renderGenres(){
   const cbox=$("gcats");cbox.textContent="";
   CATS.forEach(function(c){
     const n=GENRES.filter(function(g){return g.cat===c;}).length;
     const cb=el("button",{type:"button",cls:"chip","aria-pressed":String(c===S.cat),text:c+" ("+n+")"});
-    cb.addEventListener("click",function(){S.cat=c;renderGenres();save();});cbox.appendChild(cb);
+    cb.addEventListener("click",function(){
+      S.cat=c;const cur=genre();
+      if(cur.cat!==c){chooseGenre(GENRES.find(function(g){return g.cat===c;}));}else{renderGenres();save();}
+    });cbox.appendChild(cb);
   });
   const box=$("genres");box.textContent="";
   GENRES.filter(function(g){return g.cat===S.cat;}).forEach(function(g){
     const b=el("button",{type:"button",cls:"chip"+(g.n?" new":""),"aria-pressed":String(g.id===S.genre),text:g.he});
-    b.addEventListener("click",function(){S.genre=g.id;S.bpm=g.bpm;S.introTag=gi(g,"i");S.outroTag=gi(g,"o");
-      if(g.inst)S.vocals="inst";
-      if(g.cat==="ראפ והיפ הופ"){S.mode="rap";S.o.sheva=false;S.o.shvaNa=false;}
-      const fxMap={"מזרחי וים תיכוני":"סלסולים למזרחית","טראנס ואלקטרוני":"ווקאל לטראנס","ראפ והיפ הופ":"קולות רקע לראפ"};
-      const fi=FX.findIndex(function(c){return c[0]===fxMap[g.cat];});if(fi>=0){$("fxCat").value=String(fi);renderFx();}
-      const msg=applyGenreTags();
-      syncControls();renderGenres();renderBlocks();refreshOut(true);
-      $("styleMsg").textContent=msg||("נבחר: "+g.he+".");$("addStatus").textContent=msg;});
+    b.addEventListener("click",function(){chooseGenre(g);});
     box.appendChild(b);
   });
 }
