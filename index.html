@@ -93,7 +93,13 @@ button:disabled{opacity:.55;cursor:default}
 .panel{position:fixed;inset:0;z-index:8;background:var(--bg);overflow:auto;padding:0 16px 32px;display:flex;flex-direction:column;gap:12px}
 .panel[hidden]{display:none}
 .phead{position:sticky;top:0;z-index:1;background:var(--bg);display:flex;align-items:center;gap:10px;padding:12px 0;font-size:18px}
-#addBox summary,#fixBox summary{color:var(--accent);padding:8px 0}
+#fixedBox summary,#addBox summary{color:var(--accent);padding:8px 0}
+.wd{border-radius:4px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.wd.inpool{background:var(--soft);box-shadow:inset 0 -2px 0 var(--warn)}
+.wd.fixed{box-shadow:inset 0 -2px 0 var(--tag)}
+.ptxt{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.poolrow{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px}
+.poolrow .w{font-family:var(--f-lyr);font-size:22px}
 .fixrow{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:8px;padding:6px 10px}
 .fixrow .w{font-family:var(--f-lyr);font-size:18px;flex:1;min-width:0;overflow-wrap:anywhere}
 .tiles{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%;padding:6px 0 4px}
@@ -149,7 +155,9 @@ details .stack{margin-top:10px}
       <button id="btnSplit" class="primary" type="button">חלק את השיר לבד</button>
     </div>
   </details>
+  <p class="hint" style="margin:8px 0 0">לחיצה ארוכה על מילה בשיר מכניסה אותה למאגר התיקונים.</p>
   <div id="aiBox" class="row">
+    <button id="btnPool" type="button">מאגר תיקונים</button>
     <button id="btnAI" type="button">נקד את השיר</button>
     <button id="btnDicta" type="button">נקד את השיר</button>
     <button id="btnUndo" type="button" hidden>בטל ניקוד</button>
@@ -170,17 +178,16 @@ details .stack{margin-top:10px}
     </div>
   </details>
   <div id="addStatus" class="status" role="status"></div>
-  <details id="fixBox">
-    <summary>מילים לתיקון</summary>
-    <div class="stack" style="margin-top:10px">
-      <label class="f">איך לכתוב את המילה<input type="text" id="fixTo" class="he" placeholder="למשל: שַׂמֵאַךְ"></label>
-      <label class="f">המילה כמו שהיא כתובה בשיר (רק אם האותיות שונות)<input type="text" id="fixFrom" class="he" placeholder="למשל: שמח"></label>
-      <label class="check"><input type="checkbox" id="fixKeep"><span>זכור את התיקון גם לשירים הבאים</span></label>
-      <button id="fixAdd" class="primary" type="button">תקן בכל השיר</button>
-      <div id="fixMsg" class="status" role="status"></div>
-      <div id="fixList" class="stack"></div>
-    </div>
-  </details>
+</div>
+
+<div id="pPool" class="panel" hidden>
+  <div class="phead"><strong class="grow">מאגר תיקונים</strong><button type="button" data-close="pPool">סגור</button></div>
+  <p class="hint" style="margin:0">תקן כל מילה כמו שאתה רוצה שסונו יקבל אותה, ואז לחץ "החל". המילה תתוקן בכל המקומות בשיר.</p>
+  <div id="poolList" class="stack"></div>
+  <label class="check"><input type="checkbox" id="fixKeep"><span>זכור את התיקונים גם לשירים הבאים</span></label>
+  <button id="poolApply" class="primary" type="button">החל את כל התיקונים</button>
+  <div id="fixMsg" class="status" role="status"></div>
+  <details id="fixedBox" class="card"><summary>תיקונים פעילים</summary><div id="fixList" class="stack" style="margin-top:8px"></div></details>
 </div>
 
 <div id="pPart" class="panel" hidden>
@@ -291,7 +298,7 @@ details .stack{margin-top:10px}
 </div>
 <script>
 "use strict";
-const APP_VERSION=28;
+const APP_VERSION=29;
 /* ---------- data ---------- */
 const CAT_DEF={
  "מזרחי וים תיכוני":["Bouzouki and Darbuka Intro","Electric Bouzouki Solo","Big Hafla Ending"],
@@ -513,8 +520,9 @@ Hoooooo hooooo
 
 [End]`;
 let S=load()||exampleState();
+if(!S.pool)S.pool={};
 if(S.example&&!S.blocks.length){const ex=splitText(EXAMPLE);S.blocks=ex;if(ex.tags.intro)S.introTag=ex.tags.intro;if(ex.tags.outro)S.outroTag=ex.tags.outro;S.introCue=ex.tags.introCue||"";S.outroCue=ex.tags.outroCue||"";delete ex.tags;}
-function load(){try{const r=JSON.parse(localStorage.getItem(KEY)||"null");if(r&&Array.isArray(r.blocks)&&!r.example){r.blocks.forEach(function(b){b.id=uid++;if(!b.rep)b.rep=b.x2?2:1;delete b.x2;});r.questions=r.questions||[];r.fixes=r.fixes||{};r.addons=r.addons||[];r.o=r.o||{};if(r.o.kamatz===undefined)r.o.kamatz=true;if(r.o.allHet===undefined)r.o.allHet=true;if(r.o.segol===undefined)r.o.segol=true;if(!GENRES.some(function(g){return g.id===r.genre;}))r.genre=GENRES[0].id;if(!r.cat||!CAT_DEF[r.cat])r.cat=GENRES.find(function(g){return g.id===r.genre;}).cat;return r;}}catch(e){}return null;}
+function load(){try{const r=JSON.parse(localStorage.getItem(KEY)||"null");if(r&&Array.isArray(r.blocks)&&!r.example){r.blocks.forEach(function(b){b.id=uid++;if(!b.rep)b.rep=b.x2?2:1;delete b.x2;});r.questions=r.questions||[];r.fixes=r.fixes||{};r.pool=r.pool||{};r.addons=r.addons||[];r.o=r.o||{};if(r.o.kamatz===undefined)r.o.kamatz=true;if(r.o.allHet===undefined)r.o.allHet=true;if(r.o.segol===undefined)r.o.segol=true;if(!GENRES.some(function(g){return g.id===r.genre;}))r.genre=GENRES[0].id;if(!r.cat||!CAT_DEF[r.cat])r.cat=GENRES.find(function(g){return g.id===r.genre;}).cat;return r;}}catch(e){}return null;}
 let saveT=null;
 function save(){clearTimeout(saveT);saveT=setTimeout(function(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}},400);}
 function genre(){return GENRES.find(function(g){return g.id===S.genre;})||GENRES[0];}
@@ -535,12 +543,12 @@ let GFIX={};try{GFIX=JSON.parse(localStorage.getItem("shir-chacham-fixes")||"{}"
 function saveGfix(){try{localStorage.setItem("shir-chacham-fixes",JSON.stringify(GFIX));}catch(e){}}
 function fixKey(s){s=String(s||"").trim();return /[\u05D0-\u05EA]/.test(s)?bareOf(s).replace(/[^\u05D0-\u05EA]/g,""):s.toLowerCase();}
 function fixFor(key){const f=(typeof S!=="undefined"&&S&&S.fixes)||{};return Object.prototype.hasOwnProperty.call(f,key)?f[key]:(Object.prototype.hasOwnProperty.call(GFIX,key)?GFIX[key]:undefined);}
-function latinFixes(line){
+function latinFixes(line,cap){
   const f=(typeof S!=="undefined"&&S&&S.fixes)||{};
   Object.keys(Object.assign({},GFIX,f)).forEach(function(k){
     if(!/^[a-z0-9'-]+$/.test(k))return;
     let re;try{re=new RegExp("(?<![A-Za-z])"+k.replace(/[.*+?^${}()|[\]\\-]/g,"\\$&")+"(?![A-Za-z])","gi");}catch(e){return;}
-    line=line.replace(re,function(){note("fixes");return fixFor(k);});
+    line=line.replace(re,function(m){note("fixes");const v=fixFor(k);if(!cap)return v;cap.push(m);return "\uE000"+(cap.length-1)+"\uE002"+v+"\uE001";});
   });
   return line;
 }
@@ -637,7 +645,7 @@ function translit(w){
   }
   return nv?out:"";
 }
-function fixLine(line,o){
+function fixLine(line,o,cap){
   if(/^\s*\[.*\]\s*$/.test(line))return line;
   const hyb=!!o.hybrid&&!/[A-Za-z]/.test(line)&&!/^\s*\(/.test(line);let hybN=0;
   if(/[\u0591-\u05AF]/.test(line))note("taamim");
@@ -645,15 +653,29 @@ function fixLine(line,o){
   const lat=line.replace(/\([^)]*\)/g,"").replace(/\[[^\]]*\]/g,"").match(/[A-Za-z]{2,}/g);if(lat)note("latin",lat.length);
   line=line.replace(/\u05BE/g," ").replace(/[\u0591-\u05AF\u05BD\u05BF\u05C0\u05C3-\u05C6]/g,"");
   line=line.replace(/[א-ת][ְ-ׇּׁׂא-ת]*/g,function(w,pos,all){
-    const fx=fixFor(bareOf(w));if(fx!==undefined){note("fixes");return fx;}
+    const mk=function(r){if(!cap)return r;cap.push(w);return "\uE000"+(cap.length-1)+"\uE002"+r+"\uE001";};
+    const fx=fixFor(bareOf(w));if(fx!==undefined){note("fixes");return mk(fx);}
     const prev=pos>0?all.charAt(pos-1):"";
     const joined=prev==="'"||prev==="׳"||prev==="’";
     const r=fixWord(w,joined?Object.assign({},o,{sheva:false}):o);
-    if(hyb&&!joined){const t=translit(r);if(t){hybN++;if(hybN%2===1){note("hybrid");return t;}}}
-    return r;});
-  return latinFixes(line);
+    if(hyb&&!joined){const t=translit(r);if(t){hybN++;if(hybN%2===1){note("hybrid");return mk(t);}}}
+    return mk(r);});
+  line=latinFixes(line,cap);
+  if(cap)line=line.replace(/\uE000[^\uE001]*\uE001|[A-Za-z][A-Za-z'-]*/g,function(m){if(m.charAt(0)==="\uE000")return m;cap.push(m);return "\uE000"+(cap.length-1)+"\uE002"+m+"\uE001";});
+  return line;
 }
-function fixText(t){return t.split("\n").map(function(l){return fixLine(l,S.o);}).join("\n");}
+function fixText(t,cap){return t.split("\n").map(function(l){return fixLine(l,S.o,cap);}).join("\n");}
+function wordsNode(text,cap,cls){
+  const sp=el("span",{cls:cls||"ptxt"});const re=/\uE000(\d+)\uE002([^\uE001]*)\uE001/g;let last=0,m;
+  while((m=re.exec(text))){
+    if(m.index>last)sp.appendChild(document.createTextNode(text.slice(last,m.index)));
+    const src=cap[+m[1]],k=fixKey(src);
+    const w=el("span",{cls:"wd"+(POOL[k]?" inpool":"")+(fixFor(k)!==undefined?" fixed":""),"data-k":k});
+    w.textContent=m[2];w._src=src;sp.appendChild(w);last=re.lastIndex;
+  }
+  if(last<text.length)sp.appendChild(document.createTextNode(text.slice(last)));
+  return sp;
+}
 
 /* ---------- build outputs ---------- */
 function br(s){s=s.trim();if(!s)return "";return s.charAt(0)==="["?s:"["+s+"]";}
@@ -774,10 +796,34 @@ function openPanel(id){const p=$(id);if(panelStack.indexOf(id)>=0)return;p.hidde
 function hidePanel(id){$(id).hidden=true;const k=panelStack.lastIndexOf(id);if(k>=0)panelStack.splice(k,1);if(id==="pPart"){openId=null;nikId=null;activeId=null;renderSong();}}
 function closePanel(id){if(panelStack.indexOf(id)<0)return;hidePanel(id);if(hosted()){skipPop++;try{history.back();}catch(e){skipPop--;}}}
 function openPart(id){
+  if(nikEl){nikEl=null;nikPanel.remove();}
   const b=S.blocks.find(function(x){return x.id===id;});if(!b)return;
   openId=id;activeId=id;if(!lastCur||lastCur.id!==id)lastCur={id:id,pos:b.text.length};
   renderBlocks();openPanel("pPart");
 }
+let POOL={};let suppressClick=false;
+(function(){
+  let tm=null,sx=0,sy=0,tgt=null;
+  const box=document.getElementById("blocks");
+  const stop=function(){clearTimeout(tm);tm=null;tgt=null;};
+  box.addEventListener("pointerdown",function(e){
+    const w=e.target.closest&&e.target.closest(".wd");if(!w)return;
+    tgt=w;sx=e.clientX;sy=e.clientY;clearTimeout(tm);
+    tm=setTimeout(function(){
+      const k=w.dataset.k;if(!k){stop();return;}
+      suppressClick=true;setTimeout(function(){suppressClick=false;},700);
+      try{if(navigator.vibrate)navigator.vibrate(25);}catch(err){}
+      const isNew=!POOL[k];
+      if(isNew){POOL[k]={src:w._src||k,shown:w.textContent,to:w.textContent};S.pool=POOL;save();}
+      renderPool();renderSong();
+      $("addStatus").textContent=(isNew?"המילה "+w.textContent+" נוספה למאגר התיקונים.":"המילה "+w.textContent+" כבר במאגר.")+" יש במאגר "+Object.keys(POOL).length+" מילים.";
+      stop();
+    },450);
+  });
+  box.addEventListener("pointermove",function(e){if(tm&&(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10))stop();});
+  ["pointerup","pointercancel","pointerleave"].forEach(function(ev){box.addEventListener(ev,stop);});
+  box.addEventListener("contextmenu",function(e){if(e.target.closest&&e.target.closest(".wd"))e.preventDefault();});
+})();
 function renderSong(){
   const box=$("blocks");const keepR=REPORT;REPORT=null;box.textContent="";
   const edge=function(label,tag,cue){
@@ -790,20 +836,21 @@ function renderSong(){
   if(S.blocks.length)box.appendChild(edge("פתיח",S.introOn?S.introTag:"",S.introCue));
   const n={verse:0,rap:0};
   S.blocks.forEach(function(b){
-    const t=b.text.trim();let label=TYPES[b.type],ty=b.type,body="";
+    const t=b.text.trim();let label=TYPES[b.type],ty=b.type,body="";const cap=[];
     if(b.type==="inst"){label="מעבר";body=t;}
-    else if(b.type==="hype"){label="קריאה";body=t?"("+fixText(t.replace(/^\(+|\)+$/g,""))+")":"";}
+    else if(b.type==="hype"){label="קריאה";body=t?"("+fixText(t.replace(/^\(+|\)+$/g,""),cap)+")":"";}
     else{
       const keepL=[];
       t.split("\n").forEach(function(l){const hd=l.trim().charAt(0)==="["?null:headType(l);if(hd){if(TAGS[hd.type]&&!keepL.length)ty=hd.type;return;}keepL.push(l);});
       label=TYPES[ty]||label;if(ty==="verse"||ty==="rap"){n[ty]++;label+=" "+n[ty];}
-      body=fixText(keepL.join("\n").trim());
+      body=fixText(keepL.join("\n").trim(),cap);
       if(ty==="chorus"&&b.half){const ls=body.split("\n");body=ls.slice(0,Math.max(1,Math.ceil(ls.length/2))).join("\n");label="חצי פזמון";}
       if((b.rep||1)>1)label+=" ×"+b.rep;
       if(b.desc)label+=" · "+b.desc;
     }
-    const d=el("div",{cls:"part"+(b.id===openId?" open":""),"data-type":ty,role:"button",tabindex:"0"},[el("span",{cls:"ptag",text:label}),el("span",{cls:b.type==="inst"?"pinst ltr":"ptxt",text:body||"ריק. גע כדי לכתוב."})]);
-    d.addEventListener("click",function(){openPart(b.id);});
+    const txt=b.type==="inst"||!body?el("span",{cls:b.type==="inst"?"pinst ltr":"ptxt",text:body||"ריק. גע כדי לכתוב."}):wordsNode(body,cap);
+    const d=el("div",{cls:"part"+(b.id===openId?" open":""),"data-type":ty,role:"button",tabindex:"0"},[el("span",{cls:"ptag",text:label}),txt]);
+    d.addEventListener("click",function(){if(suppressClick){suppressClick=false;return;}openPart(b.id);});
     box.appendChild(d);
   });
   if(S.blocks.length)box.appendChild(edge("סיום",S.outroOn?S.outroTag:"",S.outroCue));
@@ -899,7 +946,8 @@ function buildCard(b,i){
 let nikId=null;const nikPanel=document.createElement("div");let nikTiles=null,nikMsg=null;const nikBtns=[];
 function isHeb(c){return c>="א"&&c<="ת";}
 function isMark(c){return c>="֑"&&c<="ׇ";}
-function nikTa(){return nikId===null?null:$("text"+nikId);}
+let nikEl=null;
+function nikTa(){if(nikEl)return nikEl;return nikId===null?null:$("text"+nikId);}
 function nikCluster(ta){
   const v=ta.value,s=ta.selectionStart,e=ta.selectionEnd;let i,k;
   if(e>s&&isHeb(v.charAt(s))){i=s;}
@@ -909,7 +957,7 @@ function nikCluster(ta){
 }
 function nikWordRange(v,c){let a=c[0],z=c[1];const inW=function(ch){return isHeb(ch)||isMark(ch);};while(a>0&&inW(v.charAt(a-1)))a--;while(z<v.length&&inW(v.charAt(z)))z++;return [a,z];}
 function nikClusters(v,a,z){const out=[];let i=a;while(i<z){if(isHeb(v.charAt(i))){let k=i+1;while(k<z&&isMark(v.charAt(k)))k++;out.push([i,k]);i=k;}else i++;}return out;}
-function nikSync(ta){const b=S.blocks.find(function(x){return x.id===nikId;});if(b){b.text=ta.value;refreshOut();}}
+function nikSync(ta){if(nikEl&&ta===nikEl){ta.dispatchEvent(new Event("input"));return;}const b=S.blocks.find(function(x){return x.id===nikId;});if(b){b.text=ta.value;refreshOut();}}
 function nikRender(){
   const ta=nikTa();if(!ta||!nikTiles)return;nikTiles.textContent="";
   const c=nikCluster(ta);
@@ -1330,17 +1378,42 @@ function renderFixes(){
     box.appendChild(el("div",{cls:"fixrow"},[el("span",{cls:"w",text:k+" ← "+all[k]+(Object.prototype.hasOwnProperty.call(GFIX,k)?"  (קבוע)":"")}),rm]));
   });
 }
-$("fixAdd").addEventListener("click",function(){
-  const to=$("fixTo").value.trim(),from=$("fixFrom").value.trim()||to,msg=$("fixMsg");
-  if(!to){msg.textContent="כתוב קודם איך המילה צריכה להיכתב.";return;}
-  if(/\s/.test(from)){msg.textContent="מילה אחת בכל פעם. את המילה מהשיר כותבים בלי רווחים.";return;}
-  const key=fixKey(from);
-  if(!key){msg.textContent="לא זיהיתי את המילה שצריך לתקן.";return;}
-  S.fixes=S.fixes||{};S.fixes[key]=to;
-  if($("fixKeep").checked){GFIX[key]=to;saveGfix();}
-  const n=countWord(key);
-  $("fixTo").value="";$("fixFrom").value="";renderFixes();refreshOut();
-  msg.textContent=n?"המילה "+key+" תוקנה ב־"+n+" מקומות בשיר.":"התיקון נשמר, אבל המילה "+key+" לא נמצאת כרגע בשיר. בדוק את האותיות.";
+function renderPool(){
+  const box=$("poolList");box.textContent="";const keys=Object.keys(POOL);
+  $("btnPool").textContent="מאגר תיקונים"+(keys.length?" ("+keys.length+")":"");
+  if(!keys.length){box.appendChild(el("p",{cls:"hint",style:"margin:0",text:"המאגר ריק. חזור לשיר ולחץ לחיצה ארוכה על מילה שסונו אומר לא טוב."}));}
+  keys.forEach(function(k){
+    const e=POOL[k],n=countWord(k),on=fixFor(k)!==undefined;
+    const inp=el("input",{type:"text",cls:"he",id:"pool_"+k,"aria-label":"התיקון למילה "+e.shown});
+    inp.value=e.to;inp.style.fontSize="22px";
+    inp.addEventListener("input",function(){e.to=inp.value;save();});
+    const nk=el("button",{type:"button",text:"ניקוד"});
+    nk.addEventListener("click",function(){
+      if(nikEl===inp){nikEl=null;nikPanel.remove();return;}
+      nikEl=inp;nikId=null;inp.inputMode="none";row.appendChild(nikPanel);inp.setSelectionRange(0,0);nikSelect();nikPanel.scrollIntoView({block:"center"});
+    });
+    const rm=el("button",{type:"button",text:"הסר"});
+    rm.addEventListener("click",function(){if(nikEl===inp){nikEl=null;nikPanel.remove();}delete POOL[k];if(S.fixes)delete S.fixes[k];S.pool=POOL;save();renderPool();refreshOut();$("fixMsg").textContent="המילה הוסרה מהמאגר והוחזרה למצבה הקודם.";});
+    const row=el("div",{cls:"poolrow"},[
+      el("div",{cls:"row"},[el("span",{cls:"w grow",text:e.shown}),el("span",{cls:"count",text:"מופיעה "+n+" פעמים"+(on?" · הוחל":"")})]),
+      el("div",{cls:"row"},[el("div",{cls:"grow"},[inp]),nk,rm])
+    ]);
+    box.appendChild(row);
+  });
+  renderFixes();
+}
+$("btnPool").addEventListener("click",function(){renderPool();openPanel("pPool");});
+$("poolApply").addEventListener("click",function(){
+  if(nikEl){nikEl=null;nikPanel.remove();}
+  let c=0,places=0;S.fixes=S.fixes||{};
+  Object.keys(POOL).forEach(function(k){
+    const e=POOL[k],to=(e.to||"").trim();
+    if(!to||to===e.shown){if(S.fixes[k]!==undefined){delete S.fixes[k];}return;}
+    S.fixes[k]=to;if($("fixKeep").checked)GFIX[k]=to;c++;places+=countWord(k);
+  });
+  if($("fixKeep").checked)saveGfix();
+  refreshOut();renderPool();
+  $("fixMsg").textContent=c?"הוחלו "+c+" תיקונים, ב־"+places+" מקומות בשיר. אפשר להעתיק לסונו.":"אין תיקונים להחיל. שנה קודם את המילה בשדה.";
 });
 /* ---------- copy ---------- */
 async function copyText(text,btn){
@@ -1361,7 +1434,7 @@ $("btnChorusAgain").addEventListener("click",function(){
 });
 $("btnSplit").addEventListener("click",splitPaste);
 $("pasteAll").addEventListener("paste",function(){if(!$("pasteAll").value.trim())setTimeout(splitPaste,60);});
-function newSong(){panelStack.slice().forEach(closePanel);S.fixes={};renderFixes();S.introCue="";S.outroCue="";S.blocks=[];S.example=false;S.questions=[];activeId=null;lastCur=null;$("pasteAll").value="";$("pasteBox").open=true;renderBlocks();renderQuestions();refreshOut();$("btnUndo").hidden=true;$("addStatus").textContent="שיר חדש: הדבק את המילים בתיבה.";}
+function newSong(){panelStack.slice().forEach(closePanel);S.fixes={};S.pool={};POOL=S.pool;renderPool();S.introCue="";S.outroCue="";S.blocks=[];S.example=false;S.questions=[];activeId=null;lastCur=null;$("pasteAll").value="";$("pasteBox").open=true;renderBlocks();renderQuestions();refreshOut();$("btnUndo").hidden=true;$("addStatus").textContent="שיר חדש: הדבק את המילים בתיבה.";}
 $("btnNew").addEventListener("click",newSong);
 let armT=null;
 $("btnReset").addEventListener("click",function(){
@@ -1405,7 +1478,7 @@ $("btnUndo").addEventListener("click",function(){S.blocks.forEach(function(b){if
 $("copyStyle").addEventListener("click",function(){copyText($("styleOut").value,$("copyStyle"));});
 $("copyLyrics").addEventListener("click",function(){copyText($("lyricsOut").textContent,$("copyLyrics"));});
 
-renderGenres();renderAddons();renderFx();renderFixes();syncControls();renderBlocks();renderQuestions();refreshOut(true);
+POOL=S.pool;renderGenres();renderAddons();renderFx();renderPool();syncControls();renderBlocks();renderQuestions();refreshOut(true);
 $("btnUndo").hidden=!S.blocks.some(function(b){return b.orig!==undefined;});
 $("pasteBox").open=!!S.example||!S.blocks.length;
 $("btnAI").hidden=true;
