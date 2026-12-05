@@ -136,7 +136,7 @@ details .stack{margin-top:10px}
   <button id="styleRow" class="styleRow" type="button"><span id="styleRowText" class="grow"></span><span class="chg">שנה סגנון</span></button>
   <div id="exampleNote" class="note" hidden>זה שיר לדוגמה. <button id="btnNew" class="ghost" type="button">התחל שיר חדש</button></div>
   <details class="card" id="pasteBox" open>
-    <summary>📋 הדבקת שיר חדש להחלפה</summary>
+    <summary>הדבקת שיר חדש</summary>
     <div class="stack">
       <textarea id="pasteAll" class="he" rows="7" aria-label="כל המילים של השיר" placeholder="בית 1&#10;המילים של הבית&#10;&#10;פזמון&#10;המילים של הפזמון"></textarea>
       <p class="hint" style="margin:0">כותרות כמו בית 1, פזמון, גשר, ראפ, מעבר או דרופ הופכות לתגיות באנגלית. "פזמון" לבד, בלי מילים אחריו, מכניס שוב את הפזמון. בלי כותרות, החלוקה לפי שורות ריקות.</p>
@@ -182,9 +182,11 @@ details .stack{margin-top:10px}
 <div id="pStyle" class="panel" hidden>
   <div class="phead"><strong class="grow">הסגנון</strong><button type="button" class="primary" data-close="pStyle">סיימתי</button></div>
   <div class="card">
-    <label class="f">משפחה<select id="gcat"></select></label>
+    <div class="f">משפחת סגנונות<div id="gcats" class="chips"></div></div>
+    <div class="f">הסגנונות במשפחה</div>
     <div id="genres" class="chips"></div>
     <p class="hint" style="margin:0">מסגרת מקווקוות: סגנון חדש שעוד לא נבדק בסונו.</p>
+    <div id="styleMsg" class="status" role="status"></div>
     <div class="row">
       <label class="f grow">קצב (BPM)<input type="number" id="bpm" min="50" max="200" inputmode="numeric"></label>
       <label class="f grow">קול
@@ -195,6 +197,7 @@ details .stack{margin-top:10px}
         </select>
       </label>
     </div>
+    <label class="check"><input type="checkbox" id="autoTags"><span>הכנס את תגיות הסגנון גם למילים<small>פתיח, סיום, מעבר אינסטרומנטלי, ובטראנס גם בנייה ודרופ לפני כל פזמון</small></span></label>
     <label class="check"><input type="checkbox" id="live"><span>הופעה חיה<small>קהל, מחיאות כפיים וקריאות של הזמר</small></span></label>
     <div class="f">כלים ואווירה להוספה<div id="addons" class="chips"></div></div>
     <label class="f">תוספת משלך לסגנון (באנגלית)<input type="text" id="extra" class="ltr" placeholder="Clarinet Solo, Hand Claps"></label>
@@ -264,13 +267,13 @@ details .stack{margin-top:10px}
   <div id="sheetList" class="stack"></div>
 </div>
 <div class="bar">
-  <button id="barStatus" type="button">✅ מוכן לסונו</button>
+  <button id="barStatus" type="button">מוכן לסונו</button>
   <button id="barStyle" type="button" class="primary">העתק סגנון</button>
   <button id="barLyrics" type="button" class="primary">העתק מילים</button>
 </div>
 <script>
 "use strict";
-const APP_VERSION=23;
+const APP_VERSION=24;
 /* ---------- data ---------- */
 const CAT_DEF={
  "מזרחי וים תיכוני":["Bouzouki and Darbuka Intro","Electric Bouzouki Solo","Big Hafla Ending"],
@@ -677,7 +680,7 @@ function renderAudit(styleLen,lyrLen){
   Object.keys(FIXNAMES).forEach(function(k){if(R[k])ul.appendChild(el("li",{cls:"ok",text:FIXNAMES[k]+" ("+R[k]+")"}));});
   if(!ul.childNodes.length)ul.appendChild(el("li",{cls:"ok",text:"לא נדרשו תיקונים."}));
   const wn=WARN.length,bs=$("barStatus");
-  bs.textContent=wn?"⚠️ "+wn+" התראות":"✅ מוכן לסונו";bs.classList.toggle("haswarn",!!wn);
+  bs.textContent=wn?wn+" התראות":"מוכן לסונו";bs.classList.toggle("haswarn",!!wn);
   const box=$("sheetList");box.textContent="";
   WARN.forEach(function(w){const bt=el("button",{type:"button",text:w.text});bt.style.textAlign="start";bt.addEventListener("click",function(){jumpTo(w.kind);});box.appendChild(bt);});
   if(!wn)$("alertSheet").hidden=true;
@@ -802,7 +805,7 @@ function buildCard(b,i){
     if(b.type==="inst"){ta.className="ltr";ta.placeholder="Guitar Solo";ta.spellcheck=false;}else{ta.className="he";ta.placeholder=b.type==="hype"?"יאללה ידיים באוויר!":"המילים של החלק הזה";}
     if(b.type==="hype")ta.style.minHeight="48px";
     ta.value=b.text;
-    ta.addEventListener("input",function(){b.text=ta.value;refreshOut();});
+    ta.addEventListener("input",function(){b.text=ta.value;delete b.ag;refreshOut();});
     ["blur","keyup","click"].forEach(function(ev){ta.addEventListener(ev,function(){lastCur={id:b.id,pos:ta.selectionStart};});});
     if(sung)ta.addEventListener("change",function(){
       const lines=b.text.split("\n").filter(function(l){return l.trim();});
@@ -1058,18 +1061,42 @@ function splitPaste(){
   if(out.tags.intro){S.introTag=out.tags.intro;S.introOn=true;}
   if(out.tags.outro){S.outroTag=out.tags.outro;S.outroOn=true;}
   S.introCue=out.tags.introCue||"";S.outroCue=out.tags.outroCue||"";
-  delete out.tags;syncControls();
+  delete out.tags;syncControls();const tagMsg=applyGenreTags();
   renderBlocks();renderQuestions();refreshOut();
-  $("addStatus").textContent="השיר חולק ל־"+out.length+" חלקים. בדוק שכל חלק סומן נכון.";
+  $("addStatus").textContent="השיר חולק ל־"+out.length+" חלקים."+(tagMsg?" "+tagMsg:"");
   let bare=0,all=0;
   out.forEach(function(b){if(b.type==="inst")return;(b.text.match(/[\u05D0-\u05EA][\u05B0-\u05C7\u05D0-\u05EA]+/g)||[]).forEach(function(w){all++;if(!/[\u05B0-\u05BC\u05C7]/.test(w))bare++;});});
   if(all&&bare/all>0.3){if(window.claude&&window.claude.use){if(sampleFn)runAI();}else runDicta();}
 }
 /* ---------- style UI ---------- */
+function applyGenreTags(){
+  S.blocks=S.blocks.filter(function(b){return !b.ag;});
+  if(S.autoTags===false)return "";
+  const g=genre();
+  if(!S.blocks.some(function(b){return b.type!=="inst"&&b.type!=="hype";}))return "";
+  const manualInst=S.blocks.some(function(b){return b.type==="inst";});
+  let drops=0,brk=0;
+  if(g.d||CAT_DEF[g.cat][3]){
+    for(let i=S.blocks.length-1;i>=0;i--){
+      if(S.blocks[i].type==="chorus"&&!(i>0&&S.blocks[i-1].type==="inst")){S.blocks.splice(i,0,nb("inst",gi(g,"d"),{ag:1}));drops++;}
+    }
+  }
+  if(!manualInst){
+    const ch=[];S.blocks.forEach(function(b,i){if(b.type==="chorus")ch.push(i);});
+    let at=ch.length>1?ch[1]:ch.length?ch[0]:-1;
+    if(at<0){const sung=[];S.blocks.forEach(function(b,i){if(b.type!=="inst"&&b.type!=="hype")sung.push(i);});if(sung.length>1)at=sung[Math.ceil(sung.length/2)-1];}
+    if(at>=0&&at<S.blocks.length-1){S.blocks.splice(at+1,0,nb("inst","Instrumental Interlude\n"+gi(g,"b"),{ag:1}));brk=1;}
+  }
+  const parts=[];if(drops)parts.push(drops+" דרופים");if(brk)parts.push("מעבר אינסטרומנטלי");
+  return parts.length?"תגיות של "+g.he+" נכנסו למילים: "+parts.join(", ")+", פתיח וסיום.":"";
+}
 function renderGenres(){
-  const sel=$("gcat");
-  if(!sel.options.length)CATS.forEach(function(c){sel.appendChild(el("option",{value:c,text:c}));});
-  sel.value=S.cat;
+  const cbox=$("gcats");cbox.textContent="";
+  CATS.forEach(function(c){
+    const n=GENRES.filter(function(g){return g.cat===c;}).length;
+    const cb=el("button",{type:"button",cls:"chip","aria-pressed":String(c===S.cat),text:c+" ("+n+")"});
+    cb.addEventListener("click",function(){S.cat=c;renderGenres();save();});cbox.appendChild(cb);
+  });
   const box=$("genres");box.textContent="";
   GENRES.filter(function(g){return g.cat===S.cat;}).forEach(function(g){
     const b=el("button",{type:"button",cls:"chip"+(g.n?" new":""),"aria-pressed":String(g.id===S.genre),text:g.he});
@@ -1078,7 +1105,9 @@ function renderGenres(){
       if(g.cat==="ראפ והיפ הופ"){S.mode="rap";S.o.sheva=false;S.o.shvaNa=false;}
       const fxMap={"מזרחי וים תיכוני":"סלסולים למזרחית","טראנס ואלקטרוני":"ווקאל לטראנס","ראפ והיפ הופ":"קולות רקע לראפ"};
       const fi=FX.findIndex(function(c){return c[0]===fxMap[g.cat];});if(fi>=0){$("fxCat").value=String(fi);renderFx();}
-      syncControls();renderGenres();refreshOut(true);});
+      const msg=applyGenreTags();
+      syncControls();renderGenres();renderBlocks();refreshOut(true);
+      $("styleMsg").textContent=msg||("נבחר: "+g.he+".");$("addStatus").textContent=msg;});
     box.appendChild(b);
   });
 }
@@ -1102,7 +1131,7 @@ function renderFx(){
   });
 }
 function syncControls(){
-  $("bpm").value=S.bpm||genre().bpm;$("vocals").value=S.vocals;$("live").checked=S.live;$("extra").value=S.extra;
+  $("bpm").value=S.bpm||genre().bpm;$("vocals").value=S.vocals;$("live").checked=S.live;$("autoTags").checked=S.autoTags!==false;$("extra").value=S.extra;
   $("introOn").checked=S.introOn;$("outroOn").checked=S.outroOn;$("introTag").value=S.introTag;$("outroTag").value=S.outroTag;$("introCue").value=S.introCue||"";$("outroCue").value=S.outroCue||"";
   $("oSegol").checked=S.o.segol;$("oSheva").checked=S.o.sheva;$("oShvaNa").checked=!!S.o.shvaNa;$("oAllHet").checked=!!S.o.allHet;$("oSoftResh").checked=!!S.o.softResh;$("oHardHet").checked=!!S.o.hardHet;$("oKamatz").checked=S.o.kamatz;$("oHybrid").checked=S.o.hybrid;
   document.querySelectorAll("#modes button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.mode===S.mode));});
@@ -1280,7 +1309,7 @@ $("styleOut").addEventListener("input",function(){refreshOut(false);});
 [["introTag","introTag"],["outroTag","outroTag"],["introCue","introCue"],["outroCue","outroCue"]].forEach(function(p){$(p[0]).addEventListener("input",function(){S[p[1]]=$(p[0]).value;refreshOut();});});
 [["oSegol","segol"],["oSheva","sheva"],["oShvaNa","shvaNa"],["oAllHet","allHet"],["oSoftResh","softResh"],["oHardHet","hardHet"],["oKamatz","kamatz"],["oHybrid","hybrid"]].forEach(function(p){$(p[0]).addEventListener("change",function(){S.o[p[1]]=$(p[0]).checked;refreshOut(p[1]==="softResh"||p[1]==="hardHet");});});
 document.querySelectorAll("#modes button").forEach(function(b){b.addEventListener("click",function(){S.mode=b.dataset.mode;S.o.sheva=S.mode==="torani";S.o.shvaNa=S.mode==="torani";syncControls();refreshOut();});});
-$("gcat").addEventListener("change",function(){S.cat=$("gcat").value;renderGenres();save();});
+$("autoTags").addEventListener("change",function(){S.autoTags=$("autoTags").checked;const m=applyGenreTags();renderBlocks();refreshOut();$("styleMsg").textContent=m||(S.autoTags?"":"תגיות הסגנון הוסרו מהמילים.");});
 $("fxCat").addEventListener("change",renderFx);
 $("btnAI").addEventListener("click",runAI);
 $("btnDicta").addEventListener("click",runDicta);
