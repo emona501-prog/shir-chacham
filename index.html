@@ -125,6 +125,7 @@ button:disabled{opacity:.55;cursor:default}
 .projRow{display:flex;gap:6px;align-items:baseline;width:100%;text-align:start;background:transparent;border:0;padding:2px 0 6px}
 .projrow{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px}
 .projrow.cur{border-color:var(--accent)}
+.srow{padding:10px 12px}.srow select{flex:1 1 auto;min-width:0}.sprev{font-size:16px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .repn{min-width:22px;text-align:center;font-size:18px;font-variant-numeric:tabular-nums}
 .block.active{outline:2px solid var(--accent);outline-offset:1px}
 .chip[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
@@ -243,6 +244,7 @@ details.adv>summary{cursor:pointer;color:var(--accent);font-weight:700;padding:6
     <h2 class="stitle">ניקוד ותיקון</h2>
   <p class="hint" style="margin:8px 0 0">לחיצה ארוכה על מילה בשיר מכניסה אותה למאגר התיקונים.</p>
   <div id="aiBox" class="row">
+    <button id="btnStruct" class="primary" type="button">מבנה והכפלות</button>
     <button id="btnPool" type="button">מאגר תיקונים</button>
     <button id="btnAI" type="button">נקד את השיר</button>
     <button id="btnDicta" type="button">נקד את השיר</button>
@@ -302,6 +304,20 @@ details.adv>summary{cursor:pointer;color:var(--accent);font-weight:700;padding:6
   <button id="poolApply" class="primary" type="button">החל את כל התיקונים</button>
   <div id="fixMsg" class="status" role="status"></div>
   <details id="fixedBox" class="card"><summary>תיקונים פעילים</summary><div id="fixList" class="stack" style="margin-top:8px"></div></details>
+</div>
+
+<div id="pStruct" class="panel" hidden>
+  <div class="phead"><strong class="grow">מבנה והכפלות</strong></div>
+  <p class="hint" style="margin:0">"פעמים": כמה פעמים לשיר את החלק ברצף. "שכפל": עותק של החלק מתחתיו, ואז אפשר לשנות לו את הסוג, למשל מבית לפזמון.</p>
+  <div id="structList" class="stack"></div>
+  <div class="card">
+    <strong>הכפלת המבנה</strong>
+    <label class="check"><input type="checkbox" id="dupBreak" checked><span>עם קטע אינסטרומנטלי לפני ההכפלה</span></label>
+    <button id="dupAll" class="primary" type="button">הכפל את המבנה</button>
+    <button id="addInstEnd" type="button">+ קטע אינסטרומנטלי בסוף</button>
+    <p class="hint" style="margin:0">הסיום של השיר נשאר תמיד בסוף. כל לחיצה מוסיפה עוד סיבוב.</p>
+    <div id="structMsg" class="status" role="status"></div>
+  </div>
 </div>
 
 <div id="pPart" class="panel" hidden>
@@ -438,7 +454,7 @@ details.adv>summary{cursor:pointer;color:var(--accent);font-weight:700;padding:6
 </div>
 <script>
 "use strict";
-const APP_VERSION=36;
+const APP_VERSION=37;
 /* ---------- data ---------- */
 const CAT_DEF={
  "מזרחי וים תיכוני":["Bouzouki and Darbuka Intro","Electric Bouzouki Solo","Big Hafla Ending"],
@@ -1096,7 +1112,7 @@ function buildCard(b,i){
     if(b.type==="hype")kids.push(el("p",{cls:"hint",style:"margin:0",text:"ייכנס בסוגריים עגולים, כקול רקע."}));
     if(sung){
       const num=el("strong",{cls:"repn",text:String(b.rep||1)});
-      const step=function(d){b.rep=Math.min(4,Math.max(1,(b.rep||1)+d));num.textContent=String(b.rep);refreshOut();};
+      const step=function(d){b.rep=Math.min(16,Math.max(1,(b.rep||1)+d));num.textContent=String(b.rep);refreshOut();};
       const row=el("div",{cls:"row"},[el("span",{text:"כמה פעמים לשיר"}),mk("−","פעם אחת פחות",function(){step(-1);}),num,mk("+","פעם אחת יותר",function(){step(1);})]);
       const nkb=el("button",{type:"button",cls:"chip","aria-pressed":String(b.id===nikId),text:"ניקוד ידני"});
       nkb.addEventListener("click",function(){
@@ -1284,7 +1300,7 @@ function headType(line){
   if(/^חצי\s+/.test(s)){half=true;s=s.replace(/^חצי\s+/,"");}
   const num="(\\s*(\\d+|[א-י]['׳]?|ראשון|שני|שלישי|רביעי|חמישי|אחרון|חוזר))?";
   const T=[["pre","(קדם\\s?פזמון|פרה\\s?פזמון|pre\\s?chorus)"],["chorus","(פזמון|פיזמון|הפזמון|chorus|hook)"],["verse","(בית|verse)"],["bridge","(גשר|bridge|סי\\s?פארט)"],["rap","(ראפ|בית ראפ|rap|rap verse)"],["inst","(מעבר|אינסטרומנטלי|קטע מוזיקלי|סולו|interlude|instrumental|instrumental interlude|solo)"],["drop","(דרופ|drop)"],["edge","(פתיחה|פתיח|intro|סיום|outro)"],["skip","(סוף|end)"]];
-  for(const t of T){if(new RegExp("^"+t[1]+num+"$").test(s))return {type:t[0],times:Math.min(4,times),half:half};}
+  for(const t of T){if(new RegExp("^"+t[1]+num+"$").test(s))return {type:t[0],times:Math.min(16,times),half:half};}
   return null;
 }
 function splitText(raw){
@@ -1813,6 +1829,60 @@ $("btnProj").addEventListener("click",function(){renderProjects();openPanel("pPr
 $("projRow").addEventListener("click",function(){renderProjects();openPanel("pProj");});
 $("projNew").addEventListener("click",newProject);
 $("btnNew").addEventListener("click",function(){newProject();goStep(1);});
+/* ---------- structure & repeats ---------- */
+function structRows(){return S.blocks.filter(function(b){return !b.ag;});}
+function renderStruct(){
+  const box=$("structList");box.textContent="";
+  const rows=structRows();
+  if(!rows.length){box.appendChild(el("p",{cls:"hint",style:"margin:0",text:"עוד אין חלקים. הדבק את השיר בשלב 1."}));return;}
+  const n={verse:0,rap:0};
+  rows.forEach(function(b){
+    const i=S.blocks.indexOf(b);
+    const sel=el("select",{"aria-label":"סוג החלק"});
+    Object.keys(TYPES).forEach(function(t){const o=el("option",{value:t,text:t==="inst"?"קטע אינסטרומנטלי":t==="hype"?"קריאה":TYPES[t]});if(t===b.type)o.selected=true;sel.appendChild(o);});
+    sel.addEventListener("change",function(){b.type=sel.value;afterStruct();});
+    let lab="";if(b.type==="verse"||b.type==="rap"){n[b.type]++;lab=" "+n[b.type];}
+    const first=(b.text.split("\n").find(function(l){return l.trim();})||"").trim();
+    const prev=el("div",{cls:b.type==="inst"?"sprev ltr":"sprev he",text:(first||"ריק")+(b.text.trim().split("\n").length>1?" …":"")});
+    const bt=function(label,title,fn,dis){const x=el("button",{type:"button",cls:"icon",title:title,"aria-label":title,text:label});if(dis)x.disabled=true;x.addEventListener("click",fn);return x;};
+    const ctl=el("div",{cls:"row"});
+    if(b.type!=="inst"&&b.type!=="hype"){
+      const num=el("strong",{cls:"repn",text:String(b.rep||1)});
+      ctl.appendChild(el("span",{cls:"hint",style:"margin:0",text:"פעמים"}));
+      ctl.appendChild(bt("−","פעם אחת פחות",function(){b.rep=Math.max(1,(b.rep||1)-1);afterStruct(true);}));
+      ctl.appendChild(num);
+      ctl.appendChild(bt("+","פעם אחת יותר",function(){b.rep=Math.min(16,(b.rep||1)+1);afterStruct(true);}));
+    }
+    ctl.appendChild(el("span",{cls:"grow"}));
+    ctl.appendChild(bt("שכפל","שכפל את החלק מתחתיו",function(){S.blocks.splice(i+1,0,nb(b.type,b.text,{desc:b.desc,rep:b.rep,half:b.half}));afterStruct();}));
+    ctl.appendChild(bt("↑","הזז למעלה",function(){const r=structRows(),k=r.indexOf(b);if(k<1)return;const j=S.blocks.indexOf(r[k-1]);S.blocks.splice(i,1);S.blocks.splice(j,0,b);afterStruct();},rows.indexOf(b)===0));
+    ctl.appendChild(bt("↓","הזז למטה",function(){const r=structRows(),k=r.indexOf(b);if(k>=r.length-1)return;S.blocks.splice(i,1);const j=S.blocks.indexOf(r[k+1]);S.blocks.splice(j+1,0,b);afterStruct();},rows.indexOf(b)===rows.length-1));
+    ctl.appendChild(bt("מחק","מחק את החלק",function(){S.blocks.splice(i,1);afterStruct();}));
+    box.appendChild(el("div",{cls:"card srow","data-type":b.type},[el("div",{cls:"row",style:"flex-wrap:nowrap"},[sel].concat(lab?[el("strong",{style:"flex:none;font-size:18px",text:lab})]:[])),prev,ctl]));
+  });
+  const ag=S.blocks.filter(function(b){return b.ag;}).length;
+  if(ag)box.appendChild(el("p",{cls:"hint",style:"margin:0",text:"תגיות הסגנון (דרופים ומעברים) מתווספות לבד ל־"+ag+" מקומות, לפי המבנה."}));
+}
+function afterStruct(light){if(!light)applyGenreTags();renderBlocks();refreshOut();renderStruct();save();}
+function dupStructure(){
+  const rows=structRows();if(!rows.length)return;
+  let start=0;rows.forEach(function(b,k){if(b.sb)start=k+1;});
+  let seg=rows.slice(start).filter(function(b){return !b.sb;});
+  if(!seg.some(function(b){return b.type!=="inst"&&b.type!=="hype";}))seg=rows.filter(function(b){return !b.sb&&b.type!=="inst";});
+  if(!seg.length)return;
+  const add=[];
+  if($("dupBreak").checked)add.push(nb("inst","Instrumental Break\n"+gi(genre(),"b"),{sb:1}));
+  else add.push(null);
+  seg.forEach(function(b){add.push(nb(b.type,b.text,{desc:b.desc,rep:b.rep,half:b.half}));});
+  if(add[0]===null){add.shift();add[0].sb=1;}
+  const last=rows[rows.length-1];const at=S.blocks.indexOf(last)+1;
+  S.blocks.splice.apply(S.blocks,[at,0].concat(add));
+  afterStruct();
+  $("structMsg").textContent="המבנה הוכפל: נוספו "+seg.length+" חלקים"+($("dupBreak").checked?" אחרי קטע אינסטרומנטלי":"")+". אפשר ללחוץ שוב להכפלה נוספת.";
+}
+$("btnStruct").addEventListener("click",function(){renderStruct();$("structMsg").textContent="";openPanel("pStruct");});
+$("dupAll").addEventListener("click",dupStructure);
+$("addInstEnd").addEventListener("click",function(){S.blocks.push(nb("inst","Instrumental Break\n"+gi(genre(),"b")));afterStruct();$("structMsg").textContent="נוסף קטע אינסטרומנטלי בסוף. אפשר להזיז אותו עם החצים.";});
 /* ---------- the 4 steps ---------- */
 let STEP=1;const autoNik={};
 function hasSong(){return S.blocks.length>0&&!S.example;}
