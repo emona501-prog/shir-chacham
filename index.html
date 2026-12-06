@@ -396,7 +396,7 @@ details .stack{margin-top:10px}
 </div>
 <script>
 "use strict";
-const APP_VERSION=34;
+const APP_VERSION=35;
 /* ---------- data ---------- */
 const CAT_DEF={
  "מזרחי וים תיכוני":["Bouzouki and Darbuka Intro","Electric Bouzouki Solo","Big Hafla Ending"],
@@ -1486,7 +1486,7 @@ async function runAI(){
     st.textContent=code==="rate_limited"?"יותר מדי בקשות. נסה שוב בעוד דקה.":code==="not_granted"?"הניקוד האוטומטי צריך אישור שלך כדי לפעול.":"הניקוד לא הצליח. נסה שוב.";
   }finally{btn.disabled=false;}
 }
-const DICTA=["https://nakdan-u1-0.loadbalancer.dicta.org.il/api","https://nakdan-2-0.loadbalancer.dicta.org.il/api"];
+const DICTA=["https://nakdan-u1-0.loadbalancer.dicta.org.il/api","https://nakdan-2-0.loadbalancer.dicta.org.il/api","https://nakdan-5-3.loadbalancer.dicta.org.il/addnikud"];
 let dictaUrl=null;const dictaCache={};
 function dictaParse(j){
   const pick=function(s){return String(s||"").replace(/\|/g,"").replace(/ֽ/g,"");};
@@ -1503,11 +1503,13 @@ async function dictaLine(line,genre){
   if(/^\s*\[.*\]\s*$/.test(line))return line;
   const ws=line.match(/[א-ת][ְ-ׇא-ת]+/g)||[];
   const bare=ws.filter(function(w){return !/[ְ-ׇּ]/.test(w);}).length;
-  if(!ws.length||bare/ws.length<0.5)return line;
+  if(!ws.length||!bare)return line;
   const key=genre+"|"+line;if(dictaCache[key])return dictaCache[key];
+  const mine={};ws.forEach(function(w){if(/[\u05B0-\u05BC\u05C1\u05C2\u05C7]/.test(w))mine[bareOf(w)]=w;});
+  const plain=line.replace(/[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g,"");
   const urls=dictaUrl?[dictaUrl]:DICTA;let err=null;
   for(const u of urls){
-    try{const t=(await dictaCall(u,line,genre)).replace(/\s*\n\s*/g," ").trim();if(t&&/[ְ-ׇּ]/.test(t)){dictaUrl=u;dictaCache[key]=t;return t;}err=new Error("התשובה חזרה בלי ניקוד");}
+    try{let t=(await dictaCall(u,plain,genre)).replace(/\s*\n\s*/g," ").trim();t=t.replace(/[\u05D0-\u05EA][\u05B0-\u05C7\u05D0-\u05EA]*/g,function(w){return mine[bareOf(w)]||w;});if(t&&/[ְ-ׇּ]/.test(t)){dictaUrl=u;dictaCache[key]=t;return t;}err=new Error("התשובה חזרה בלי ניקוד");}
     catch(e){err=e;}
   }
   throw err||new Error("אין תשובה");
@@ -1515,8 +1517,11 @@ async function dictaLine(line,genre){
 async function runDicta(){
   const st=$("aiStatus"),btn=$("btnDicta");
   const items=S.blocks.filter(function(b){return b.type!=="inst"&&b.text.trim();});
-  if(!items.length){st.textContent="אין עדיין מילים לנקד.";return;}
+  try{st.scrollIntoView({block:"center",behavior:"smooth"});}catch(e){}
+  if(!items.length){st.textContent="אין עדיין מילים לנקד. הדבק את השיר ולחץ \"חלק את השיר לבד\".";return;}
   if(btn.disabled)return;
+  const need=items.some(function(b){return (b.text.match(/[\u05D0-\u05EA][\u05B0-\u05C7\u05D0-\u05EA]*/g)||[]).some(function(w){return w.length>1&&!/[\u05B0-\u05BC\u05C1\u05C2\u05C7]/.test(w);});});
+  if(!need){st.textContent="כל המילים בשיר כבר מנוקדות. לתיקון מילה: לחיצה ארוכה עליה.";return;}
   btn.disabled=true;
   const genre=S.mode==="torani"?"rabbinic":"modern";
   const jobs=[];items.forEach(function(b){b.text.split("\n").forEach(function(l,i){jobs.push({b:b,i:i,l:l,out:l});});});
@@ -1525,13 +1530,13 @@ async function runDicta(){
   try{
     await work(jobs[0]);
     if(!fail){let k=1;await Promise.all([0,1,2,3].map(async function(){while(k<jobs.length){const j=jobs[k++];await work(j);}}));}
-    if(!ok){st.textContent="לא הצלחתי להתחבר לדיקטה ("+(fail&&fail.message?fail.message:"אין חיבור")+"). בתוך Claude החיבור הזה חסום. פתח את הקובץ shir-chacham.html בדפדפן ונסה שם.";return;}
+    if(!ok){st.textContent="לא הצלחתי להתחבר לשרת הניקוד של דיקטה ("+(fail&&fail.message?fail.message:"אין חיבור")+"). בדוק שיש אינטרנט ונסה שוב בעוד רגע.";return;}
     items.forEach(function(b){
       const lines=jobs.filter(function(j){return j.b===b;}).map(function(j){return j.out;});
       if(b.orig===undefined)b.orig=b.text;b.text=lines.join("\n");
     });
     S.questions=[];S.example=false;renderBlocks();renderQuestions();refreshOut();$("btnUndo").hidden=false;
-    st.textContent=fail?"נוקד חלקית: בחלק מהשורות דיקטה לא ענה ("+fail.message+"). לחץ שוב כדי להשלים.":"נוקד עם דיקטה. עבור על המילים בשלב 1 ותקן מה שצריך.";
+    st.textContent=fail?"נוקד חלקית: בחלק מהשורות דיקטה לא ענה ("+fail.message+"). לחץ שוב כדי להשלים.":"נוקד עם דיקטה. עבור על השיר, ומילה שצריך לתקן: לחיצה ארוכה עליה.";
   }finally{btn.disabled=false;}
 }
 function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}
