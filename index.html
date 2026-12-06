@@ -76,7 +76,7 @@ button:disabled{opacity:.55;cursor:default}
 .nik{display:flex;flex-wrap:wrap;gap:6px}
 .nik button{font-family:var(--f-lyr);font-size:24px;min-width:48px;padding:4px 8px;line-height:1.5}
 .nik button.txt{font-family:var(--f-body);font-size:14px;padding:9px 10px}
-.sheet{position:fixed;inset-inline:0;bottom:60px;z-index:7;background:var(--surface);border-top:2px solid var(--warn);padding:12px;max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.sheet{position:fixed;inset-inline:0;bottom:60px;z-index:60;background:var(--surface);border-top:2px solid var(--warn);padding:12px;max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
 .sheet[hidden]{display:none}
 .audit li.warn{cursor:pointer}
 .styleRow{display:flex;align-items:center;gap:10px;width:100%;text-align:start;background:var(--soft);border-color:transparent;padding:12px 14px;margin-top:6px;font-size:15px}
@@ -92,6 +92,7 @@ button:disabled{opacity:.55;cursor:default}
 .pinst{font-size:13px;color:var(--muted);white-space:pre-wrap;align-self:stretch}
 .panel{position:fixed;inset:0;z-index:8;background:var(--bg);overflow:auto;padding:0 16px 32px;display:flex;flex-direction:column;gap:12px}
 .panel[hidden]{display:none}
+.panel>*{flex-shrink:0}
 .phead{position:sticky;top:0;z-index:1;background:var(--bg);display:flex;align-items:center;gap:10px;padding:12px 0;font-size:18px}
 #fixedBox summary,#addBox summary{color:var(--accent);padding:8px 0}
 .wd{border-radius:4px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -117,9 +118,10 @@ button:disabled{opacity:.55;cursor:default}
 .setlabel{font-size:13px;color:var(--muted);font-weight:700;padding:10px 14px 4px}
 .setrow{display:flex;align-items:center;gap:10px;width:100%;text-align:start;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:14px}
 .setgroup .setlabel + .setrow{border-top:0}
+.setrow .grow{flex:1;min-width:0}
 .setrow strong{display:block;font-size:16px}
 .setrow small{display:block;color:var(--muted);font-size:13px;font-weight:400}
-.chev{width:9px;height:9px;border-inline-start:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);flex:none}
+.chev{width:9px;height:9px;border-left:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);flex:none;margin-inline-start:6px}
 .projRow{display:flex;gap:6px;align-items:baseline;width:100%;text-align:start;background:transparent;border:0;padding:2px 0 6px}
 .projrow{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px}
 .projrow.cur{border-color:var(--accent)}
@@ -377,7 +379,7 @@ details .stack{margin-top:10px}
 </div>
 <script>
 "use strict";
-const APP_VERSION=31;
+const APP_VERSION=32;
 /* ---------- data ---------- */
 const CAT_DEF={
  "מזרחי וים תיכוני":["Bouzouki and Darbuka Intro","Electric Bouzouki Solo","Big Hafla Ending"],
@@ -920,7 +922,7 @@ function refreshOut(styleToo){
 function el(tag,attrs,kids){const e=document.createElement(tag);if(attrs)for(const k in attrs){if(k==="text")e.textContent=attrs[k];else if(k==="cls")e.className=attrs[k];else e.setAttribute(k,attrs[k]);}(kids||[]).forEach(function(c){e.appendChild(c);});return e;}
 let openId=null;const panelStack=[];let skipPop=0;
 function hosted(){return /^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname);}
-function openPanel(id){const p=$(id);if(panelStack.indexOf(id)>=0)return;p.hidden=false;panelStack.push(id);p.scrollTop=0;if(hosted()){try{history.pushState({p:id},"");}catch(e){}}}
+function openPanel(id){const p=$(id);if(panelStack.indexOf(id)>=0)return;p.hidden=false;panelStack.push(id);p.style.zIndex=String(20+panelStack.length);p.scrollTop=0;if(hosted()){try{history.pushState({p:id},"");}catch(e){}}}
 function hidePanel(id){$(id).hidden=true;const k=panelStack.lastIndexOf(id);if(k>=0)panelStack.splice(k,1);if(id==="pPart"){openId=null;nikId=null;activeId=null;renderSong();}}
 function closePanel(id){if(panelStack.indexOf(id)<0)return;hidePanel(id);if(hosted()){skipPop++;try{history.back();}catch(e){skipPop--;}}}
 function openPart(id){
