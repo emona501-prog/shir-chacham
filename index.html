@@ -108,6 +108,8 @@ button:disabled{opacity:.55;cursor:default}
 .gwrap{display:inline-flex}
 .gwrap .chip{border-start-end-radius:0;border-end-end-radius:0}
 .gq{border-radius:999px;border-start-start-radius:0;border-end-start-radius:0;margin-inline-start:-1px;padding:7px 11px;min-width:38px;color:var(--muted);font-weight:700}
+.gs{color:var(--warn)}
+.gwrap .gs{border-radius:0;margin-inline-start:-1px;padding:7px 9px;min-width:0}
 .gq[aria-pressed=true]{background:var(--soft);color:var(--ink)}
 .repn{min-width:22px;text-align:center;font-size:18px;font-variant-numeric:tabular-nums}
 .block.active{outline:2px solid var(--accent);outline-offset:1px}
@@ -206,11 +208,14 @@ details .stack{margin-top:10px}
 <div id="pStyle" class="panel" hidden>
   <div class="phead"><strong class="grow">הסגנון</strong><button type="button" class="primary" data-close="pStyle">סיימתי</button></div>
   <div class="card">
-    <div class="f">משפחת סגנונות<div id="gcats" class="chips"></div></div>
-    <div class="f">הסגנונות במשפחה</div>
+    <input type="search" id="gSearch" class="he" style="font-size:16px" placeholder="חיפוש: שם, כלי נגינה, אווירה" aria-label="חיפוש סגנון">
+    <div class="f">קצב<div id="gEnergy" class="chips"></div></div>
+    <div id="favWrap" class="f" hidden>המועדפים שלך<div id="gFavs" class="chips"></div></div>
+    <div id="catWrap" class="f">משפחת סגנונות<div id="gcats" class="chips"></div></div>
+    <div id="gTitle" class="f">הסגנונות במשפחה</div>
     <div id="genres" class="chips"></div>
     <div id="gInfo" class="note" hidden></div>
-    <p class="hint" style="margin:0">סימן השאלה ליד כל סגנון מציג הסבר עליו בלי לבחור בו. מסגרת מקווקוות: סגנון חדש שעוד לא נבדק בסונו.</p>
+    <p class="hint" style="margin:0">סימן השאלה מציג הסבר בלי לבחור. הכוכב שומר במועדפים. מסגרת מקווקוות: סגנון שעוד לא נבדק בסונו.</p>
     <div id="styleMsg" class="status" role="status"></div>
     <div class="row">
       <label class="f grow">קצב (BPM)<input type="number" id="bpm" min="50" max="200" inputmode="numeric"></label>
@@ -222,6 +227,11 @@ details .stack{margin-top:10px}
         </select>
       </label>
     </div>
+    <div class="row">
+      <label class="f grow">סגנון שירה (גבר)<select id="vstyle"></select></label>
+      <label class="f grow">אופי ההפקה<select id="pstyle"></select></label>
+    </div>
+    <label class="f">שילוב עם סגנון נוסף<select id="genre2"></select></label>
     <label class="check"><input type="checkbox" id="autoTags"><span>הכנס את תגיות הסגנון גם למילים<small>פתיח, סיום, מעבר אינסטרומנטלי, ובטראנס גם בנייה ודרופ לפני כל פזמון</small></span></label>
     <label class="check"><input type="checkbox" id="live"><span>הופעה חיה<small>קהל, מחיאות כפיים וקריאות של הזמר</small></span></label>
     <div class="f">כלים ואווירה להוספה<div id="addons" class="chips"></div></div>
@@ -230,7 +240,15 @@ details .stack{margin-top:10px}
   <div class="card">
     <div class="row"><strong class="grow">Style of Music</strong><span id="styleCount" class="count"></span></div>
     <textarea id="styleOut" class="ltr" rows="5" spellcheck="false"></textarea>
+    <div id="styleEdited" class="note" hidden>ערכת את הסטייל ידנית, ולכן שינויים בבחירות לא נכנסים אליו. <button id="styleRebuild" type="button" style="margin-top:6px">בנה מחדש לפי הבחירות</button></div>
     <button id="copyStyle" class="primary" type="button">העתק סגנון</button>
+  </div>
+  <div class="card">
+    <div class="row"><strong class="grow">Exclude Styles</strong></div>
+    <p class="hint" style="margin:0">מדביקים בשדה Exclude Styles בהגדרות המתקדמות של סונו. נבנה לבד לפי הבחירות.</p>
+    <textarea id="exclOut" class="ltr" rows="2" spellcheck="false" readonly></textarea>
+    <label class="f">להוסיף לשלילה (באנגלית)<input type="text" id="exclExtra" class="ltr" placeholder="autotune, dubstep"></label>
+    <button id="copyExcl" type="button">העתק Exclude Styles</button>
   </div>
 </div>
 
@@ -298,7 +316,7 @@ details .stack{margin-top:10px}
 </div>
 <script>
 "use strict";
-const APP_VERSION=29;
+const APP_VERSION=30;
 /* ---------- data ---------- */
 const CAT_DEF={
  "מזרחי וים תיכוני":["Bouzouki and Darbuka Intro","Electric Bouzouki Solo","Big Hafla Ending"],
@@ -391,12 +409,28 @@ const GENRES=[
  G(7,"סינמטי אפי",110,"Epic Cinematic Film Score, Massive Orchestral Brass and Strings, Thundering Taiko War Drums, Dramatic Choir Harmonies, Heroic Building Tension, Grand Trailer Climax",{i:"Dramatic Orchestral Intro",b:"Taiko Drums and Brass Build",o:"Grand Orchestral Climax"}),
  G(7,"התבודדות",60,"Peaceful Meditative Ambient, Slow Floating Pads, Soft Felt Piano, Distant Ney Flute, Gentle Night Forest Atmosphere, Whispered Prayerful Delivery, Deep Calm and Stillness",{n:1,i:"Floating Pads and Ney Flute Intro",b:"Ney Flute Interlude"}),
  G(7,"לו־פיי",78,"Chill Lo-Fi Hip Hop, Dusty Vinyl Crackle, Mellow Jazzy Piano Chords, Soft Boom-Bap Drums, Warm Tape Bass, Relaxed Humming Hook, Rainy Night Study Mood",{n:1,i:"Vinyl Crackle and Piano Intro",b:"Jazzy Piano Interlude"}),
- G(7,"שיר ערש",64,"Tender Lullaby, Soft Music Box and Celesta, Gentle Fingerpicked Guitar, Warm Cello, Slow Rocking 6/8 Rhythm, Hushed Loving Delivery, Peaceful Bedtime Mood",{n:1,i:"Music Box Intro",b:"Soft Guitar Interlude"})
+ G(7,"שיר ערש",64,"Tender Lullaby, Soft Music Box and Celesta, Gentle Fingerpicked Guitar, Warm Cello, Slow Rocking 6/8 Rhythm, Hushed Loving Delivery, Peaceful Bedtime Mood",{n:1,i:"Music Box Intro",b:"Soft Guitar Interlude"}),
+ G(2,"פסיטראנס פרוגרסיב",138,"Progressive Psytrance, Hypnotic Rolling Bassline, Deep Evolving Groove, Layered Psychedelic Synths, Smooth Builds, Melodic Breakdown, Night Festival Atmosphere",{"b": "Melodic Breakdown", "d": "Slow Build-Up\nRolling Progressive Drop", "n": 1}),
+ G(2,"דארק פורסט",148,"Dark Forest Psytrance, Twisted Psychedelic FX, Deep Rolling Bass, Eerie Atmospheric Textures, Tight Percussion, Mysterious Night Ritual Mood",{"i": "Eerie Atmospheric Intro", "b": "Twisted Psychedelic FX Break", "d": "Tension Build-Up\nDark Rolling Drop", "n": 1}),
+ G(2,"פסיטראנס מזרחי",145,"Oriental Psytrance, Middle Eastern Scale Synth Leads, Darbuka and Tabla Layers, Driving Rolling Bassline, Ethnic Flute Hooks, Euphoric Festival Energy",{"i": "Oriental Flute over Rising Synths", "b": "Darbuka and Synth Break", "d": "Darbuka Roll Build-Up\nOriental Massive Drop", "n": 1}),
+ G(2,"הארד טראנס",150,"Hard Trance, Pounding Hard Kick, Fast Driving Bassline, Sharp Hoover Leads, Intense Snare Rolls, Relentless Rave Energy",{"b": "Hoover Lead Break", "d": "Intense Snare Roll\nHard Pounding Drop", "n": 1}),
+ G(2,"מלודיק האוס",122,"Melodic House, Warm Deep Bassline, Emotional Plucked Melodies, Lush Atmospheric Pads, Steady Four-on-the-Floor Groove, Sunset Rooftop Mood",{"i": "Soft Plucked Melody Intro", "b": "Emotional Pad Breakdown", "n": 1}),
+ G(0,"מזרחי רמיקס",128,"Mizrahi Dance Remix, Club Four-on-the-Floor Beat, Darbuka Loops, Oriental Synth Leads, Electric Bouzouki Hooks, Big Build-Ups, Party Drop Energy",{"i": "Oriental Synth Riser", "b": "Bouzouki and Synth Break", "d": "Darbuka Build-Up\nParty Drop", "n": 1}),
+ G(0,"ים תיכוני אקוסטי",96,"Acoustic Mediterranean, Warm Nylon Guitar, Soft Darbuka and Frame Drum, Oud Accents, Gentle Strings, Intimate Heartfelt Mood",{"i": "Nylon Guitar Intro", "b": "Oud and Guitar Interlude", "o": "Soft Guitar Ending", "n": 1}),
+ G(0,"מזרחי שנות ה־90",125,"90s Israeli Mizrahi Party, Classic Oriental Keyboard Leads, Drum Machine Groove, Darbuka Fills, Electric Bouzouki, Nostalgic Wedding Hall Energy",{"i": "Oriental Keyboard Intro", "b": "Keyboard and Bouzouki Solo", "n": 1}),
+ G(1,"חסידי ים תיכוני",124,"Hasidic Mediterranean Fusion, Joyful Jewish Melody, Electric Bouzouki, Clarinet Lead, Darbuka and Drum Kit, Bright Brass Hits, Festive Dance Energy",{"i": "Clarinet and Bouzouki Intro", "b": "Clarinet and Bouzouki Duel", "n": 1}),
+ G(1,"ניגון דבקות",66,"Slow Devotional Hasidic Nigun, Wordless Male Humming, Soft Sustained Strings, Gentle Piano, Deep Spiritual Longing, Meditative Atmosphere",{"i": "Soft Male Humming Intro", "b": "Humming and Strings Interlude", "o": "Long Humming Fade", "n": 1}),
+ G(1,"רוק יהודי",126,"Jewish Rock, Driving Electric Guitars, Punchy Live Drums, Hasidic Melodic Hook, Solid Bass, Uplifting Anthemic Chorus",{"i": "Electric Guitar Riff Intro", "b": "Guitar Solo on the Melody", "n": 1}),
+ G(4,"ראפ מוטיבציה",90,"Motivational Spiritual Rap, Uplifting Piano Loop, Cinematic Strings, Punchy Drums, Confident Rhythmic Flow, Anthemic Chant Hook",{"i": "Uplifting Piano Intro", "b": "Strings and Drums Break", "o": "Piano Fades Out", "n": 1}),
+ G(4,"בום באפ מזרחי",92,"Oriental Boom Bap, Dusty Middle Eastern Sample Loop, Oud and Kanun Chops, Hard Kick and Snare, Warm Bass, Classic Rhythmic Rap Flow",{"i": "Oud Sample Intro", "b": "Oud Chops and Drums Break", "n": 1}),
+ G(4,"טראפ חסידי",140,"Hasidic Trap, Rolling 808 Bass, Fast Hi-Hat Rolls, Clarinet Sample Hook, Dark Confident Vibe, Half-Time Groove, Modern Jewish Street Energy",{"i": "Clarinet Sample Intro", "b": "808 and Clarinet Break", "n": 1})
 ];
-const GDESC={"מזרחי קצבי": "פופ ים־תיכוני שמח לריקודים. דרבוקה, בוזוקי חשמלי וכינורות, קצב של חפלה קיצית.", "מזרחי כבד": "בלדה מזרחית איטית ורגשית בסגנון שנות השמונים. הרבה סלסולים, כינורות בוכים, עוּד וקאנון.", "חפלה מקפיצה": "מזרחי מהיר מאוד למסיבות. תופים חזקים, בוזוקי וירטואוזי וכלי נשיפה, האנרגיה של שיא החתונה.", "פופ ים תיכוני": "פופ ישראלי עכשווי עם נגיעה מזרחית עדינה. גיטרה אקוסטית, דרבוקה שקטה ופזמון רגשי, כמו ברדיו.", "יווני בוזוקי": "מוזיקת טברנה יוונית. בוזוקי מהיר מוביל, אקורדיון ומקצבי ריקוד יווניים (חסאפיקו, זייבקיקו).", "יווני עצוב": "בלדה יוונית איטית בקצב ואלס (שלושה רבעים). כינור טורקי עצוב ובוזוקי. מתאים לשירי געגוע וקינה.", "תימני חגיגי": "מקצב תימני מסורתי עם פח ודרבוקה, עוּד ומחיאות כפיים. שירת מענה, אווירה של חינה.", "טורקי ערבסק": "סגנון טורקי דרמטי ועצוב. תזמורת כינורות, סאז וקאנון, שירה מסולסלת וכואבת.", "מרוקאי שעבי": "מוזיקת שמחות מרוקאית בקצב 6/8 מתגלגל. כינור מוביל, עוּד, בנדיר ומחיאות כפיים.", "קווקזי לזגינקה": "ריקוד קווקזי מהיר מאוד בקצב 6/8. תוף דולי, אקורדיון וירטואוזי, שריקות וצעקות.", "דבקה": "ריקוד שורות מהלבנט. חליל מג'ווז חד, תוף כבד עם רקיעות, ופזמון שהקהל צועק יחד.", "חסידי מקפיץ": "מוזיקת חתונות חסידית מהירה (הורה). חצוצרות, טרומבונים, קלרינט ומקהלת גברים.", "ניגון נשמה": "בלדה חסידית איטית ומרגשת. פסנתר, כינור סולו וכלי קשת, נבנית לאט עד שיא. מתאים לקומזיץ.", "פיוט מזרחי": "פיוט ספרדי מסורתי במקאמים. עוּד, קאנון, חליל ניי ותוף מסגרת, שירה מסולסלת.", "קומזיץ אקוסטי": "שירה יהודית עממית עם גיטרות, כמו סביב מדורה. מנגינה פשוטה וחמה שכולם מצטרפים אליה.", "חסידי אלקטרוני": "ניגון חסידי על ביט של מסיבה. בס סינתטי ובעיטה קבועה, עם קלרינט, כלי נשיפה ודרופ.", "טראנס חסידי": "מנגינה חסידית על טראנס מהיר ומרומם. בס דוהר וסינתיסייזרים, אווירה של שמחה ואופוריה.", "חסידי פופ": "מוזיקה יהודית עכשווית בסגנון רדיו. פסנתר, גיטרה, כלי קשת ופזמון המנוני מרומם.", "ואלס חסידי": "ניגון בקצב ואלס (שלושה רבעים), רך ונוסטלגי. אקורדיון, קלרינט וכינור, אווירה של עיירה.", "מארש חסידי": "ניגון צעידה חגיגי ומלכותי בקצב קבוע. תרועות כלי נשיפה, תוף סנר ומקהלת גברים.", "כליזמר": "מוזיקת כליזמרים ממזרח אירופה. קלרינט מיילל, כינור ואקורדיון, קצב פריילעך קופצני.", "חזנות": "תפילה חזנית אשכנזית. קול טנור גדול ומסולסל, קצב חופשי, מקהלה מזמזמת ברקע.", "זמירות שבת": "שירה בלי כלים בכלל, כמו ליד שולחן שבת. קולות גברים בהרמוניה ודפיקות על השולחן.", "ריקוד ברסלב": "ריקוד רחוב שמח בסגנון ברסלב. ביט דאנס קבוע, ריף סינתיסייזר בהיר וקהל שמוחא כפיים.", "פסיטראנס": "טראנס פסיכדלי מהיר של פסטיבלים. בס מתגלגל, בעיטה חזקה, סינתיסייזרים חומציים ודרופים מקפיצים.", "טראנס מלודי": "טראנס מרומם עם מנגינות רגשיות. שטיחי סינתיסייזר, שבירה תזמורתית שקטה ואחריה דרופ המנוני.", "האוס קלאב": "מוזיקת מועדונים שמחה. בעיטה על כל פעמה, אקורדי פסנתר קליטים ובס גרובי.", "דיפ האוס": "האוס רגוע ועמוק לשעות הלילה. בס חם, פסנתר חשמלי רך וקצב מהפנט.", "טכנו מלודי": "טכנו אפל ודוהר. בעיטה תעשייתית כבדה, ארפג'ים מהפנטים ומתח שנבנה לאט.", "דאבסטפ": "מוזיקת בס כבדה בחצי קצב. בס מתנדנד, תופים חזקים ודרופים ענקיים.", "ניצחונות": "טראנס ישראלי מהיר ומלודי משנות התשעים. מנגינות סינתיסייזר תזמורתיות ואופוריות. כאן הוא בלי שירה.", "גואה טראנס": "הטראנס הקלאסי של שנות התשעים. שכבות של מנגינות חומציות בסולמות מזרחיים, אווירה של זריחה.", "טראנס פרוגרסיב": "טראנס איטי יותר שמתפתח בהדרגה. בס חם ומתגלגל, שבירה רגשית ארוכה ודרופ חלק.", "הארדסטייל": "מוזיקת רייב קשה ומהירה. בעיטה מעוותת וחזקה, מנגינה המנונית גדולה, אנרגיה של אצטדיון.", "ביג רום": "מוזיקת הבמה המרכזית בפסטיבלים. בנייה ארוכה עם רעש עולה, ואחריה דרופ מינימלי וחזק.", "דראם אנד בייס": "ביט שבור מהיר מאוד עם בס עמוק. בגרסה הזו הוא רך ומלודי, עם פסנתר ושטיחי צליל.", "אפרו האוס": "האוס עם תופי יד שבטיים. בס מהפנט, קלימבה ומרימבה, שירת קבוצה חוזרת.", "פופ דאנס": "פופ מסחרי קצבי לריקודים. סינתיסייזרים קליטים, בעיטה קבועה והפקה של רדיו.", "בלדת פופ": "בלדה מודרנית רגשית. פסנתר אינטימי, כלי קשת שמתגברים ופזמון גדול.", "סינת'ווייב": "הצליל של שנות השמונים. סינתיסייזרים אנלוגיים, תוף סנר עם הד וגיטרה חשמלית, אווירה של נסיעת לילה.", "דיסקו פאנק": "גרוב של שנות השבעים. בס סלאפ, גיטרת וואה־וואה, כלי קשת ונשיפה, קצב ריקוד שמח.", "אר אנד בי": "מוזיקת נשמה רגועה וחלקה. פסנתר חשמלי חם, בס עמוק, נקישות אצבעות והרמוניות.", "בלדת פסנתר": "בלדה ישראלית שקטה. פסנתר ורביעיית מיתרים, שירה אינטימית שנבנית לפזמון אחרון חזק.", "שירי ארץ ישראל": "שיר עברי נוסטלגי בסגנון הישן. אקורדיון, גיטרה וחליל, שירה בציבור.", "פופ רוק": "פופ שמח עם גיטרות חשמליות ותופים חיים. פזמון עם הרמוניות ומחיאות כפיים.", "אינדי פולק": "פולק חם ואופטימי. גיטרה אקוסטית ומנדולינה, רקיעות ומחיאות כפיים, פזמון קבוצתי.", "שיר ילדים שמח": "שיר ילדים קופצני ופשוט. קסילופון ויוקללה, שריקות, ופזמון שקל להצטרף אליו.", "ראפ שכונתי": "ראפ ישראלי קשוח. ביט בום־באפ כבד, בס 808, דגימת כלי קשת מזרחית ופזמון שהקהל צועק.", "בום באפ": "היפ־הופ קלאסי של שנות התשעים. תופים חזקים, בס חם וסקראצ'ים של תקליט.", "טראפ כבד": "ראפ מודרני. בס 808 רועם, מצילות מהירות מתגלגלות ומנגינת פעמונים אפלה.", "טראפ מזרחי": "טראפ עם דגימות של עוּד ודרבוקה. בס 808 מתגלגל, פזמון מלודי, הרגשה של חצי קצב.", "דריל": "ראפ אפל וקר. בס 808 מחליק, מצילות בשלשות ולופ פסנתר מאיים.", "ראפ מלודי": "ראפ רגשי, חצי מושר. לופ גיטרה עצוב, תופים רגועים, אווירה של לילה מהורהר.", "רוק ישראלי": "רוק מלודי ישראלי קלאסי. גיטרות חשמליות חמות, תופים חיים, אורגן המונד ופזמון להמונים.", "רוק אצטדיונים": "רוק גדול ועוצמתי. אקורדים מעוותים, תופים רועמים וסולו גיטרה.", "הארד רוק ומטאל": "רוק כבד ומהיר. ריפים אגרסיביים, בעיטה כפולה וסולו גיטרה מהיר.", "בלדת רוק": "בלדת רוק איטית. גיטרה נקייה, תופים כבדים, כלי קשת וסולו גיטרה לפני פזמון ענק.", "בלוז רוק": "רוק מחוספס על בסיס בלוז. גיטרת סלייד, קצב שאפל מתנדנד, מפוחית ואורגן.", "רגאטון": "פופ לטיני לריקודים. מקצב דמבו קבוע, גיטרה טרופית ובס חזק.", "רגאיי": "מוזיקה ג'מייקנית רגועה. גיטרה על הפעמה החלשה, בס עגול ועמוק ואורגן חם.", "סלסה": "ריקוד קובני חם. פסנתר מסונקף, חצוצרות וטרומבונים, קונגות ופעמון.", "פלמנקו ג'יפסי": "רומבה צוענית ספרדית. גיטרות מהירות ופרקסיביות, קחון ומחיאות כפיים.", "בלקן ברס": "תזמורת כלי נשיפה בלקנית פרועה. חצוצרות מהירות, טובה ואקורדיון, שמחה של חתונה.", "אפרוביט": "פופ אפריקאי שמשי. מקצב תופים קופצני ומסונקף, גיטרה בהירה ופזמון קליט.", "קאנטרי": "קאנטרי אמריקאי קצבי. גיטרה מצלצלת, בנג'ו וכינור, שירה שמספרת סיפור.", "ג'אז סווינג": "ג'אז של תזמורת גדולה. קונטרבס מהלך, תופים במברשות וכלי נשיפה חדים.", "אקוסטי אינטימי": "שיר שקט בלי חשמל. גיטרה בפריטה, קונטרבס רך וצ'לו, צליל טבעי של חדר.", "סינמטי אפי": "מוזיקת סרטים גדולה. תזמורת, תופי מלחמה ומקהלה, מתח שנבנה לשיא.", "התבודדות": "מוזיקת רקע שקטה למדיטציה ולתפילה. שטיחי צליל איטיים, פסנתר רך, חליל רחוק ושירה בלחישה.", "לו־פיי": "ביט רגוע עם רחש של תקליט. אקורדי פסנתר ג'אזיים, תופים רכים, אווירה של לילה גשום.", "שיר ערש": "שיר ערש עדין. תיבת נגינה, גיטרה רכה וצ'לו, קצב נדנוד איטי."};
+const GDESC=Object.assign({"פסיטראנס פרוגרסיב": "פסיטראנס איטי ומהפנט יותר. בס מתגלגל, גרוב שמתפתח לאט ושבירה מלודית. מתאים לשיר ארוך שנבנה בהדרגה.", "דארק פורסט": "פסיטראנס אפל ומסתורי. אפקטים מעוותים, בס עמוק ואווירה של יער בלילה. מתאים לשיר דרמטי, פחות שמח.", "פסיטראנס מזרחי": "פסיטראנס עם סולמות מזרחיים. דרבוקה וטבלה, חליל מזרחי ובס דוהר. מתאים מאוד לניגון או פיוט על ביט טראנס.", "הארד טראנס": "טראנס קשה ומהיר. בעיטה חזקה, צלילי סינתיסייזר חדים ואנרגיה בלי הפסקה.", "מלודיק האוס": "האוס רגשי ורך. מנגינות עדינות, בס חם וקצב קבוע, אווירה של שקיעה. מתאים לשיר געגוע על ביט.", "מזרחי רמיקס": "שיר מזרחי בגרסת מועדון. ביט אלקטרוני קבוע עם דרבוקה ובוזוקי, בנייה ודרופ.", "ים תיכוני אקוסטי": "ים תיכוני שקט וחם. גיטרה קלאסית, דרבוקה רכה ועוּד. מתאים לשיר אישי ורגוע.", "מזרחי שנות ה־90": "המזרחי של אולמות האירועים בשנות התשעים. קלידים מזרחיים, מכונת תופים ודרבוקה, אווירה נוסטלגית.", "חסידי ים תיכוני": "מנגינה חסידית עם צבע מזרחי. קלרינט ובוזוקי יחד, דרבוקה וכלי נשיפה. שמח לריקודים.", "ניגון דבקות": "ניגון איטי של דבקות וגעגוע. זמזום גברי, כלי קשת ופסנתר שקט. מתאים לשיר תפילה.", "רוק יהודי": "מנגינה יהודית עם להקת רוק. גיטרות חשמליות ותופים חיים, פזמון המנוני.", "ראפ מוטיבציה": "ראפ מעודד ומרים. לופ פסנתר, כלי קשת קולנועיים ופזמון שהקהל צועק. מתאים לשירי אמונה וחיזוק.", "בום באפ מזרחי": "היפ־הופ קלאסי על דגימות מזרחיות. עוּד וקאנון חתוכים, תופים חזקים וזרימה קצבית.", "טראפ חסידי": "טראפ מודרני עם קלרינט חסידי. בס 808, מצילות מהירות ואווירה של רחוב."},{"מזרחי קצבי": "פופ ים־תיכוני שמח לריקודים. דרבוקה, בוזוקי חשמלי וכינורות, קצב של חפלה קיצית.", "מזרחי כבד": "בלדה מזרחית איטית ורגשית בסגנון שנות השמונים. הרבה סלסולים, כינורות בוכים, עוּד וקאנון.", "חפלה מקפיצה": "מזרחי מהיר מאוד למסיבות. תופים חזקים, בוזוקי וירטואוזי וכלי נשיפה, האנרגיה של שיא החתונה.", "פופ ים תיכוני": "פופ ישראלי עכשווי עם נגיעה מזרחית עדינה. גיטרה אקוסטית, דרבוקה שקטה ופזמון רגשי, כמו ברדיו.", "יווני בוזוקי": "מוזיקת טברנה יוונית. בוזוקי מהיר מוביל, אקורדיון ומקצבי ריקוד יווניים (חסאפיקו, זייבקיקו).", "יווני עצוב": "בלדה יוונית איטית בקצב ואלס (שלושה רבעים). כינור טורקי עצוב ובוזוקי. מתאים לשירי געגוע וקינה.", "תימני חגיגי": "מקצב תימני מסורתי עם פח ודרבוקה, עוּד ומחיאות כפיים. שירת מענה, אווירה של חינה.", "טורקי ערבסק": "סגנון טורקי דרמטי ועצוב. תזמורת כינורות, סאז וקאנון, שירה מסולסלת וכואבת.", "מרוקאי שעבי": "מוזיקת שמחות מרוקאית בקצב 6/8 מתגלגל. כינור מוביל, עוּד, בנדיר ומחיאות כפיים.", "קווקזי לזגינקה": "ריקוד קווקזי מהיר מאוד בקצב 6/8. תוף דולי, אקורדיון וירטואוזי, שריקות וצעקות.", "דבקה": "ריקוד שורות מהלבנט. חליל מג'ווז חד, תוף כבד עם רקיעות, ופזמון שהקהל צועק יחד.", "חסידי מקפיץ": "מוזיקת חתונות חסידית מהירה (הורה). חצוצרות, טרומבונים, קלרינט ומקהלת גברים.", "ניגון נשמה": "בלדה חסידית איטית ומרגשת. פסנתר, כינור סולו וכלי קשת, נבנית לאט עד שיא. מתאים לקומזיץ.", "פיוט מזרחי": "פיוט ספרדי מסורתי במקאמים. עוּד, קאנון, חליל ניי ותוף מסגרת, שירה מסולסלת.", "קומזיץ אקוסטי": "שירה יהודית עממית עם גיטרות, כמו סביב מדורה. מנגינה פשוטה וחמה שכולם מצטרפים אליה.", "חסידי אלקטרוני": "ניגון חסידי על ביט של מסיבה. בס סינתטי ובעיטה קבועה, עם קלרינט, כלי נשיפה ודרופ.", "טראנס חסידי": "מנגינה חסידית על טראנס מהיר ומרומם. בס דוהר וסינתיסייזרים, אווירה של שמחה ואופוריה.", "חסידי פופ": "מוזיקה יהודית עכשווית בסגנון רדיו. פסנתר, גיטרה, כלי קשת ופזמון המנוני מרומם.", "ואלס חסידי": "ניגון בקצב ואלס (שלושה רבעים), רך ונוסטלגי. אקורדיון, קלרינט וכינור, אווירה של עיירה.", "מארש חסידי": "ניגון צעידה חגיגי ומלכותי בקצב קבוע. תרועות כלי נשיפה, תוף סנר ומקהלת גברים.", "כליזמר": "מוזיקת כליזמרים ממזרח אירופה. קלרינט מיילל, כינור ואקורדיון, קצב פריילעך קופצני.", "חזנות": "תפילה חזנית אשכנזית. קול טנור גדול ומסולסל, קצב חופשי, מקהלה מזמזמת ברקע.", "זמירות שבת": "שירה בלי כלים בכלל, כמו ליד שולחן שבת. קולות גברים בהרמוניה ודפיקות על השולחן.", "ריקוד ברסלב": "ריקוד רחוב שמח בסגנון ברסלב. ביט דאנס קבוע, ריף סינתיסייזר בהיר וקהל שמוחא כפיים.", "פסיטראנס": "טראנס פסיכדלי מהיר של פסטיבלים. בס מתגלגל, בעיטה חזקה, סינתיסייזרים חומציים ודרופים מקפיצים.", "טראנס מלודי": "טראנס מרומם עם מנגינות רגשיות. שטיחי סינתיסייזר, שבירה תזמורתית שקטה ואחריה דרופ המנוני.", "האוס קלאב": "מוזיקת מועדונים שמחה. בעיטה על כל פעמה, אקורדי פסנתר קליטים ובס גרובי.", "דיפ האוס": "האוס רגוע ועמוק לשעות הלילה. בס חם, פסנתר חשמלי רך וקצב מהפנט.", "טכנו מלודי": "טכנו אפל ודוהר. בעיטה תעשייתית כבדה, ארפג'ים מהפנטים ומתח שנבנה לאט.", "דאבסטפ": "מוזיקת בס כבדה בחצי קצב. בס מתנדנד, תופים חזקים ודרופים ענקיים.", "ניצחונות": "טראנס ישראלי מהיר ומלודי משנות התשעים. מנגינות סינתיסייזר תזמורתיות ואופוריות. כאן הוא בלי שירה.", "גואה טראנס": "הטראנס הקלאסי של שנות התשעים. שכבות של מנגינות חומציות בסולמות מזרחיים, אווירה של זריחה.", "טראנס פרוגרסיב": "טראנס איטי יותר שמתפתח בהדרגה. בס חם ומתגלגל, שבירה רגשית ארוכה ודרופ חלק.", "הארדסטייל": "מוזיקת רייב קשה ומהירה. בעיטה מעוותת וחזקה, מנגינה המנונית גדולה, אנרגיה של אצטדיון.", "ביג רום": "מוזיקת הבמה המרכזית בפסטיבלים. בנייה ארוכה עם רעש עולה, ואחריה דרופ מינימלי וחזק.", "דראם אנד בייס": "ביט שבור מהיר מאוד עם בס עמוק. בגרסה הזו הוא רך ומלודי, עם פסנתר ושטיחי צליל.", "אפרו האוס": "האוס עם תופי יד שבטיים. בס מהפנט, קלימבה ומרימבה, שירת קבוצה חוזרת.", "פופ דאנס": "פופ מסחרי קצבי לריקודים. סינתיסייזרים קליטים, בעיטה קבועה והפקה של רדיו.", "בלדת פופ": "בלדה מודרנית רגשית. פסנתר אינטימי, כלי קשת שמתגברים ופזמון גדול.", "סינת'ווייב": "הצליל של שנות השמונים. סינתיסייזרים אנלוגיים, תוף סנר עם הד וגיטרה חשמלית, אווירה של נסיעת לילה.", "דיסקו פאנק": "גרוב של שנות השבעים. בס סלאפ, גיטרת וואה־וואה, כלי קשת ונשיפה, קצב ריקוד שמח.", "אר אנד בי": "מוזיקת נשמה רגועה וחלקה. פסנתר חשמלי חם, בס עמוק, נקישות אצבעות והרמוניות.", "בלדת פסנתר": "בלדה ישראלית שקטה. פסנתר ורביעיית מיתרים, שירה אינטימית שנבנית לפזמון אחרון חזק.", "שירי ארץ ישראל": "שיר עברי נוסטלגי בסגנון הישן. אקורדיון, גיטרה וחליל, שירה בציבור.", "פופ רוק": "פופ שמח עם גיטרות חשמליות ותופים חיים. פזמון עם הרמוניות ומחיאות כפיים.", "אינדי פולק": "פולק חם ואופטימי. גיטרה אקוסטית ומנדולינה, רקיעות ומחיאות כפיים, פזמון קבוצתי.", "שיר ילדים שמח": "שיר ילדים קופצני ופשוט. קסילופון ויוקללה, שריקות, ופזמון שקל להצטרף אליו.", "ראפ שכונתי": "ראפ ישראלי קשוח. ביט בום־באפ כבד, בס 808, דגימת כלי קשת מזרחית ופזמון שהקהל צועק.", "בום באפ": "היפ־הופ קלאסי של שנות התשעים. תופים חזקים, בס חם וסקראצ'ים של תקליט.", "טראפ כבד": "ראפ מודרני. בס 808 רועם, מצילות מהירות מתגלגלות ומנגינת פעמונים אפלה.", "טראפ מזרחי": "טראפ עם דגימות של עוּד ודרבוקה. בס 808 מתגלגל, פזמון מלודי, הרגשה של חצי קצב.", "דריל": "ראפ אפל וקר. בס 808 מחליק, מצילות בשלשות ולופ פסנתר מאיים.", "ראפ מלודי": "ראפ רגשי, חצי מושר. לופ גיטרה עצוב, תופים רגועים, אווירה של לילה מהורהר.", "רוק ישראלי": "רוק מלודי ישראלי קלאסי. גיטרות חשמליות חמות, תופים חיים, אורגן המונד ופזמון להמונים.", "רוק אצטדיונים": "רוק גדול ועוצמתי. אקורדים מעוותים, תופים רועמים וסולו גיטרה.", "הארד רוק ומטאל": "רוק כבד ומהיר. ריפים אגרסיביים, בעיטה כפולה וסולו גיטרה מהיר.", "בלדת רוק": "בלדת רוק איטית. גיטרה נקייה, תופים כבדים, כלי קשת וסולו גיטרה לפני פזמון ענק.", "בלוז רוק": "רוק מחוספס על בסיס בלוז. גיטרת סלייד, קצב שאפל מתנדנד, מפוחית ואורגן.", "רגאטון": "פופ לטיני לריקודים. מקצב דמבו קבוע, גיטרה טרופית ובס חזק.", "רגאיי": "מוזיקה ג'מייקנית רגועה. גיטרה על הפעמה החלשה, בס עגול ועמוק ואורגן חם.", "סלסה": "ריקוד קובני חם. פסנתר מסונקף, חצוצרות וטרומבונים, קונגות ופעמון.", "פלמנקו ג'יפסי": "רומבה צוענית ספרדית. גיטרות מהירות ופרקסיביות, קחון ומחיאות כפיים.", "בלקן ברס": "תזמורת כלי נשיפה בלקנית פרועה. חצוצרות מהירות, טובה ואקורדיון, שמחה של חתונה.", "אפרוביט": "פופ אפריקאי שמשי. מקצב תופים קופצני ומסונקף, גיטרה בהירה ופזמון קליט.", "קאנטרי": "קאנטרי אמריקאי קצבי. גיטרה מצלצלת, בנג'ו וכינור, שירה שמספרת סיפור.", "ג'אז סווינג": "ג'אז של תזמורת גדולה. קונטרבס מהלך, תופים במברשות וכלי נשיפה חדים.", "אקוסטי אינטימי": "שיר שקט בלי חשמל. גיטרה בפריטה, קונטרבס רך וצ'לו, צליל טבעי של חדר.", "סינמטי אפי": "מוזיקת סרטים גדולה. תזמורת, תופי מלחמה ומקהלה, מתח שנבנה לשיא.", "התבודדות": "מוזיקת רקע שקטה למדיטציה ולתפילה. שטיחי צליל איטיים, פסנתר רך, חליל רחוק ושירה בלחישה.", "לו־פיי": "ביט רגוע עם רחש של תקליט. אקורדי פסנתר ג'אזיים, תופים רכים, אווירה של לילה גשום.", "שיר ערש": "שיר ערש עדין. תיבת נגינה, גיטרה רכה וצ'לו, קצב נדנוד איטי."});
 let infoId=null;
 function tempoWord(b){return b<76?"איטי":b<100?"בינוני־איטי":b<120?"בינוני":b<135?"קצבי":b<150?"מהיר":"מהיר מאוד";}
 function gi(g,k){const d=CAT_DEF[g.cat];return k==="i"?(g.i||d[0]):k==="b"?(g.b||d[1]):k==="o"?(g.o||d[2]):(g.d||d[3]||"Build-Up\nDrop");}
+const VSTYLES=[["","לפי הסגנון"],["High Light Upper-Register Male Vocals, Silky Talk-Sing Delivery","גבוה וקליל, חצי דיבור"],["Soulful Melismatic Male Vocals, Rich Oriental Runs","מסולסל ועמוק"],["Powerful Anthemic Male Vocals, Stadium Belting","עוצמתי, אצטדיוני"],["Raspy Gritty Male Vocals, Rough Emotional Edge","צרוד ומחוספס"],["Intimate Close-Mic Male Whisper Vocals","לחישה אינטימית"],["Cantorial Operatic Male Tenor, Grand Classical Delivery","חזנות / אופראי"]];
+const PSTYLES=[["","לפי הסגנון"],["Crisp Modern Studio Production, Clean Punchy Mix","אולפן מודרני חד ונקי"],["Warm Analog Production, Vintage Tape Saturation","אנלוגי חם / רטרו"],["Huge Arena Reverb, Wide Stadium Mix","אצטדיון, ריוורב רחב"],["Dry Intimate Production, Close Minimal Mix","יבש ואינטימי"]];
 const ACCENT="Modern Israeli Accent, Tel Aviv Pop Vocal Diction, Soft Uvular R, Crisp Modern Hebrew Pronunciation";
 const ADDONS=[["מבטא ישראלי חד (תיקון ר׳ וח׳)",ACCENT],["קלרינט","Clarinet Solo"],["כינור","Soulful Violin Lead"],["עוּד","Expressive Oud"],["דרבוקה","Darbuka Groove"],["בוזוקי","Electric Bouzouki"],["פסנתר","Grand Piano"],["אקורדיון","Accordion"],["כלי נשיפה","Brass Section"],["סקסופון","Saxophone Solo"],["גיטרה חשמלית","Electric Guitar Solo"],["גיטרה אקוסטית","Acoustic Guitar"],["חליל","Ney Flute"],["בס 808","Heavy 808 Bass"],["סינתיסייזר","Synth Lead"],["תזמורת כלי קשת","Lush String Orchestra"],["מחיאות כפיים","Hand Claps"],["שמח וחגיגי","Joyful Festive Mood"],["רגשי ועמוק","Deep Emotional Mood"],["אפל ודרמטי","Dark Dramatic Mood"],["אפי ועוצמתי","Epic Powerful Mood"],["רגוע וחולמני","Calm Dreamy Mood"],["געגוע ותפילה","Longing Prayerful Mood"]];
 const FX=[
@@ -679,15 +713,40 @@ function wordsNode(text,cap,cls){
 
 /* ---------- build outputs ---------- */
 function br(s){s=s.trim();if(!s)return "";return s.charAt(0)==="["?s:"["+s+"]";}
+function splitItems(s){return String(s||"").split(/\s*,\s*/).map(function(x){return x.trim();}).filter(Boolean);}
 function buildStyle(){
-  const g=genre();const parts=[g.base];
-  if(S.live)parts.push("Live Concert Atmosphere, Crowd Cheering and Clapping, Singer Ad-Libs to the Crowd");
-  if(S.addons.length)parts.push(S.addons.join(", "));
-  if(S.extra.trim())parts.push(S.extra.trim().replace(/[,.\s]+$/,""));
-  if((S.o.softResh||S.o.hardHet)&&S.vocals!=="inst"&&S.addons.indexOf(ACCENT)<0)parts.push(ACCENT);
-  parts.push((S.bpm||g.bpm)+" BPM");
-  parts.push(S.vocals==="inst"?"100% Instrumental, STRICTLY NO VOCALS":S.vocals==="choir"?"STRICTLY MALE VOCALS, Male Group Backing Vocals":"STRICTLY MALE VOCALS");
-  return parts.join(", ");
+  const g=genre();let items=splitItems(g.base);
+  if(S.vstyle&&S.vocals!=="inst")items=items.filter(function(x){return !/vocal|delivery/i.test(x);});
+  if(S.pstyle)items=items.filter(function(x){return !/production|\bmix\b|fidelity/i.test(x);});
+  const g2=S.genre2?GENRES.find(function(x){return x.id===S.genre2&&x.id!==g.id;}):null;
+  let fuse=[];
+  if(g2){
+    const have=items.map(function(x){return x.toLowerCase();});
+    const sec=splitItems(g2.base).filter(function(x){return !/vocal|delivery|production|\bmix\b|fidelity|bpm|^\d/i.test(x)&&have.indexOf(x.toLowerCase())<0;});
+    if(sec.length){fuse=["Fused with "+sec[0]].concat(sec.slice(1,4));}
+  }
+  const tail=[];
+  if(S.live)tail.push("Live Concert Atmosphere, Crowd Cheering and Clapping, Singer Ad-Libs to the Crowd");
+  if(S.addons.length)tail.push(S.addons.join(", "));
+  if(S.extra.trim())tail.push(S.extra.trim().replace(/[,.\s]+$/,""));
+  if((S.o.softResh||S.o.hardHet)&&S.vocals!=="inst"&&S.addons.indexOf(ACCENT)<0)tail.push(ACCENT);
+  if(S.vstyle&&S.vocals!=="inst")tail.push(S.vstyle);
+  if(S.pstyle)tail.push(S.pstyle);
+  tail.push((S.bpm||g.bpm)+" BPM");
+  tail.push(S.vocals==="inst"?"100% Instrumental, STRICTLY NO VOCALS":S.vocals==="choir"?"STRICTLY MALE VOCALS, Male Group Backing Vocals":"STRICTLY MALE VOCALS");
+  const seen={};const dedupe=function(arr){return arr.filter(function(x){const k=x.toLowerCase();if(seen[k])return false;seen[k]=1;return true;});};
+  const tailTxt=dedupe(splitItems(tail.join(", "))).join(", ");
+  let head=dedupe(items.concat(fuse));
+  const fit=function(){return (head.join(", ")+", "+tailTxt).length;};
+  while(fit()>1000&&fuse.length&&head.length>items.length){head.pop();}
+  while(fit()>1000&&head.length>3){head.pop();}
+  return head.join(", ")+", "+tailTxt;
+}
+function buildExclude(){
+  const parts=["female vocals","female singer","woman voice"];
+  if(S.vocals==="inst")parts.push("vocals","singing","voice","choir","spoken words");
+  const ex=splitItems(S.exclExtra||"");
+  const seen={};return parts.concat(ex).filter(function(x){const k=x.toLowerCase();if(seen[k])return false;seen[k]=1;return true;}).join(", ");
 }
 function buildLyrics(){
   REPORT={};const out=["[Intro]"];const noVoice=S.vocals==="inst";
@@ -777,7 +836,11 @@ function jumpTo(kind){
   $("addStatus").textContent="מסומן מקום "+(i+1)+" מתוך "+hits.length+". לחיצה נוספת על ההתראה עוברת למקום הבא.";
 }
 function refreshOut(styleToo){
-  if(styleToo){$("styleOut").value=buildStyle();}
+  const manual=typeof S.styleManual==="string";
+  if(styleToo&&!manual){$("styleOut").value=buildStyle();}
+  if(manual&&$("styleOut").value!==S.styleManual&&document.activeElement!==$("styleOut"))$("styleOut").value=S.styleManual;
+  $("styleEdited").hidden=!manual;
+  $("exclOut").value=buildExclude();$("vstyle").disabled=S.vocals==="inst";
   const st=$("styleOut").value;const sc=$("styleCount");
   sc.textContent=st.length+" / 1000 תווים";sc.classList.toggle("over",st.length>1000);
   const ly=buildLyrics();$("lyricsOut").textContent=ly;
@@ -1159,11 +1222,22 @@ function applyGenreTags(){
   const g=genre();
   if(!S.blocks.some(function(b){return b.type!=="inst"&&b.type!=="hype";}))return "";
   const manualInst=S.blocks.some(function(b){return b.type==="inst";});
-  let drops=0,brk=0;
+  let drops=0,brk=0,sw=0;
   if(g.d||CAT_DEF[g.cat][3]){
-    for(let i=S.blocks.length-1;i>=0;i--){
-      if(S.blocks[i].type==="chorus"&&!(i>0&&S.blocks[i-1].type==="inst")){S.blocks.splice(i,0,nb("inst",gi(g,"d"),{ag:1}));drops++;}
+    const at=[];S.blocks.forEach(function(b,i){if(b.type==="chorus"&&!(i>0&&S.blocks[i-1].type==="inst"))at.push(i);});
+    const dl=gi(g,"d").split("\n"),bu=dl[0],dr=dl[dl.length-1];
+    for(let k=at.length-1;k>=0;k--){
+      let t;
+      if(at.length===1)t=bu+"\n"+dr;
+      else if(k===0)t=bu+" 1\n"+dr+" 1";
+      else if(k===at.length-1)t="Final "+bu+", Maximum Tension\nPeak-Time Climax Drop";
+      else t=bu+" "+(k+1)+", Bigger\n"+dr+" "+(k+1);
+      S.blocks.splice(at[k],0,nb("inst",t,{ag:1}));drops++;
     }
+  }
+  {
+    const vs=[];S.blocks.forEach(function(b,i){if(b.type==="verse"||b.type==="rap")vs.push(i);});
+    if(vs.length>1&&!(vs[1]>0&&S.blocks[vs[1]-1].type==="inst")){S.blocks.splice(vs[1],0,nb("inst","Beat Switch-Up, Fuller Rhythm",{ag:1}));sw=1;}
   }
   if(!manualInst){
     const ch=[];S.blocks.forEach(function(b,i){if(b.type==="chorus")ch.push(i);});
@@ -1171,7 +1245,7 @@ function applyGenreTags(){
     if(at<0){const sung=[];S.blocks.forEach(function(b,i){if(b.type!=="inst"&&b.type!=="hype")sung.push(i);});if(sung.length>1)at=sung[Math.ceil(sung.length/2)-1];}
     if(at>=0&&at<S.blocks.length-1){S.blocks.splice(at+1,0,nb("inst","Instrumental Interlude\n"+gi(g,"b"),{ag:1}));brk=1;}
   }
-  const parts=[];if(drops)parts.push(drops+" דרופים");if(brk)parts.push("מעבר אינסטרומנטלי");
+  const parts=[];if(drops)parts.push(drops+" דרופים, האחרון שיא");if(sw)parts.push("החלפת קצב לפני בית 2");if(brk)parts.push("מעבר אינסטרומנטלי");
   return parts.length?"תגיות של "+g.he+" נכנסו למילים: "+parts.join(", ")+", פתיח וסיום.":"";
 }
 function chooseGenre(g){
@@ -1184,31 +1258,67 @@ function chooseGenre(g){
   syncControls();renderGenres();renderBlocks();refreshOut(true);
   $("styleMsg").textContent="נבחר: "+g.he+"."+(msg?" "+msg:"");$("addStatus").textContent=msg;
 }
+let FAVS=[];try{FAVS=JSON.parse(localStorage.getItem("shir-chacham-favs")||"[]")||[];}catch(e){FAVS=[];}
+let energy="all";
+const ENERGY=[["all","הכול"],["calm","שקט"],["mid","בינוני"],["high","מקפיץ"]];
+function energyOf(g){return g.bpm<90?"calm":g.bpm<=125?"mid":"high";}
+function starIcon(on){
+  const ns="http://www.w3.org/2000/svg";const s=document.createElementNS(ns,"svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("width","18");s.setAttribute("height","18");s.setAttribute("aria-hidden","true");
+  const p=document.createElementNS(ns,"path");p.setAttribute("d","M12 3.2l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17.2l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z");
+  p.setAttribute("fill",on?"currentColor":"none");p.setAttribute("stroke","currentColor");p.setAttribute("stroke-width","1.8");p.setAttribute("stroke-linejoin","round");s.appendChild(p);return s;
+}
+function genreChip(g){
+  const b=el("button",{type:"button",cls:"chip"+(g.n?" new":""),"aria-pressed":String(g.id===S.genre),text:g.he});
+  b.addEventListener("click",function(){infoId=g.id;chooseGenre(g);});
+  const fav=FAVS.indexOf(g.id)>=0;
+  const st=el("button",{type:"button",cls:"gq gs","aria-label":(fav?"הסר מהמועדפים: ":"שמור במועדפים: ")+g.he,"aria-pressed":String(fav)});st.appendChild(starIcon(fav));
+  st.addEventListener("click",function(){if(fav)FAVS=FAVS.filter(function(x){return x!==g.id;});else FAVS.push(g.id);try{localStorage.setItem("shir-chacham-favs",JSON.stringify(FAVS));}catch(e){}renderGenres();});
+  const q=el("button",{type:"button",cls:"gq","aria-label":"הסבר על "+g.he,"aria-pressed":String(g.id===infoId),text:"?"});
+  q.addEventListener("click",function(){infoId=g.id;renderGenres();});
+  return el("span",{cls:"gwrap"},[b,st,q]);
+}
 function renderGenres(){
+  const eb=$("gEnergy");eb.textContent="";
+  ENERGY.forEach(function(e){const c=el("button",{type:"button",cls:"chip","aria-pressed":String(e[0]===energy),text:e[1]});c.addEventListener("click",function(){energy=e[0];renderGenres();});eb.appendChild(c);});
+  const fb=$("gFavs");fb.textContent="";
+  const favs=FAVS.map(function(id){return GENRES.find(function(g){return g.id===id;});}).filter(Boolean);
+  $("favWrap").hidden=!favs.length;favs.forEach(function(g){fb.appendChild(genreChip(g));});
   const cbox=$("gcats");cbox.textContent="";
   CATS.forEach(function(c){
     const n=GENRES.filter(function(g){return g.cat===c;}).length;
     const cb=el("button",{type:"button",cls:"chip","aria-pressed":String(c===S.cat),text:c+" ("+n+")"});
     cb.addEventListener("click",function(){
-      S.cat=c;const cur=genre();
+      S.cat=c;$("gSearch").value="";energy="all";const cur=genre();
       if(cur.cat!==c){chooseGenre(GENRES.find(function(g){return g.cat===c;}));}else{renderGenres();save();}
     });cbox.appendChild(cb);
   });
-  const box=$("genres");box.textContent="";
-  GENRES.filter(function(g){return g.cat===S.cat;}).forEach(function(g){
-    const b=el("button",{type:"button",cls:"chip"+(g.n?" new":""),"aria-pressed":String(g.id===S.genre),text:g.he});
-    b.addEventListener("click",function(){infoId=g.id;chooseGenre(g);});
-    const q=el("button",{type:"button",cls:"gq","aria-label":"הסבר על "+g.he,"aria-pressed":String(g.id===infoId),text:"?"});
-    q.addEventListener("click",function(){infoId=g.id;renderGenres();});
-    box.appendChild(el("span",{cls:"gwrap"},[b,q]));
+  const q=$("gSearch").value.trim().toLowerCase().replace(/[\u0591-\u05C7]/g,"");const filtering=!!q||energy!=="all";
+  $("catWrap").hidden=filtering;
+  const list=GENRES.filter(function(g){
+    if(!filtering)return g.cat===S.cat;
+    if(energy!=="all"&&energyOf(g)!==energy)return false;
+    if(!q)return true;
+    const hay=(g.he+" "+g.cat+" "+g.base+" "+(GDESC[g.id]||"")).toLowerCase().replace(/[\u0591-\u05C7]/g,"").replace(/[\u05BE\u2010-\u2014-]/g," ");
+    return q.split(/\s+/).every(function(w){return hay.indexOf(w)>=0;});
   });
-  const ig=GENRES.find(function(g){return g.id===infoId&&g.cat===S.cat;})||(genre().cat===S.cat?genre():null);
+  $("gTitle").textContent=filtering?(list.length?"נמצאו "+list.length+" סגנונות":"לא נמצא סגנון. נסה מילה אחרת."):"הסגנונות במשפחה";
+  const box=$("genres");box.textContent="";list.forEach(function(g){box.appendChild(genreChip(g));});
+  const ig=GENRES.find(function(g){return g.id===infoId&&list.indexOf(g)>=0;})||(list.indexOf(genre())>=0?genre():null);
   const info=$("gInfo");info.textContent="";info.hidden=!ig;
   if(ig){
     info.appendChild(el("strong",{text:ig.he}));
     info.appendChild(el("div",{text:GDESC[ig.id]||""}));
     info.appendChild(el("div",{cls:"hint",style:"margin:4px 0 0",text:"קצב: "+ig.bpm+" פעמות בדקה ("+tempoWord(ig.bpm)+")."+(ig.n?" סגנון חדש שעוד לא נבדק בסונו.":"")}));
   }
+  const v=$("vstyle"),pp=$("pstyle"),g2=$("genre2");
+  if(!v.options.length){
+    VSTYLES.forEach(function(x){v.appendChild(el("option",{value:x[0],text:x[1]}));});
+    PSTYLES.forEach(function(x){pp.appendChild(el("option",{value:x[0],text:x[1]}));});
+    g2.appendChild(el("option",{value:"",text:"בלי שילוב"}));
+    CATS.forEach(function(c){const og=el("optgroup",{label:c});GENRES.filter(function(g){return g.cat===c;}).forEach(function(g){og.appendChild(el("option",{value:g.id,text:g.he}));});g2.appendChild(og);});
+    v.value=S.vstyle||"";pp.value=S.pstyle||"";g2.value=S.genre2||"";
+  }
+  $("vstyle").disabled=S.vocals==="inst";
 }
 function renderAddons(){
   const box=$("addons");box.textContent="";
@@ -1230,7 +1340,7 @@ function renderFx(){
   });
 }
 function syncControls(){
-  $("bpm").value=S.bpm||genre().bpm;$("vocals").value=S.vocals;$("live").checked=S.live;$("autoTags").checked=S.autoTags!==false;$("extra").value=S.extra;
+  $("bpm").value=S.bpm||genre().bpm;$("vocals").value=S.vocals;$("live").checked=S.live;$("vstyle").value=S.vstyle||"";$("pstyle").value=S.pstyle||"";$("genre2").value=S.genre2||"";$("exclExtra").value=S.exclExtra||"";$("autoTags").checked=S.autoTags!==false;$("extra").value=S.extra;
   $("introOn").checked=S.introOn;$("outroOn").checked=S.outroOn;$("introTag").value=S.introTag;$("outroTag").value=S.outroTag;$("introCue").value=S.introCue||"";$("outroCue").value=S.outroCue||"";
   $("oSegol").checked=S.o.segol;$("oSheva").checked=S.o.sheva;$("oShvaNa").checked=!!S.o.shvaNa;$("oAllHet").checked=!!S.o.allHet;$("oSoftResh").checked=!!S.o.softResh;$("oHardHet").checked=!!S.o.hardHet;$("oKamatz").checked=S.o.kamatz;$("oHybrid").checked=S.o.hybrid;
   document.querySelectorAll("#modes button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.mode===S.mode));});
@@ -1460,7 +1570,14 @@ $("bpm").addEventListener("input",function(){S.bpm=parseInt($("bpm").value,10)||
 $("vocals").addEventListener("change",function(){S.vocals=$("vocals").value;refreshOut(true);});
 $("live").addEventListener("change",function(){S.live=$("live").checked;refreshOut(true);});
 $("extra").addEventListener("input",function(){S.extra=$("extra").value;refreshOut(true);});
-$("styleOut").addEventListener("input",function(){refreshOut(false);});
+$("styleOut").addEventListener("input",function(){S.styleManual=$("styleOut").value;refreshOut(false);});
+$("styleRebuild").addEventListener("click",function(){S.styleManual=null;refreshOut(true);$("styleMsg").textContent="הסטייל נבנה מחדש לפי הבחירות.";});
+$("copyExcl").addEventListener("click",function(){copyText($("exclOut").value,$("copyExcl"));});
+$("exclExtra").addEventListener("input",function(){S.exclExtra=$("exclExtra").value;refreshOut(false);});
+$("vstyle").addEventListener("change",function(){S.vstyle=$("vstyle").value;refreshOut(true);});
+$("pstyle").addEventListener("change",function(){S.pstyle=$("pstyle").value;refreshOut(true);});
+$("genre2").addEventListener("change",function(){S.genre2=$("genre2").value;refreshOut(true);$("styleMsg").textContent=S.genre2?"נוסף שילוב עם "+S.genre2+".":"השילוב בוטל.";});
+$("gSearch").addEventListener("input",function(){renderGenres();});
 [["introOn","introOn"],["outroOn","outroOn"]].forEach(function(p){$(p[0]).addEventListener("change",function(){S[p[1]]=$(p[0]).checked;refreshOut();});});
 [["introTag","introTag"],["outroTag","outroTag"],["introCue","introCue"],["outroCue","outroCue"]].forEach(function(p){$(p[0]).addEventListener("input",function(){S[p[1]]=$(p[0]).value;refreshOut();});});
 [["oSegol","segol"],["oSheva","sheva"],["oShvaNa","shvaNa"],["oAllHet","allHet"],["oSoftResh","softResh"],["oHardHet","hardHet"],["oKamatz","kamatz"],["oHybrid","hybrid"]].forEach(function(p){$(p[0]).addEventListener("change",function(){S.o[p[1]]=$(p[0]).checked;refreshOut(p[1]==="softResh"||p[1]==="hardHet");});});
