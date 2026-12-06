@@ -233,7 +233,7 @@ details .stack{margin-top:10px}
     <p class="hint" style="margin:0">סימן השאלה מציג הסבר בלי לבחור. הכוכב שומר במועדפים. מסגרת מקווקוות: סגנון שעוד לא נבדק בסונו.</p>
     <div id="styleMsg" class="status" role="status"></div>
     <div class="row">
-      <label class="f grow">קצב (BPM)<input type="number" id="bpm" min="50" max="200" inputmode="numeric"></label>
+      <label class="f grow">קצב (BPM, פעימות לדקה)<input type="number" id="bpm" min="50" max="200" inputmode="numeric"></label>
       <label class="f grow">קול
         <select id="vocals">
           <option value="male">זמר גבר</option>
@@ -253,13 +253,13 @@ details .stack{margin-top:10px}
     <label class="f">תוספת משלך לסגנון (באנגלית)<input type="text" id="extra" class="ltr" placeholder="Clarinet Solo, Hand Claps"></label>
   </div>
   <div class="card">
-    <div class="row"><strong class="grow">Style of Music</strong><span id="styleCount" class="count"></span></div>
+    <div class="row"><strong class="grow">Style of Music (סגנון המוזיקה)</strong><span id="styleCount" class="count"></span></div>
     <textarea id="styleOut" class="ltr" rows="5" spellcheck="false"></textarea>
     <div id="styleEdited" class="note" hidden>ערכת את הסטייל ידנית, ולכן שינויים בבחירות לא נכנסים אליו. <button id="styleRebuild" type="button" style="margin-top:6px">בנה מחדש לפי הבחירות</button></div>
     <button id="copyStyle" class="primary" type="button">העתק סגנון</button>
   </div>
   <div class="card">
-    <div class="row"><strong class="grow">Exclude Styles</strong></div>
+    <div class="row"><strong class="grow">Exclude Styles (סגנונות לא רצויים)</strong></div>
     <p class="hint" style="margin:0">מדביקים בשדה Exclude Styles בהגדרות המתקדמות של סונו. נבנה לבד לפי הבחירות.</p>
     <textarea id="exclOut" class="ltr" rows="2" spellcheck="false" readonly></textarea>
     <label class="f">להוסיף לשלילה (באנגלית)<input type="text" id="exclExtra" class="ltr" placeholder="autotune, dubstep"></label>
@@ -326,7 +326,7 @@ details .stack{margin-top:10px}
     <label class="check"><input type="checkbox" id="outroOn"><span>סיום אינסטרומנטלי</span></label>
     <input type="text" id="outroTag" class="ltr" aria-label="תגית הסיום">
     <input type="text" id="outroCue" class="he" style="font-size:17px" aria-label="קריאה בסיום" placeholder="קריאה בסיום, למשל: אין ייאוש!">
-    <p class="hint" style="margin:0">[Intro], [Outro] ו־[End] נכנסים תמיד.</p>
+    <p class="hint" style="margin:0">[Intro] (פתיחה), [Outro] (סיום) ו־[End] (סוף) נכנסים תמיד.</p>
   </div>
 </div>
 
@@ -379,7 +379,7 @@ details .stack{margin-top:10px}
 </div>
 <script>
 "use strict";
-const APP_VERSION=32;
+const APP_VERSION=33;
 /* ---------- data ---------- */
 const CAT_DEF={
  "מזרחי וים תיכוני":["Bouzouki and Darbuka Intro","Electric Bouzouki Solo","Big Hafla Ending"],
@@ -497,7 +497,7 @@ const PSTYLES=[["","לפי הסגנון"],["Crisp Modern Studio Production, Clea
 const ACCENT="Modern Israeli Accent, Tel Aviv Pop Vocal Diction, Soft Uvular R, Crisp Modern Hebrew Pronunciation";
 const ADDONS=[["מבטא ישראלי חד (תיקון ר׳ וח׳)",ACCENT],["קלרינט","Clarinet Solo"],["כינור","Soulful Violin Lead"],["עוּד","Expressive Oud"],["דרבוקה","Darbuka Groove"],["בוזוקי","Electric Bouzouki"],["פסנתר","Grand Piano"],["אקורדיון","Accordion"],["כלי נשיפה","Brass Section"],["סקסופון","Saxophone Solo"],["גיטרה חשמלית","Electric Guitar Solo"],["גיטרה אקוסטית","Acoustic Guitar"],["חליל","Ney Flute"],["בס 808","Heavy 808 Bass"],["סינתיסייזר","Synth Lead"],["תזמורת כלי קשת","Lush String Orchestra"],["מחיאות כפיים","Hand Claps"],["שמח וחגיגי","Joyful Festive Mood"],["רגשי ועמוק","Deep Emotional Mood"],["אפל ודרמטי","Dark Dramatic Mood"],["אפי ועוצמתי","Epic Powerful Mood"],["רגוע וחולמני","Calm Dreamy Mood"],["געגוע ותפילה","Longing Prayerful Mood"]];
 const FX=[
- ["קריאות בסוגריים עגולים",[["יַאללַה כַּפַּיִים!"],["הֵיי! הֵיי! הֵיי!"],["קולולולולו!"],["תֵּן לָהֶם בַּקֶּצֶב!"],["עוֹד פַּעַם!"],["כּוּלָּם בְּיַחַד!"],["שְׂמֵאךְ! שְׂמֵאךְ!"],["וואו! יַאללַה בָּלָאגָן!"],["Cheering and rhythmic clapping"],["Crowd roaring with excitement"],["Male DJ airhorn and hype shout"],["Echoing male laughter"],["Energetic crowd whistling"]],1],
+ ["קריאות בסוגריים עגולים",[["יַאללַה כַּפַּיִים!"],["הֵיי! הֵיי! הֵיי!"],["קולולולולו!"],["תֵּן לָהֶם בַּקֶּצֶב!"],["עוֹד פַּעַם!"],["כּוּלָּם בְּיַחַד!"],["שְׂמֵאךְ! שְׂמֵאךְ!"],["וואו! יַאללַה בָּלָאגָן!"],["Cheering and rhythmic clapping","קהל מריע ומוחא כפיים בקצב"],["Crowd roaring with excitement","קהל שואג בהתלהבות"],["Male DJ airhorn and hype shout","צופר של די ג׳יי וקריאת הייפ"],["Echoing male laughter","צחוק גברי מהדהד"],["Energetic crowd whistling","שריקות קהל נלהבות"]],1],
  ["מבנה ומעברים",[["עצירה דרמטית","Sudden Dead Silence"],["דרופ מקפיץ","Massive Bouncy Drop"],["בנייה לפני דרופ","Build-Up"],["מעבר אינסטרומנטלי","Instrumental Break"],["סולו בוזוקי ודרבוקה","Explosive Mizrahi Instrumental Solo, Fast Electric Bouzouki Riff, Heavy Darbuka"],["פזמון שיא","Chorus Climax: Full Peak Energy"]]],
  ["די ג'יי, קריינות והייפ",[["די ג'יי פסטיבלים","Energetic Male DJ Hype Voice, Festival Mic Reverb, Crowd Energy"],["כרוז אצטדיונים","Deep Dramatic Male Announcer Voice, Arena Echo, Booming Broadcast Tone"],["הייפ־מן למועדונים","High-Energy Male Hype Man Shouts, Punchy Club Mic, Rhythmic Callouts"],["לחישה דרמטית","Close-Mic Deep Male Whisper, Dark Mysterious Tone, Crisp Vocal Presence"],["קריין רדיו","Crisp Professional Male Radio Voiceover, Warm Broadcast Compression, Upbeat Delivery"],["ספירה לאחור","Excited Male Vocal Countdown, Rising Tension, Festival Crowd Anticipation"]]],
  ["רובוטי ומתכתי",[["רובוטי עמוק","Deep Robotic Male Vocoder Voice, Heavy Digital Modulation, Dark Sci-Fi Tone"],["מתכתי מקוטע","Metallic Processed Male Voice, Rapid Electronic Stutter, Industrial Echo"],["סייבורג / חייזר","Distorted Cyborg Male Voice, Pitch-Shifted Alien FX, Futuristic Synth Layer"],["גליץ' ווקאלי","Glitchy Chopped Male Vocals, Rapid Granular Stutter, Digital Delay FX"],["מגפון / מכשיר קשר","Lo-Fi Megaphone Male Voice, Bandpass Radio Filter, Gritty Distortion"],["אוטוטיון קיצוני","Heavy Hard-Tuned Male Vocals, Synthetic Pitch Correction, Modern Electronic FX"]]],
@@ -1401,7 +1401,7 @@ function renderFx(){
   if(!sel.options.length)FX.forEach(function(c,i){sel.appendChild(el("option",{value:String(i),text:c[0]}));});
   const c=FX[parseInt(sel.value,10)||0];const box=$("fxList");box.textContent="";
   c[1].forEach(function(it){
-    const b=el("button",{type:"button",cls:"chip",text:it[0]});
+    const b=el("button",{type:"button",cls:"chip",text:(c[2]&&it[1])?it[0]+" ("+it[1]+")":it[0]});
     b.addEventListener("click",function(){insertFx(c[2]?it[0]:it[1],!!c[2]);closePanel("pFx");});
     box.appendChild(b);
   });
