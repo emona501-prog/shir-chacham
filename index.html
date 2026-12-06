@@ -111,6 +111,18 @@ button:disabled{opacity:.55;cursor:default}
 .gs{color:var(--warn)}
 .gwrap .gs{border-radius:0;margin-inline-start:-1px;padding:7px 9px;min-width:0}
 .gq[aria-pressed=true]{background:var(--soft);color:var(--ink)}
+.navbtn{display:inline-flex;align-items:center;gap:4px;padding:8px 10px;min-height:44px}
+.navbtn.home span{font-size:14px}
+.setgroup{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.setlabel{font-size:13px;color:var(--muted);font-weight:700;padding:10px 14px 4px}
+.setrow{display:flex;align-items:center;gap:10px;width:100%;text-align:start;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:14px}
+.setgroup .setlabel + .setrow{border-top:0}
+.setrow strong{display:block;font-size:16px}
+.setrow small{display:block;color:var(--muted);font-size:13px;font-weight:400}
+.chev{width:9px;height:9px;border-inline-start:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);flex:none}
+.projRow{display:flex;gap:6px;align-items:baseline;width:100%;text-align:start;background:transparent;border:0;padding:2px 0 6px}
+.projrow{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px}
+.projrow.cur{border-color:var(--accent)}
 .repn{min-width:22px;text-align:center;font-size:18px;font-variant-numeric:tabular-nums}
 .block.active{outline:2px solid var(--accent);outline-offset:1px}
 .chip[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
@@ -140,9 +152,10 @@ details .stack{margin-top:10px}
 <div class="wrap">
   <header>
     <h1>שיר חכם</h1>
-    <button id="btnReset" type="button" style="margin-inline-start:auto">שיר חדש / נקה הכל</button>
-    <button id="btnMore" type="button">עוד</button>
+    <button id="btnProj" type="button" style="margin-inline-start:auto">פרויקטים</button>
+    <button id="btnMore" type="button">הגדרות</button>
   </header>
+  <button id="projRow" class="projRow" type="button"><span class="hint" style="margin:0">פרויקט:</span> <strong id="projName"></strong></button>
   <div id="updBar" class="note" hidden>
     <div id="updText"></div>
     <button id="updNow" class="primary" type="button" style="margin-top:8px">עדכן עכשיו</button>
@@ -183,7 +196,7 @@ details .stack{margin-top:10px}
 </div>
 
 <div id="pPool" class="panel" hidden>
-  <div class="phead"><strong class="grow">מאגר תיקונים</strong><button type="button" data-close="pPool">סגור</button></div>
+  <div class="phead"><strong class="grow">מאגר תיקונים</strong></div>
   <p class="hint" style="margin:0">תקן כל מילה כמו שאתה רוצה שסונו יקבל אותה, ואז לחץ "החל". המילה תתוקן בכל המקומות בשיר.</p>
   <div id="poolList" class="stack"></div>
   <label class="check"><input type="checkbox" id="fixKeep"><span>זכור את התיקונים גם לשירים הבאים</span></label>
@@ -199,14 +212,14 @@ details .stack{margin-top:10px}
 </div>
 
 <div id="pFx" class="panel" hidden>
-  <div class="phead"><strong class="grow">אפקטים וקולות רקע</strong><button type="button" data-close="pFx">סגור</button></div>
+  <div class="phead"><strong class="grow">אפקטים וקולות רקע</strong></div>
   <label class="f">סוג<select id="fxCat"></select></label>
   <div id="fxList" class="chips"></div>
   <p class="hint" style="margin:0">האפקט נכנס לחלק הפתוח, אחרי השורה שבה עמד הסמן. בלי חלק פתוח הוא נכנס כחלק נפרד בסוף השיר.</p>
 </div>
 
 <div id="pStyle" class="panel" hidden>
-  <div class="phead"><strong class="grow">הסגנון</strong><button type="button" class="primary" data-close="pStyle">סיימתי</button></div>
+  <div class="phead"><strong class="grow">הסגנון</strong></div>
   <div class="card">
     <input type="search" id="gSearch" class="he" style="font-size:16px" placeholder="חיפוש: שם, כלי נגינה, אווירה" aria-label="חיפוש סגנון">
     <div class="f">קצב<div id="gEnergy" class="chips"></div></div>
@@ -253,7 +266,28 @@ details .stack{margin-top:10px}
 </div>
 
 <div id="pMore" class="panel" hidden>
-  <div class="phead"><strong class="grow">עוד אפשרויות</strong><button type="button" class="primary" data-close="pMore">סיימתי</button></div>
+  <div class="phead"><strong class="grow">הגדרות</strong></div>
+  <div class="setgroup">
+    <div class="setlabel">השיר</div>
+    <button type="button" class="setrow" data-open="pStyle"><span class="grow"><strong>סגנון ומוזיקה</strong><small>ז'אנר, קצב, קול, הפקה ושדה שלילה</small></span><span class="chev" aria-hidden="true"></span></button>
+    <button type="button" class="setrow" data-open="pSetSong"><span class="grow"><strong>סוג השיר וניקוד</strong><small>תורני, מודרני או ראפ, וכללי הניקוד</small></span><span class="chev" aria-hidden="true"></span></button>
+    <button type="button" class="setrow" data-open="pSetEdges"><span class="grow"><strong>פתיח וסיום</strong><small>תגיות וקריאות בתחילת השיר ובסופו</small></span><span class="chev" aria-hidden="true"></span></button>
+  </div>
+  <div class="setgroup">
+    <div class="setlabel">כלים</div>
+    <button type="button" class="setrow" data-open="pPool"><span class="grow"><strong>מאגר תיקונים</strong><small>מילים שסונו אומר לא נכון</small></span><span class="chev" aria-hidden="true"></span></button>
+    <button type="button" class="setrow" data-open="pFx"><span class="grow"><strong>אפקטים וקולות רקע</strong><small>די ג'יי, קהל, סלסולים ועוד</small></span><span class="chev" aria-hidden="true"></span></button>
+    <button type="button" class="setrow" data-open="pSetCheck"><span class="grow"><strong>דוח בדיקה והטקסט המלא</strong><small>מה תוקן ומה דורש תשומת לב</small></span><span class="chev" aria-hidden="true"></span></button>
+  </div>
+  <div class="setgroup">
+    <div class="setlabel">כללי</div>
+    <button type="button" class="setrow" data-open="pProj"><span class="grow"><strong>פרויקטים</strong><small>השירים השמורים ופרויקט חדש</small></span><span class="chev" aria-hidden="true"></span></button>
+    <button type="button" class="setrow" data-open="pSetAbout"><span class="grow"><strong>על האפליקציה</strong><small>גרסה ובדיקת עדכון</small></span><span class="chev" aria-hidden="true"></span></button>
+  </div>
+</div>
+
+<div id="pSetSong" class="panel" hidden>
+  <div class="phead"><strong class="grow">סוג השיר וניקוד</strong></div>
   <div class="card">
     <strong>סוג השיר</strong>
     <div class="seg" id="modes" role="group" aria-label="סוג השיר">
@@ -278,6 +312,10 @@ details .stack{margin-top:10px}
     <button id="btnPrompt" type="button">העתק הנחיה לניקוד בג׳מיני</button>
     <p class="hint" style="margin:0">הטעמה: מקף או שתי נקודות אחרי ההברה שרוצים להדגיש (פֶּ..לֶא, פֶּלֶ-א). דגש באות מוסיף לה משקל.</p>
   </div>
+</div>
+
+<div id="pSetEdges" class="panel" hidden>
+  <div class="phead"><strong class="grow">פתיח וסיום</strong></div>
   <div class="card" id="edgeCard">
     <strong>פתיח וסיום</strong>
     <label class="check"><input type="checkbox" id="introOn"><span>פתיח אינסטרומנטלי</span></label>
@@ -288,7 +326,10 @@ details .stack{margin-top:10px}
     <input type="text" id="outroCue" class="he" style="font-size:17px" aria-label="קריאה בסיום" placeholder="קריאה בסיום, למשל: אין ייאוש!">
     <p class="hint" style="margin:0">[Intro], [Outro] ו־[End] נכנסים תמיד.</p>
   </div>
-  <button type="button" id="btnFxLib2">ספריית אפקטים וקולות רקע</button>
+</div>
+
+<div id="pSetCheck" class="panel" hidden>
+  <div class="phead"><strong class="grow">דוח בדיקה</strong></div>
   <div class="card" id="audit">
     <strong>דוח בדיקה</strong>
     <ul id="auditList" class="audit"></ul>
@@ -301,7 +342,27 @@ details .stack{margin-top:10px}
       <button id="copyLyrics" class="primary" type="button">העתק מילים</button>
     </div>
   </details>
-  <div class="row"><span class="grow hint" style="margin:0">גרסה <span id="ver"></span></span><button id="btnUpd" type="button">בדוק עדכון</button></div>
+</div>
+
+<div id="pSetAbout" class="panel" hidden>
+  <div class="phead"><strong class="grow">על האפליקציה</strong></div>
+  <div class="card">
+    <strong>שיר חכם</strong>
+    <p class="hint" style="margin:0">מכין את השירים שלך להדבקה בסונו. חי אפליקציות.</p>
+    <div class="row"><span class="grow">גרסה <span id="ver"></span></span><button id="btnUpd" type="button">בדוק עדכון</button></div>
+  </div>
+</div>
+
+<div id="pProj" class="panel" hidden>
+  <div class="phead"><strong class="grow">פרויקטים</strong></div>
+  <button id="projNew" class="primary" type="button">פרויקט חדש</button>
+  <div class="card">
+    <label class="f">שם השיר הפתוח<input type="text" id="projNameIn" class="he" style="font-size:18px" placeholder="שם השיר"></label>
+    <button id="btnReset" type="button">נקה את השיר הפתוח</button>
+  </div>
+  <div class="setlabel">השירים השמורים</div>
+  <div id="projList" class="stack"></div>
+  <p class="hint" style="margin:0">הפרויקטים נשמרים בטלפון הזה, בתוך האפליקציה.</p>
 </div>
 
 <div id="alertSheet" class="sheet" hidden>
@@ -316,7 +377,7 @@ details .stack{margin-top:10px}
 </div>
 <script>
 "use strict";
-const APP_VERSION=30;
+const APP_VERSION=31;
 /* ---------- data ---------- */
 const CAT_DEF={
  "מזרחי וים תיכוני":["Bouzouki and Darbuka Intro","Electric Bouzouki Solo","Big Hafla Ending"],
@@ -556,9 +617,13 @@ Hoooooo hooooo
 let S=load()||exampleState();
 if(!S.pool)S.pool={};
 if(S.example&&!S.blocks.length){const ex=splitText(EXAMPLE);S.blocks=ex;if(ex.tags.intro)S.introTag=ex.tags.intro;if(ex.tags.outro)S.outroTag=ex.tags.outro;S.introCue=ex.tags.introCue||"";S.outroCue=ex.tags.outroCue||"";delete ex.tags;}
-function load(){try{const r=JSON.parse(localStorage.getItem(KEY)||"null");if(r&&Array.isArray(r.blocks)&&!r.example){r.blocks.forEach(function(b){b.id=uid++;if(!b.rep)b.rep=b.x2?2:1;delete b.x2;});r.questions=r.questions||[];r.fixes=r.fixes||{};r.pool=r.pool||{};r.addons=r.addons||[];r.o=r.o||{};if(r.o.kamatz===undefined)r.o.kamatz=true;if(r.o.allHet===undefined)r.o.allHet=true;if(r.o.segol===undefined)r.o.segol=true;if(!GENRES.some(function(g){return g.id===r.genre;}))r.genre=GENRES[0].id;if(!r.cat||!CAT_DEF[r.cat])r.cat=GENRES.find(function(g){return g.id===r.genre;}).cat;return r;}}catch(e){}return null;}
+function load(){try{const r=JSON.parse(localStorage.getItem(KEY)||"null");if(r&&Array.isArray(r.blocks)&&!r.example)return fixState(r);}catch(e){}return null;}
+function fixState(r){if(r&&Array.isArray(r.blocks)){r.blocks.forEach(function(b){b.id=uid++;if(!b.rep)b.rep=b.x2?2:1;delete b.x2;});r.questions=r.questions||[];r.fixes=r.fixes||{};r.pool=r.pool||{};r.addons=r.addons||[];r.o=r.o||{};if(r.o.kamatz===undefined)r.o.kamatz=true;if(r.o.allHet===undefined)r.o.allHet=true;if(r.o.segol===undefined)r.o.segol=true;if(!GENRES.some(function(g){return g.id===r.genre;}))r.genre=GENRES[0].id;if(!r.cat||!CAT_DEF[r.cat])r.cat=GENRES.find(function(g){return g.id===r.genre;}).cat;return r;}return null;}
 let saveT=null;
-function save(){clearTimeout(saveT);saveT=setTimeout(function(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}},400);}
+const PKEY="shir-chacham-projects";
+let PROJ=[];try{PROJ=JSON.parse(localStorage.getItem(PKEY)||"[]")||[];}catch(e){PROJ=[];}
+function saveProjects(){try{localStorage.setItem(PKEY,JSON.stringify(PROJ));}catch(e){}}
+function save(){clearTimeout(saveT);saveT=setTimeout(function(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}if(typeof storeProject==="function")storeProject();if(typeof showProjName==="function")showProjName();},400);}
 function genre(){return GENRES.find(function(g){return g.id===S.genre;})||GENRES[0];}
 
 /* ---------- Hebrew rules ---------- */
@@ -826,9 +891,9 @@ function findHits(kind){
 function jumpTo(kind){
   $("alertSheet").hidden=true;
   if(kind==="style"){openPanel("pStyle");return;}
-  if(kind==="len"){openPanel("pMore");$("lyricsOut").scrollIntoView({block:"start"});return;}
+  if(kind==="len"){openPanel("pSetCheck");return;}
   const hits=findHits(kind);
-  if(!hits.length){openPanel("pMore");$("audit").scrollIntoView({block:"start"});return;}
+  if(!hits.length){openPanel("pSetCheck");return;}
   const i=(jumpIdx[kind]||0)%hits.length;jumpIdx[kind]=i+1;const hit=hits[i];
   lastCur={id:hit.b.id,pos:hit.z};openPart(hit.b.id);
   const ta=$("text"+hit.b.id);if(!ta)return;
@@ -893,7 +958,7 @@ function renderSong(){
     const d=el("div",{cls:"part edge",role:"button",tabindex:"0"},[el("span",{cls:"ptag",text:label})]);
     if(tag)d.appendChild(el("span",{cls:"pinst ltr",text:tag}));
     if(cue&&cue.trim())d.appendChild(el("span",{cls:"ptxt",text:"("+fixText(cue.trim())+")"}));
-    d.addEventListener("click",function(){openPanel("pMore");$("edgeCard").scrollIntoView({block:"center"});});
+    d.addEventListener("click",function(){openPanel("pSetEdges");});
     return d;
   };
   if(S.blocks.length)box.appendChild(edge("פתיח",S.introOn?S.introTag:"",S.introCue));
@@ -1545,22 +1610,109 @@ $("btnChorusAgain").addEventListener("click",function(){
 $("btnSplit").addEventListener("click",splitPaste);
 $("pasteAll").addEventListener("paste",function(){if(!$("pasteAll").value.trim())setTimeout(splitPaste,60);});
 function newSong(){panelStack.slice().forEach(closePanel);S.fixes={};S.pool={};POOL=S.pool;renderPool();S.introCue="";S.outroCue="";S.blocks=[];S.example=false;S.questions=[];activeId=null;lastCur=null;$("pasteAll").value="";$("pasteBox").open=true;renderBlocks();renderQuestions();refreshOut();$("btnUndo").hidden=true;$("addStatus").textContent="שיר חדש: הדבק את המילים בתיבה.";}
-$("btnNew").addEventListener("click",newSong);
 let armT=null;
 $("btnReset").addEventListener("click",function(){
   const b=$("btnReset");
-  if(b.dataset.arm){clearTimeout(armT);delete b.dataset.arm;b.textContent="שיר חדש / נקה הכל";newSong();return;}
-  b.dataset.arm="1";b.textContent="לחץ שוב כדי למחוק הכל";
-  armT=setTimeout(function(){delete b.dataset.arm;b.textContent="שיר חדש / נקה הכל";},3000);
+  if(b.dataset.arm){clearTimeout(armT);delete b.dataset.arm;b.textContent="נקה את השיר הפתוח";newSong();return;}
+  b.dataset.arm="1";b.textContent="לחץ שוב כדי למחוק את המילים";
+  armT=setTimeout(function(){delete b.dataset.arm;b.textContent="נקה את השיר הפתוח";},3000);
 });
+/* ---------- navigation: back and home ---------- */
+function svgIcon(d){const ns="http://www.w3.org/2000/svg";const s=document.createElementNS(ns,"svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("width","22");s.setAttribute("height","22");s.setAttribute("aria-hidden","true");const p=document.createElementNS(ns,"path");p.setAttribute("d",d);p.setAttribute("fill","none");p.setAttribute("stroke","currentColor");p.setAttribute("stroke-width","2.2");p.setAttribute("stroke-linecap","round");p.setAttribute("stroke-linejoin","round");s.appendChild(p);return s;}
+function goHome(){
+  const n=panelStack.length;if(!n)return;
+  panelStack.slice().reverse().forEach(hidePanel);
+  $("alertSheet").hidden=true;
+  if(hosted()){skipPop++;try{history.go(-n);}catch(e){skipPop--;}}
+  window.scrollTo(0,0);
+}
+document.querySelectorAll(".panel .phead").forEach(function(ph){
+  const pid=ph.parentNode.id;
+  const back=el("button",{type:"button",cls:"navbtn","aria-label":"חזרה"});back.appendChild(svgIcon("M9 5l7 7-7 7"));
+  back.addEventListener("click",function(){closePanel(pid);});
+  ph.insertBefore(back,ph.firstChild);
+  const home=el("button",{type:"button",cls:"navbtn home","aria-label":"חזרה לדף הבית"});home.appendChild(svgIcon("M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5"));home.appendChild(el("span",{text:"בית"}));
+  home.addEventListener("click",goHome);
+  ph.appendChild(home);
+});
+document.querySelectorAll(".setrow").forEach(function(r){r.addEventListener("click",function(){if(r.dataset.open==="pPool")renderPool();if(r.dataset.open==="pProj")renderProjects();openPanel(r.dataset.open);});});
+/* ---------- projects ---------- */
+function newPid(){return "p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function autoName(s){
+  for(const b of (s.blocks||[])){if(b.type==="inst"||b.type==="hype")continue;
+    for(const l of String(b.text||"").split("\n")){const t=l.replace(/[֑-ׇ]/g,"").trim();if(t&&!(t.charAt(0)==="["||headType(t)))return t.length>30?t.slice(0,30)+"…":t;}}
+  return "";
+}
+function projTitle(s){return (s.name&&s.name.trim())||autoName(s)||"שיר בלי שם";}
+function fmtDate(t){try{const d=new Date(t);return d.toLocaleDateString("he-IL")+" "+d.toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"});}catch(e){return "";}}
+function storeProject(){
+  if(S.example)return;
+  if(!S.pid)S.pid=newPid();
+  let e=PROJ.find(function(x){return x.id===S.pid;});
+  if(!e){e={id:S.pid};PROJ.unshift(e);}
+  e.name=projTitle(S);e.updated=Date.now();e.data=JSON.stringify(S);
+  saveProjects();
+}
+function flushSave(){clearTimeout(saveT);try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}storeProject();}
+function resetUi(){
+  openId=null;nikId=null;activeId=null;lastCur=null;if(typeof nikEl!=="undefined"&&nikEl){nikEl=null;nikPanel.remove();}
+  POOL=S.pool=S.pool||{};
+  syncControls();renderGenres();renderPool();renderBlocks();renderQuestions();refreshOut(true);
+  $("pasteAll").value="";$("pasteBox").open=!S.blocks.length;$("btnUndo").hidden=!S.blocks.some(function(b){return b.orig!==undefined;});
+  showProjName();
+}
+function showProjName(){$("projName").textContent=S.example?"שיר לדוגמה":projTitle(S);$("projNameIn").value=S.name||"";$("projNameIn").placeholder=autoName(S)||"שם השיר";}
+function openProject(id){
+  const e=PROJ.find(function(x){return x.id===id;});if(!e)return;
+  flushSave();
+  let r=null;try{r=fixState(JSON.parse(e.data));}catch(err){r=null;}
+  if(!r){$("addStatus").textContent="לא הצלחתי לפתוח את הפרויקט.";return;}
+  r.pid=id;S=r;resetUi();goHome();save();
+  $("addStatus").textContent="נפתח: "+projTitle(S)+".";
+}
+function newProject(){
+  flushSave();
+  const keep={};["genre","cat","bpm","vocals","live","addons","extra","mode","o","introOn","outroOn","introTag","outroTag","autoTags","vstyle","pstyle","exclExtra"].forEach(function(k){if(S[k]!==undefined)keep[k]=JSON.parse(JSON.stringify(S[k]));});
+  S=Object.assign(exampleState(),keep,{example:false,blocks:[],questions:[],fixes:{},pool:{},introCue:"",outroCue:"",styleManual:null,genre2:"",name:"",pid:newPid()});
+  resetUi();goHome();save();
+  $("addStatus").textContent="פרויקט חדש נפתח. הדבק את המילים בתיבה.";
+}
+function renderProjects(){
+  const box=$("projList");box.textContent="";
+  const list=PROJ.slice().sort(function(a,b){return (b.updated||0)-(a.updated||0);});
+  if(!list.length)box.appendChild(el("p",{cls:"hint",style:"margin:0",text:"עוד אין שירים שמורים. כל שיר שתעבוד עליו יישמר כאן לבד."}));
+  list.forEach(function(e){
+    const cur=e.id===S.pid;
+    const open=el("button",{type:"button",cls:cur?"":"primary",text:cur?"פתוח עכשיו":"פתח"});if(cur)open.disabled=true;
+    open.addEventListener("click",function(){openProject(e.id);});
+    const dup=el("button",{type:"button",text:"שכפל"});
+    dup.addEventListener("click",function(){if(cur)flushSave();const c={id:newPid(),name:e.name+" (עותק)",updated:Date.now(),data:e.data};try{const d=JSON.parse(c.data);d.pid=c.id;d.name=c.name;c.data=JSON.stringify(d);}catch(err){}PROJ.unshift(c);saveProjects();renderProjects();});
+    const del=el("button",{type:"button",text:"מחק"});
+    del.addEventListener("click",function(){
+      if(!del.dataset.arm){del.dataset.arm="1";del.textContent="לחץ שוב למחיקה";setTimeout(function(){delete del.dataset.arm;del.textContent="מחק";},3000);return;}
+      PROJ=PROJ.filter(function(x){return x.id!==e.id;});saveProjects();
+      if(cur){const nx=PROJ.slice().sort(function(a,b){return (b.updated||0)-(a.updated||0);})[0];if(nx){const r=fixState(JSON.parse(nx.data));r.pid=nx.id;S=r;resetUi();save();}else{newProject();return;}}
+      renderProjects();
+    });
+    box.appendChild(el("div",{cls:"projrow"+(cur?" cur":"")},[
+      el("div",{cls:"row"},[el("strong",{cls:"grow",text:e.name||"שיר בלי שם"}),el("span",{cls:"count",text:fmtDate(e.updated)})]),
+      el("div",{cls:"row"},[open,dup,del])
+    ]));
+  });
+}
+$("btnProj").addEventListener("click",function(){renderProjects();openPanel("pProj");});
+$("projRow").addEventListener("click",function(){renderProjects();openPanel("pProj");});
+$("projNew").addEventListener("click",newProject);
+$("btnNew").addEventListener("click",newProject);
+$("projNameIn").addEventListener("input",function(){S.example=false;S.name=$("projNameIn").value;save();showProjName();$("projNameIn").value=S.name;});
 $("barStatus").addEventListener("click",function(){
   if(WARN.length){const sh=$("alertSheet");sh.hidden=!sh.hidden;}
-  else{openPanel("pMore");$("audit").scrollIntoView({block:"start"});}
+  else{openPanel("pSetCheck");}
 });
 $("btnMore").addEventListener("click",function(){openPanel("pMore");});
+showProjName();
 $("styleRow").addEventListener("click",function(){openPanel("pStyle");});
 $("btnFxLib").addEventListener("click",function(){openPanel("pFx");});
-$("btnFxLib2").addEventListener("click",function(){openPanel("pFx");});
 document.querySelectorAll("[data-close]").forEach(function(b){b.addEventListener("click",function(){closePanel(b.dataset.close);});});
 window.addEventListener("popstate",function(){if(skipPop>0){skipPop--;return;}const id=panelStack[panelStack.length-1];if(id)hidePanel(id);});
 $("sheetClose").addEventListener("click",function(){$("alertSheet").hidden=true;});
