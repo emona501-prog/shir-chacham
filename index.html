@@ -169,6 +169,7 @@ details .stack{margin-top:10px}
     <div class="stack">
       <textarea id="pasteAll" class="he" rows="7" aria-label="כל המילים של השיר" placeholder="בית 1&#10;המילים של הבית&#10;&#10;פזמון&#10;המילים של הפזמון"></textarea>
       <p class="hint" style="margin:0">כותרות כמו בית 1, פזמון, גשר, ראפ, מעבר או דרופ הופכות לתגיות באנגלית. "פזמון" לבד, בלי מילים אחריו, מכניס שוב את הפזמון. בלי כותרות, החלוקה לפי שורות ריקות.</p>
+      <div class="f">תגיות במילים<div id="tagChoice" class="chips"></div></div>
       <button id="btnSplit" class="primary" type="button">חלק את השיר לבד</button>
     </div>
   </details>
@@ -222,6 +223,7 @@ details .stack{margin-top:10px}
 
 <div id="pStyle" class="panel" hidden>
   <div class="phead"><strong class="grow">הסגנון</strong></div>
+  <button id="openMy" type="button">הסגנונות השמורים שלי</button>
   <div class="card">
     <input type="search" id="gSearch" class="he" style="font-size:16px" placeholder="חיפוש: שם, כלי נגינה, אווירה" aria-label="חיפוש סגנון">
     <div class="f">קצב<div id="gEnergy" class="chips"></div></div>
@@ -265,6 +267,20 @@ details .stack{margin-top:10px}
     <label class="f">להוסיף לשלילה (באנגלית)<input type="text" id="exclExtra" class="ltr" placeholder="autotune, dubstep"></label>
     <button id="copyExcl" type="button">העתק Exclude Styles</button>
   </div>
+  <div class="card">
+    <strong>שמירה והמשך</strong>
+    <label class="f">שם לסגנון השמור<input type="text" id="myName" class="he" style="font-size:16px" placeholder="למשל: מזרחי כבד עם כינורות"></label>
+    <button id="mySave" type="button">שמור בסגנונות שלי</button>
+    <button id="goSettings" type="button">שמור והמשך להגדרות</button>
+    <button id="goSong" class="primary" type="button">שמור ועבור לכתיבת השיר</button>
+    <div id="mySaveMsg" class="status" role="status"></div>
+  </div>
+</div>
+
+<div id="pMy" class="panel" hidden>
+  <div class="phead"><strong class="grow">הסגנונות שלי</strong></div>
+  <p class="hint" style="margin:0">לחיצה על "השתמש" מחזירה את כל הבחירות של הסגנון: ז'אנר, קצב, קול, הפקה, כלים, תוספות ושדה השלילה.</p>
+  <div id="myList" class="stack"></div>
 </div>
 
 <div id="pMore" class="panel" hidden>
@@ -272,6 +288,7 @@ details .stack{margin-top:10px}
   <div class="setgroup">
     <div class="setlabel">השיר</div>
     <button type="button" class="setrow" data-open="pStyle"><span class="grow"><strong>סגנון ומוזיקה</strong><small>ז'אנר, קצב, קול, הפקה ושדה שלילה</small></span><span class="chev" aria-hidden="true"></span></button>
+    <button type="button" class="setrow" data-open="pMy"><span class="grow"><strong>הסגנונות שלי</strong><small>סגנונות ששמרת לשירים הבאים</small></span><span class="chev" aria-hidden="true"></span></button>
     <button type="button" class="setrow" data-open="pSetSong"><span class="grow"><strong>סוג השיר וניקוד</strong><small>תורני, מודרני או ראפ, וכללי הניקוד</small></span><span class="chev" aria-hidden="true"></span></button>
     <button type="button" class="setrow" data-open="pSetEdges"><span class="grow"><strong>פתיח וסיום</strong><small>תגיות וקריאות בתחילת השיר ובסופו</small></span><span class="chev" aria-hidden="true"></span></button>
   </div>
@@ -379,7 +396,7 @@ details .stack{margin-top:10px}
 </div>
 <script>
 "use strict";
-const APP_VERSION=33;
+const APP_VERSION=34;
 /* ---------- data ---------- */
 const CAT_DEF={
  "מזרחי וים תיכוני":["Bouzouki and Darbuka Intro","Electric Bouzouki Solo","Big Hafla Ending"],
@@ -1323,7 +1340,7 @@ function chooseGenre(g){
   const fi=FX.findIndex(function(c){return c[0]===fxMap[g.cat];});if(fi>=0){$("fxCat").value=String(fi);renderFx();}
   const msg=applyGenreTags();
   syncControls();renderGenres();renderBlocks();refreshOut(true);
-  $("styleMsg").textContent="נבחר: "+g.he+"."+(msg?" "+msg:"");$("addStatus").textContent=msg;
+  $("styleMsg").textContent="נבחר: "+g.he+"."+(msg?" "+msg:"");$("addStatus").textContent=msg;if(typeof renderTagChoice==="function")renderTagChoice();
 }
 let FAVS=[];try{FAVS=JSON.parse(localStorage.getItem("shir-chacham-favs")||"[]")||[];}catch(e){FAVS=[];}
 let energy="all";
@@ -1637,7 +1654,60 @@ document.querySelectorAll(".panel .phead").forEach(function(ph){
   home.addEventListener("click",goHome);
   ph.appendChild(home);
 });
-document.querySelectorAll(".setrow").forEach(function(r){r.addEventListener("click",function(){if(r.dataset.open==="pPool")renderPool();if(r.dataset.open==="pProj")renderProjects();openPanel(r.dataset.open);});});
+document.querySelectorAll(".setrow").forEach(function(r){r.addEventListener("click",function(){if(r.dataset.open==="pPool")renderPool();if(r.dataset.open==="pProj")renderProjects();if(r.dataset.open==="pMy")renderMy();openPanel(r.dataset.open);});});
+
+/* ---------- my saved styles ---------- */
+const MYKEYS=["genre","cat","bpm","vocals","live","addons","extra","introOn","outroOn","introTag","outroTag","autoTags","vstyle","pstyle","exclExtra","genre2","styleManual"];
+let MY=[];try{MY=JSON.parse(localStorage.getItem("shir-chacham-mystyles")||"[]")||[];}catch(e){MY=[];}
+function saveMy(){try{localStorage.setItem("shir-chacham-mystyles",JSON.stringify(MY));}catch(e){}}
+function myAutoName(){const g=genre();let n=g.he;const v=VSTYLES.find(function(x){return x[0]&&x[0]===S.vstyle;});if(v)n+=", "+v[1];const g2=GENRES.find(function(x){return x.id===S.genre2;});if(g2)n+=" + "+g2.he;return n;}
+function storeMy(){
+  const name=$("myName").value.trim()||myAutoName();const data={};
+  MYKEYS.forEach(function(k){if(S[k]!==undefined)data[k]=JSON.parse(JSON.stringify(S[k]));});
+  const old=MY.find(function(x){return x.name===name;});
+  if(old){old.data=data;old.updated=Date.now();}else MY.unshift({id:"m"+Date.now().toString(36),name:name,data:data,updated:Date.now()});
+  saveMy();updMyBtn();return {name:name,replaced:!!old};
+}
+function useMy(id){
+  const m=MY.find(function(x){return x.id===id;});if(!m)return;
+  MYKEYS.forEach(function(k){if(k in m.data)S[k]=JSON.parse(JSON.stringify(m.data[k]));else if(k==="styleManual")S[k]=null;});
+  const msg=applyGenreTags();syncControls();renderGenres();renderBlocks();refreshOut(true);renderTagChoice();save();
+  closePanel("pMy");
+  $("styleMsg").textContent="נטען הסגנון השמור: "+m.name+"."+(msg?" "+msg:"");$("addStatus").textContent="נטען הסגנון: "+m.name+".";
+}
+function updMyBtn(){$("openMy").textContent="הסגנונות השמורים שלי"+(MY.length?" ("+MY.length+")":"");}
+function renderMy(){
+  const box=$("myList");box.textContent="";
+  if(!MY.length)box.appendChild(el("p",{cls:"hint",style:"margin:0",text:"עוד אין סגנונות שמורים. במסך הסגנון, בתחתית, לוחצים על \"שמור בסגנונות שלי\"."}));
+  MY.forEach(function(m){
+    const g=GENRES.find(function(x){return x.id===m.data.genre;});
+    const use=el("button",{type:"button",cls:"primary",text:"השתמש"});use.addEventListener("click",function(){useMy(m.id);});
+    const del=el("button",{type:"button",text:"מחק"});let armed=false;
+    del.addEventListener("click",function(){if(!armed){armed=true;del.textContent="לחץ שוב למחיקה";return;}MY=MY.filter(function(x){return x.id!==m.id;});saveMy();updMyBtn();renderMy();});
+    box.appendChild(el("div",{cls:"card"},[el("strong",{text:m.name}),el("small",{cls:"hint",text:(g?g.he+" · ":"")+(m.data.bpm||"")+" BPM"}),el("div",{cls:"row"},[use,del])]));
+  });
+}
+function renderTagChoice(){
+  const box=$("tagChoice");box.textContent="";const on=S.autoTags!==false;
+  [[true,"תגיות לפי הסגנון ("+genre().he+")"],[false,"בלי תגיות סגנון"]].forEach(function(o){
+    const b=el("button",{type:"button",cls:"chip",text:o[1],"aria-pressed":String(on===o[0])});
+    b.addEventListener("click",function(){S.autoTags=o[0];$("autoTags").checked=o[0];const m=applyGenreTags();renderBlocks();refreshOut();renderTagChoice();save();if(m)$("addStatus").textContent=m;});
+    box.appendChild(b);
+  });
+  const ch=el("button",{type:"button",cls:"chip",text:"בחר סגנון אחר"});ch.addEventListener("click",function(){openPanel("pStyle");});box.appendChild(ch);
+}
+$("openMy").addEventListener("click",function(){renderMy();openPanel("pMy");});
+$("mySave").addEventListener("click",function(){const r=storeMy();$("mySaveMsg").textContent=(r.replaced?"עודכן":"נשמר")+" בסגנונות שלי: "+r.name+".";});
+$("goSettings").addEventListener("click",function(){flushSave();if(panelStack.indexOf("pMore")>=0)closePanel("pStyle");else{closePanel("pStyle");setTimeout(function(){openPanel("pMore");},60);}});
+$("goSong").addEventListener("click",function(){
+  flushSave();goHome();renderTagChoice();
+  setTimeout(function(){
+    if(!S.blocks.length||S.example){$("pasteBox").open=true;$("pasteBox").scrollIntoView({block:"start"});$("pasteAll").focus();}
+    else $("blocks").scrollIntoView({block:"start"});
+    $("addStatus").textContent="הסגנון נשמר. "+((!S.blocks.length||S.example)?"הדבק את המילים ולחץ \"חלק את השיר לבד\".":"התגיות של הסגנון כבר בשיר.");
+  },120);
+});
+updMyBtn();renderTagChoice();
 /* ---------- projects ---------- */
 function newPid(){return "p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
 function autoName(s){
@@ -1659,7 +1729,7 @@ function flushSave(){clearTimeout(saveT);try{localStorage.setItem(KEY,JSON.strin
 function resetUi(){
   openId=null;nikId=null;activeId=null;lastCur=null;if(typeof nikEl!=="undefined"&&nikEl){nikEl=null;nikPanel.remove();}
   POOL=S.pool=S.pool||{};
-  syncControls();renderGenres();renderPool();renderBlocks();renderQuestions();refreshOut(true);
+  syncControls();renderGenres();renderPool();renderBlocks();renderQuestions();refreshOut(true);if(typeof renderTagChoice==="function")renderTagChoice();
   $("pasteAll").value="";$("pasteBox").open=!S.blocks.length;$("btnUndo").hidden=!S.blocks.some(function(b){return b.orig!==undefined;});
   showProjName();
 }
@@ -1736,7 +1806,7 @@ $("gSearch").addEventListener("input",function(){renderGenres();});
 [["introTag","introTag"],["outroTag","outroTag"],["introCue","introCue"],["outroCue","outroCue"]].forEach(function(p){$(p[0]).addEventListener("input",function(){S[p[1]]=$(p[0]).value;refreshOut();});});
 [["oSegol","segol"],["oSheva","sheva"],["oShvaNa","shvaNa"],["oAllHet","allHet"],["oSoftResh","softResh"],["oHardHet","hardHet"],["oKamatz","kamatz"],["oHybrid","hybrid"]].forEach(function(p){$(p[0]).addEventListener("change",function(){S.o[p[1]]=$(p[0]).checked;refreshOut(p[1]==="softResh"||p[1]==="hardHet");});});
 document.querySelectorAll("#modes button").forEach(function(b){b.addEventListener("click",function(){S.mode=b.dataset.mode;S.o.sheva=S.mode==="torani";S.o.shvaNa=S.mode==="torani";syncControls();refreshOut();});});
-$("autoTags").addEventListener("change",function(){S.autoTags=$("autoTags").checked;const m=applyGenreTags();renderBlocks();refreshOut();$("styleMsg").textContent=m||(S.autoTags?"":"תגיות הסגנון הוסרו מהמילים.");});
+$("autoTags").addEventListener("change",function(){S.autoTags=$("autoTags").checked;const m=applyGenreTags();renderBlocks();refreshOut();renderTagChoice();$("styleMsg").textContent=m||(S.autoTags?"":"תגיות הסגנון הוסרו מהמילים.");});
 $("fxCat").addEventListener("change",renderFx);
 $("btnAI").addEventListener("click",runAI);
 $("btnDicta").addEventListener("click",runDicta);
