@@ -234,6 +234,11 @@ header button{background:transparent;border-color:var(--line);border-radius:999p
     <div id="scQuickWrap" class="f">שלי, מועדפים ואחרונים<div id="scQuick" class="hscroll"></div></div>
     <div class="f">משפחות<div id="scCats" class="hscroll"></div></div>
     <div class="row"><button id="scAll" class="grow" type="button"></button><button id="scSearch" type="button">חיפוש</button></div>
+    <div id="gemAsk" class="f" hidden>או תאר את השיר במילים שלך
+      <div class="row" style="flex-wrap:nowrap"><input type="text" id="gemDescr" class="he grow" style="font-size:16px" placeholder="למשל: שיר חתונה מזרחי שמח עם כינורות"><button id="gemStyleBtn" class="primary" type="button" style="flex:none">התאם</button></div>
+      <div id="gemStyleMsg" class="status" role="status"></div>
+    </div>
+    <button id="gemOff" class="ghost" type="button" style="align-self:flex-start;color:var(--accent);border:0;padding:4px 0">חיבור ג'מיני לבחירת סגנון מתיאור חופשי</button>
       <div class="f">תגיות בתוך המילים<div id="tagChoice" class="chips"></div></div>
       <details class="adv">
         <summary>מתקדם: קצב, קול, הפקה, כלים ותוספות</summary>
@@ -277,9 +282,11 @@ header button{background:transparent;border-color:var(--line);border-radius:999p
     <button id="btnPool" type="button">מאגר תיקונים</button>
     <button id="btnAI" type="button">נקד את השיר</button>
     <button id="btnDicta" type="button">נקד את השיר</button>
+    <button id="btnGemCheck" type="button" hidden>בדיקת ניקוד חכמה</button>
     <button id="btnUndo" type="button" hidden>בטל ניקוד</button>
   </div>
   <div id="aiStatus" class="status" role="status"></div>
+  <div id="gemFixes" class="stack" hidden></div>
   <div id="questions" class="stack" hidden></div>
   <div id="blocks" class="song"></div>
   <details id="addBox">
@@ -409,6 +416,7 @@ header button{background:transparent;border-color:var(--line);border-radius:999p
   <div class="setgroup">
     <div class="setlabel">כללי</div>
     <button type="button" class="setrow" data-open="pProj"><span class="grow"><strong>פרויקטים</strong><small>השירים השמורים ופרויקט חדש</small></span><span class="chev" aria-hidden="true"></span></button>
+    <button type="button" class="setrow" data-open="pSetAI"><span class="grow"><strong>בינה מלאכותית (ג'מיני)</strong><small>סגנון מתיאור חופשי, חלוקה חכמה ובדיקת ניקוד</small></span><span class="chev" aria-hidden="true"></span></button>
     <button type="button" class="setrow" data-open="pSetAbout"><span class="grow"><strong>על האפליקציה</strong><small>גרסה ובדיקת עדכון</small></span><span class="chev" aria-hidden="true"></span></button>
   </div>
 </div>
@@ -471,6 +479,26 @@ header button{background:transparent;border-color:var(--line);border-radius:999p
   </details>
 </div>
 
+<div id="pSetAI" class="panel" hidden>
+  <div class="phead"><strong class="grow">בינה מלאכותית (ג'מיני)</strong></div>
+  <div class="card">
+    <strong id="gemState"></strong>
+    <label class="f">מפתח API של ג'מיני<input type="password" id="gemKey" class="ltr" autocomplete="off" spellcheck="false"></label>
+    <button id="gemSave" class="primary" type="button">שמור ובדוק את המפתח</button>
+    <button id="gemDel" type="button" hidden>מחק את המפתח מהטלפון</button>
+    <div id="gemMsg" class="status" role="status"></div>
+  </div>
+  <div class="card">
+    <strong>מה זה נותן</strong>
+    <ol class="tips" style="margin-top:0">
+      <li><b>סגנון מתיאור חופשי:</b> במסך היצירה כותבים במילים איזה שיר רוצים, והאפליקציה בוחרת סגנון, כלים וקול.</li>
+      <li><b>חלוקה חכמה:</b> שיר שהודבק בלי כותרות מתחלק לבד לבתים ולפזמון. המילים לא משתנות.</li>
+      <li><b>בדיקת ניקוד חכמה:</b> בלשונית "השיר", אחרי הניקוד, ג'מיני מציע תיקונים למילים שנוקדו לא נכון לפי ההקשר, ואתה מאשר כל תיקון.</li>
+    </ol>
+    <p class="hint" style="margin:0">המפתח נשמר רק בטלפון הזה, ולא נכנס לקוד של האפליקציה. מילות השיר נשלחות לגוגל רק כשאתה מפעיל אחת מהפעולות האלה. בלי מפתח הכול ממשיך לעבוד כרגיל.</p>
+  </div>
+</div>
+
 <div id="pSetAbout" class="panel" hidden>
   <div class="phead"><strong class="grow">על האפליקציה</strong></div>
   <div class="card">
@@ -506,7 +534,7 @@ header button{background:transparent;border-color:var(--line);border-radius:999p
 </div>
 <script>
 "use strict";
-const APP_VERSION=38;
+const APP_VERSION=39;
 /* ---------- data ---------- */
 const CAT_DEF={
  "מזרחי וים תיכוני":["Bouzouki and Darbuka Intro","Electric Bouzouki Solo","Big Hafla Ending"],
@@ -2050,6 +2078,121 @@ $("btnProj").addEventListener("click",function(){renderProjects();openPanel("pPr
 $("projRow").addEventListener("click",function(){renderProjects();openPanel("pProj");});
 $("projNew").addEventListener("click",newProject);
 $("btnNew").addEventListener("click",function(){newProject();goStep(1);});
+/* ---------- Gemini (optional, key stays on this device) ---------- */
+var GKEY="";try{GKEY=localStorage.getItem("shir-chacham-gkey")||"";}catch(e){}
+var GMODEL="";try{GMODEL=localStorage.getItem("shir-chacham-gmodel")||"";}catch(e){}
+const GBASE="https://generativelanguage.googleapis.com/v1beta/";
+async function gemPickModel(key){
+  const r=await fetch(GBASE+"models?pageSize=200&key="+encodeURIComponent(key));
+  if(!r.ok){const t=r.status===400||r.status===403?"המפתח לא תקין או לא פעיל":"שגיאה "+r.status;throw new Error(t);}
+  const j=await r.json();
+  const ms=(j.models||[]).filter(function(m){return (m.supportedGenerationMethods||[]).indexOf("generateContent")>=0&&/gemini/.test(m.name)&&/flash/.test(m.name)&&!/image|tts|audio|live|embedding|thinking/.test(m.name);});
+  if(!ms.length)throw new Error("לא נמצא מודל מתאים במפתח הזה");
+  const score=function(m){const n=m.name;const v=parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/)||[0,0])[1])||0;return v*10-(/lite/.test(n)?3:0)-(/preview|exp/.test(n)?2:0)-(/-\d{3}$/.test(n)?1:0);};
+  ms.sort(function(a,b){return score(b)-score(a);});
+  return ms[0].name.replace(/^models\//,"");
+}
+async function gemini(prompt,sys){
+  if(!GKEY)throw new Error("אין מפתח");
+  if(!GMODEL){GMODEL=await gemPickModel(GKEY);try{localStorage.setItem("shir-chacham-gmodel",GMODEL);}catch(e){}}
+  const body={contents:[{parts:[{text:prompt}]}],generationConfig:{response_mime_type:"application/json",temperature:0.2}};
+  if(sys)body.systemInstruction={parts:[{text:sys}]};
+  const r=await fetch(GBASE+"models/"+GMODEL+":generateContent?key="+encodeURIComponent(GKEY),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  if(r.status===404){GMODEL="";try{localStorage.removeItem("shir-chacham-gmodel");}catch(e){}throw new Error("המודל הוחלף, נסה שוב");}
+  if(r.status===429)throw new Error("נגמרה המכסה החינמית לעכשיו, נסה בעוד כמה דקות");
+  if(!r.ok)throw new Error(r.status===400||r.status===403?"המפתח לא תקין או לא פעיל":"שגיאה "+r.status);
+  const j=await r.json();
+  const t=(((j.candidates||[])[0]||{}).content||{}).parts;
+  const txt=(t||[]).map(function(x){return x.text||"";}).join("").trim();
+  if(!txt)throw new Error("התשובה חזרה ריקה");
+  return JSON.parse(txt.replace(/^```(?:json)?\s*|\s*```$/g,""));
+}
+function gemUi(){
+  const on=!!GKEY;
+  $("gemAsk").hidden=!on;$("gemOff").hidden=on;$("btnGemCheck").hidden=!on;
+  $("gemState").textContent=on?"ג'מיני מחובר"+(GMODEL?" ("+GMODEL+")":"")+".":"ג'מיני לא מחובר.";
+  $("gemDel").hidden=!on;$("gemKey").value="";$("gemKey").placeholder=on?"מפתח שמור. להחלפה, הדבק מפתח חדש":"הדבק כאן את המפתח";
+}
+$("gemSave").addEventListener("click",async function(){
+  const k=$("gemKey").value.trim();const st=$("gemMsg");if(!k){st.textContent="הדבק קודם את המפתח.";return;}
+  st.textContent="בודק את המפתח…";
+  try{const m=await gemPickModel(k);GKEY=k;GMODEL=m;try{localStorage.setItem("shir-chacham-gkey",k);localStorage.setItem("shir-chacham-gmodel",m);}catch(e){}gemUi();st.textContent="המפתח תקין ונשמר בטלפון הזה בלבד.";}
+  catch(e){st.textContent="המפתח לא נשמר: "+(e&&e.message?e.message:"אין חיבור")+".";}
+});
+$("gemDel").addEventListener("click",function(){GKEY="";GMODEL="";try{localStorage.removeItem("shir-chacham-gkey");localStorage.removeItem("shir-chacham-gmodel");}catch(e){}gemUi();$("gemMsg").textContent="המפתח נמחק מהטלפון.";});
+$("gemOff").addEventListener("click",function(){openPanel("pSetAI");});
+
+/* 1. style from a free description */
+async function gemStyle(){
+  const q=$("gemDescr").value.trim();const st=$("gemStyleMsg");if(!q){st.textContent="כתוב קודם תיאור קצר של השיר.";return;}
+  const btn=$("gemStyleBtn");btn.disabled=true;st.textContent="מתאים סגנון…";
+  try{
+    const list=CATS.map(function(c){return c+": "+GENRES.filter(function(g){return g.cat===c;}).map(function(g){return g.he;}).join(" | ");}).join("\n");
+    const lyr=hasSong()?S.blocks.filter(function(b){return b.type!=="inst";}).map(function(b){return b.text;}).join("\n").slice(0,1200):$("pasteAll").value.slice(0,1200);
+    const j=await gemini("תיאור השיר מהמשתמש: "+q+(lyr?"\n\nמילות השיר (לעזרה בלבד):\n"+lyr:"")+"\n\nרשימת הסגנונות (משפחה: שמות):\n"+list+"\n\nתוספות אפשריות: "+ADDONS.slice(1).map(function(a){return a[0];}).join(" | ")+"\nסגנונות שירה: "+VSTYLES.slice(1).map(function(v,i){return (i+1)+"="+v[1];}).join(" | "),
+      "אתה עוזר לבחור סגנון מוזיקלי לשיר. בחר סגנון אחד בדיוק מתוך הרשימה, בשם המדויק כפי שהוא כתוב. החזר JSON בלבד: {\"genre\":\"שם מהרשימה\",\"addons\":[\"עד 3 שמות מדויקים מהתוספות, או ריק\"],\"vstyle\":0,\"extra\":\"עד 3 תגיות קצרות באנגלית שמשלימות את הבקשה, או מחרוזת ריקה\",\"why\":\"משפט קצר בעברית\"}. vstyle הוא מספר סגנון השירה או 0. לעולם לא זמרת ולא קול נשי. ב-extra אל תכתוב שמות של אמנים.");
+    const g=GENRES.find(function(x){return x.id===String(j.genre||"").trim();});
+    if(!g)throw new Error("ג'מיני החזיר סגנון שלא ברשימה");
+    infoId=g.id;chooseGenre(g);
+    S.addons=(j.addons||[]).map(function(n){const a=ADDONS.find(function(x){return x[0]===n;});return a?a[1]:null;}).filter(Boolean).slice(0,3);
+    const vi=parseInt(j.vstyle,10)||0;S.vstyle=VSTYLES[vi]&&vi>0?VSTYLES[vi][0]:"";
+    S.extra=String(j.extra||"").replace(/[\u0590-\u05FF]/g,"").split(",").map(function(x){return x.trim();}).filter(function(x){return x&&!/female|woman|girl/i.test(x);}).slice(0,3).join(", ").slice(0,120);
+    S.styleManual=null;syncControls();renderAddons();renderGenres();refreshOut(true);save();
+    st.textContent="נבחר: "+g.he+". "+String(j.why||"").slice(0,160);
+  }catch(e){st.textContent="לא הצלחתי: "+(e&&e.message?e.message:"אין חיבור")+".";}
+  btn.disabled=false;
+}
+$("gemStyleBtn").addEventListener("click",gemStyle);
+
+/* 2. smart split of lyrics pasted without headings */
+function hasHeads(raw){return raw.split("\n").some(function(l){const t=l.trim();return t&&(t.charAt(0)==="["||headType(t));});}
+function sameWords(a,b){const n=function(x){return x.replace(/[֑-ׇ]/g,"").replace(/[^א-תa-zA-Z0-9]+/g," ").trim();};return n(a)===n(b);}
+async function gemSplit(raw){
+  const j=await gemini("מילות השיר:\n"+raw,
+    "אתה מחלק שיר לחלקים. אסור לשנות, להוסיף, למחוק או לתקן אף מילה ואף שורה. החזר JSON בלבד: {\"parts\":[{\"type\":\"verse|chorus|bridge|pre\",\"lines\":[\"שורה\",\"שורה\"]}]}. כל שורות השיר חייבות להופיע בדיוק פעם אחת, באותו סדר ובאותו כתיב. פזמון הוא החלק שחוזר או החלק הקליט והכללי. אם שורות הפזמון חוזרות בטקסט כמה פעמים, כל חזרה היא חלק chorus נפרד.");
+  const parts=(j.parts||[]).filter(function(p){return p&&Array.isArray(p.lines)&&p.lines.length;});
+  if(parts.length<2)throw new Error("אין חלוקה");
+  const names={verse:"בית",chorus:"פזמון",bridge:"גשר",pre:"קדם פזמון"};
+  const flat=parts.map(function(p){return p.lines.join("\n");}).join("\n");
+  if(!sameWords(flat,raw))throw new Error("החלוקה שינתה מילים");
+  return parts.map(function(p){return (names[p.type]||"בית")+"\n"+p.lines.join("\n");}).join("\n\n");
+}
+async function createSong(){
+  const raw=$("pasteAll").value.trim();if(!raw)return false;
+  if(GKEY&&!hasHeads(raw)&&raw.split("\n").filter(function(l){return l.trim();}).length>=4){
+    const nb2=$("navNext");nb2.disabled=true;nb2.textContent="מחלק את השיר…";
+    try{$("pasteAll").value=await gemSplit(raw);}catch(e){$("pasteAll").value=raw;}
+    nb2.disabled=false;
+  }
+  splitPaste();return true;
+}
+
+/* 3. smart check of the nikud in context */
+async function gemCheck(){
+  const st=$("aiStatus"),box=$("gemFixes"),btn=$("btnGemCheck");
+  const items=S.blocks.filter(function(b){return b.type!=="inst"&&b.text.trim();});
+  if(!items.length){st.textContent="אין עדיין מילים לבדוק.";return;}
+  btn.disabled=true;st.textContent="ג'מיני בודק את הניקוד לפי ההקשר…";box.textContent="";box.hidden=true;
+  try{
+    const j=await gemini(items.map(function(b){return b.text;}).join("\n"),
+      "לפניך מילות שיר בעברית מנוקדת. מצא רק מילים שהניקוד שלהן שגוי לפי ההקשר: זכר ונקבה, מילים שנכתבות אותו דבר ונקראות אחרת, קמץ קטן, או מילה שנשארה בלי ניקוד. אל תעיר על סגנון, על כתיב מלא או חסר, או על מילים תקינות. החזר JSON בלבד: {\"fixes\":[{\"word\":\"המילה בדיוק כפי שהיא בטקסט\",\"fix\":\"אותה מילה בניקוד הנכון\",\"why\":\"הסבר של עד שש מילים בעברית\"}]}. לכל היותר 12 תיקונים. אם הכול תקין החזר רשימה ריקה.");
+    const all=items.map(function(b){return b.text;}).join("\n");
+    const fx=(j.fixes||[]).filter(function(f){return f&&f.word&&f.fix&&f.word!==f.fix&&all.indexOf(f.word)>=0&&bareOf(f.word).replace(/[וי]/g,"")===bareOf(f.fix).replace(/[וי]/g,"");}).slice(0,12);
+    if(!fx.length){st.textContent="ג'מיני לא מצא מילים שצריך לתקן.";btn.disabled=false;return;}
+    st.textContent="ג'מיני מציע "+fx.length+" תיקונים. בחר מה לקבל.";
+    box.hidden=false;
+    fx.forEach(function(f){
+      const yes=el("button",{type:"button",cls:"primary",text:"תקן"}),no=el("button",{type:"button",text:"השאר"});
+      const row=el("div",{cls:"fixrow",style:"flex-wrap:wrap"},[el("span",{cls:"w",text:f.word+" ← "+f.fix}),el("small",{cls:"hint",style:"margin:0",text:String(f.why||"").slice(0,60)}),yes,no]);
+      yes.addEventListener("click",function(){S.blocks.forEach(function(b){if(b.type!=="inst"&&b.text.indexOf(f.word)>=0){if(b.orig===undefined)b.orig=b.text;b.text=b.text.split(f.word).join(f.fix);}});$("btnUndo").hidden=false;renderBlocks();refreshOut();save();row.remove();if(!box.childNodes.length)box.hidden=true;});
+      no.addEventListener("click",function(){row.remove();if(!box.childNodes.length)box.hidden=true;});
+      box.appendChild(row);
+    });
+  }catch(e){st.textContent="הבדיקה לא הצליחה: "+(e&&e.message?e.message:"אין חיבור")+".";}
+  btn.disabled=false;
+}
+$("btnGemCheck").addEventListener("click",gemCheck);
+gemUi();
 /* ---------- structure & repeats ---------- */
 function structRows(){return S.blocks.filter(function(b){return !b.ag;});}
 function renderStruct(){
@@ -2150,7 +2293,7 @@ $("gDone").addEventListener("click",function(){closePanel("pGenres");});
 document.querySelectorAll("#steps button").forEach(function(b){b.addEventListener("click",function(){goStep(+b.dataset.step);});});
 $("navPrev").addEventListener("click",function(){goStep(STEP===4?3:1);});
 $("navNext").addEventListener("click",function(){
-  if(STEP===1){if($("pasteAll").value.trim()){splitPaste();return;}
+  if(STEP===1){if($("pasteAll").value.trim()){createSong();return;}
     if(!hasSong()&&!S.example){$("pasteBox").open=true;$("pasteAll").focus();return;}}
   flushSave();goStep(STEP===1?3:4);
 });
