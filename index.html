@@ -218,8 +218,9 @@ header button{background:transparent;border-color:var(--line);border-radius:999p
   <details class="card" id="pasteBox" open>
     <summary>הדבקת שיר חדש</summary>
     <div class="stack">
+      <div id="insBar" class="chips" aria-label="הוספה מהירה"></div>
       <textarea id="pasteAll" class="he" rows="7" aria-label="כל המילים של השיר" placeholder="בית 1&#10;המילים של הבית&#10;&#10;פזמון&#10;המילים של הפזמון"></textarea>
-      <p class="hint" style="margin:0">כותרות כמו בית 1, פזמון, גשר, ראפ, מעבר או דרופ הופכות לתגיות באנגלית. "פזמון" לבד, בלי מילים אחריו, מכניס שוב את הפזמון. בלי כותרות, החלוקה לפי שורות ריקות.</p>
+      <p class="hint" style="margin:0">הכפתורים למעלה מכניסים כותרת במקום שבו עומד הסמן. הוראה בעברית בסוגריים מרובעים, למשל [כניסה של טראנס עדין], הופכת לתגית באנגלית (צריך ג'מיני מחובר). סוגריים עגולים הם קריאה שהזמר שר ברקע.</p>
       <button id="btnSplit" type="button" hidden>חלק את השיר</button>
     </div>
   </details>
@@ -283,6 +284,7 @@ header button{background:transparent;border-color:var(--line);border-radius:999p
     <button id="btnAI" type="button">נקד את השיר</button>
     <button id="btnDicta" type="button">נקד את השיר</button>
     <button id="btnGemCheck" type="button" hidden>בדיקת ניקוד חכמה</button>
+    <button id="btnGemTags" class="primary" type="button" hidden>תרגם הוראות בעברית לתגיות</button>
     <button id="btnUndo" type="button" hidden>בטל ניקוד</button>
   </div>
   <div id="aiStatus" class="status" role="status"></div>
@@ -534,7 +536,7 @@ header button{background:transparent;border-color:var(--line);border-radius:999p
 </div>
 <script>
 "use strict";
-const APP_VERSION=39;
+const APP_VERSION=40;
 /* ---------- data ---------- */
 const CAT_DEF={
  "מזרחי וים תיכוני":["Bouzouki and Darbuka Intro","Electric Bouzouki Solo","Big Hafla Ending"],
@@ -1309,7 +1311,7 @@ function renderSong(){
   REPORT=keepR;$("exampleNote").hidden=!S.example;
 }
 function renderBlocks(){
-  renderSong();
+  renderSong();try{updTagBtn();}catch(e){}
   const host=$("partBody");host.textContent="";
   const i=S.blocks.findIndex(function(x){return x.id===openId;});
   if(i>=0)host.appendChild(buildCard(S.blocks[i],i));
@@ -2145,26 +2147,35 @@ async function gemStyle(){
 $("gemStyleBtn").addEventListener("click",gemStyle);
 
 /* 2. smart split of lyrics pasted without headings */
-function hasHeads(raw){return raw.split("\n").some(function(l){const t=l.trim();return t&&(t.charAt(0)==="["||headType(t));});}
+function hasHeads(raw){return raw.split("\n").some(function(l){const t=l.trim();return t&&t.charAt(0)!=="["&&headType(t);});}
 function sameWords(a,b){const n=function(x){return x.replace(/[֑-ׇ]/g,"").replace(/[^א-תa-zA-Z0-9]+/g," ").trim();};return n(a)===n(b);}
 async function gemSplit(raw){
   const j=await gemini("מילות השיר:\n"+raw,
-    "אתה מחלק שיר לחלקים. אסור לשנות, להוסיף, למחוק או לתקן אף מילה ואף שורה. החזר JSON בלבד: {\"parts\":[{\"type\":\"verse|chorus|bridge|pre\",\"lines\":[\"שורה\",\"שורה\"]}]}. כל שורות השיר חייבות להופיע בדיוק פעם אחת, באותו סדר ובאותו כתיב. פזמון הוא החלק שחוזר או החלק הקליט והכללי. אם שורות הפזמון חוזרות בטקסט כמה פעמים, כל חזרה היא חלק chorus נפרד.");
+    "אתה מחלק שיר לחלקים. שורה בסוגריים מרובעים או עגולים היא הוראה: השאר אותה כשורה נפרדת במקומה, בדיוק כפי שהיא. אסור לשנות, להוסיף, למחוק או לתקן אף מילה ואף שורה. החזר JSON בלבד: {\"parts\":[{\"type\":\"verse|chorus|bridge|pre\",\"lines\":[\"שורה\",\"שורה\"]}]}. כל שורות השיר חייבות להופיע בדיוק פעם אחת, באותו סדר ובאותו כתיב. פזמון הוא החלק שחוזר או החלק הקליט והכללי. אם שורות הפזמון חוזרות בטקסט כמה פעמים, כל חזרה היא חלק chorus נפרד.");
   const parts=(j.parts||[]).filter(function(p){return p&&Array.isArray(p.lines)&&p.lines.length;});
   if(parts.length<2)throw new Error("אין חלוקה");
   const names={verse:"בית",chorus:"פזמון",bridge:"גשר",pre:"קדם פזמון"};
   const flat=parts.map(function(p){return p.lines.join("\n");}).join("\n");
   if(!sameWords(flat,raw))throw new Error("החלוקה שינתה מילים");
-  return parts.map(function(p){return (names[p.type]||"בית")+"\n"+p.lines.join("\n");}).join("\n\n");
+  return parts.map(function(p){const ls=p.lines.slice(),pre=[];while(ls.length&&/^\s*\[/.test(ls[0]))pre.push(ls.shift());return (pre.length?pre.join("\n")+"\n\n":"")+(ls.length?(names[p.type]||"בית")+"\n"+ls.join("\n"):"");}).join("\n\n");
 }
 async function createSong(){
-  const raw=$("pasteAll").value.trim();if(!raw)return false;
+  let raw=$("pasteAll").value.trim();if(!raw)return false;
+  HEBTAG.lastIndex=0;
+  if(GKEY&&HEBTAG.test(raw)){
+    const nb1=$("navNext");nb1.disabled=true;nb1.textContent="מתרגם הוראות…";
+    try{raw=(await gemTagsIn(raw)).text;$("pasteAll").value=raw;}catch(e){}
+    nb1.disabled=false;
+  }
+  HEBTAG.lastIndex=0;
   if(GKEY&&!hasHeads(raw)&&raw.split("\n").filter(function(l){return l.trim();}).length>=4){
     const nb2=$("navNext");nb2.disabled=true;nb2.textContent="מחלק את השיר…";
     try{$("pasteAll").value=await gemSplit(raw);}catch(e){$("pasteAll").value=raw;}
     nb2.disabled=false;
   }
-  splitPaste();return true;
+  splitPaste();updTagBtn();
+  HEBTAG.lastIndex=0;if(HEBTAG.test($("blocks").textContent)||!$("btnGemTags").hidden)$("aiStatus").textContent=GKEY?"נשארו הוראות בעברית. לחץ \"תרגם הוראות בעברית לתגיות\".":"יש בשיר הוראות בעברית. כדי לתרגם אותן לתגיות צריך לחבר ג'מיני בהגדרות.";
+  HEBTAG.lastIndex=0;return true;
 }
 
 /* 3. smart check of the nikud in context */
@@ -2192,6 +2203,55 @@ async function gemCheck(){
   btn.disabled=false;
 }
 $("btnGemCheck").addEventListener("click",gemCheck);
+/* 4. Hebrew instructions in [brackets] become English tags */
+const HEBTAG=/\[([^\]\n]*[א-ת][^\]\n]*)\]/g;
+async function gemTags(list){
+  const j=await gemini(list.map(function(t,i){return (i+1)+". "+t;}).join("\n")+"\n\nסגנון השיר: "+genre().base.split(",")[0],
+    "כל שורה היא הוראת הפקה בעברית לשיר. תרגם כל אחת לתגית אחת באנגלית עבור Suno: 2 עד 7 מילים, Title Case, שמתארת כלי נגינה, מקצב, אנרגיה או מעבר, לפי כוונת הכותב. בלי שמות של אמנים, ובלי קול נשי. אם ההוראה היא שם של חלק (פזמון, בית, גשר, דרופ, פתיחה, סיום) החזר Chorus, Verse, Bridge, Drop, Intro, Outro. החזר JSON בלבד: {\"tags\":[\"...\"]} באותו סדר ובאותו מספר.");
+  const out=(j.tags||[]).map(function(t){return String(t||"").replace(/[\[\]\n]/g," ").replace(/[^\x20-\x7E]/g,"").replace(/female|woman|girl/gi,"").replace(/\s+/g," ").trim().slice(0,80);});
+  if(out.length!==list.length||out.some(function(t){return !t;}))throw new Error("התרגום חזר חלקי");
+  return out;
+}
+async function gemTagsIn(text){
+  const found=[];text.replace(HEBTAG,function(m,t){if(found.indexOf(t.trim())<0)found.push(t.trim());return m;});
+  if(!found.length)return {text:text,n:0};
+  const en=await gemTags(found);
+  return {text:text.replace(HEBTAG,function(m,t){return "["+en[found.indexOf(t.trim())]+"]";}),n:found.length};
+}
+function updTagBtn(){HEBTAG.lastIndex=0;const n=S.blocks.some(function(b){if(b.ag)return false;if(b.type==="inst")return /[א-ת]/.test(b.text);HEBTAG.lastIndex=0;return HEBTAG.test(b.text);});HEBTAG.lastIndex=0;$("btnGemTags").hidden=!n;}
+$("btnGemTags").addEventListener("click",async function(){
+  const st=$("aiStatus"),btn=$("btnGemTags");
+  if(!GKEY){st.textContent="כדי לתרגם הוראות בעברית צריך לחבר ג'מיני בהגדרות.";openPanel("pSetAI");return;}
+  btn.disabled=true;st.textContent="מתרגם את ההוראות לתגיות…";let n=0;
+  try{
+    const heb=[];const add=function(t){t=t.trim();if(t&&heb.indexOf(t)<0)heb.push(t);};
+    const instLines=function(b){return b.text.split("\n").map(function(l){return l.trim().replace(/^\[|\]$/g,"").trim();}).filter(Boolean);};
+    S.blocks.forEach(function(b){if(b.ag)return;if(b.type==="inst")instLines(b).forEach(function(l){if(/[\u05D0-\u05EA]/.test(l))add(l);});else b.text.replace(HEBTAG,function(m,t){add(t);return m;});});
+    const en=heb.length?await gemTags(heb):[];n=heb.length;
+    S.blocks.forEach(function(b){if(b.ag)return;if(b.type==="inst")b.text=instLines(b).map(function(l){const k=heb.indexOf(l);return k>=0?en[k]:l;}).join("\n");else b.text=b.text.replace(HEBTAG,function(m,t){const k=heb.indexOf(t.trim());return k>=0?"["+en[k]+"]":m;});});
+    renderBlocks();refreshOut();save();st.textContent="תורגמו "+n+" הוראות לתגיות באנגלית.";
+  }catch(e){st.textContent="התרגום לא הצליח: "+(e&&e.message?e.message:"אין חיבור")+".";}
+  btn.disabled=false;updTagBtn();
+});
+/* quick insert bar above the lyrics box */
+(function(){
+  const box=$("insBar");
+  [["בית","בית"],["פזמון","פזמון"],["ראפ","ראפ"],["גשר","גשר"],["דרופ","דרופ"],["הוראה [ ]","[]"],["קריאה ( )","()"]].forEach(function(o){
+    const b=el("button",{type:"button",cls:"chip",text:o[0]});
+    b.addEventListener("click",function(){
+      const ta=$("pasteAll"),v=ta.value,s=ta.selectionStart==null?v.length:ta.selectionStart;
+      const before=v.slice(0,s).replace(/[ \t]+$/,""),after=v.slice(ta.selectionEnd==null?s:ta.selectionEnd);
+      const pair=o[1]==="[]"||o[1]==="()";
+      const lead=!before?"":/\n\n$/.test(before)?"":/\n$/.test(before)?(pair?"":"\n"):(pair?"\n":"\n\n");
+      const ins=lead+o[1]+(pair?"":"\n");
+      ta.value=before+ins+after.replace(/^[ \t]+/,"");
+      const pos=before.length+ins.length-(pair?1:0);ta.focus();ta.setSelectionRange(pos,pos);
+      ta.dispatchEvent(new Event("input"));
+    });
+    box.appendChild(b);
+  });
+})();
+
 gemUi();
 /* ---------- structure & repeats ---------- */
 function structRows(){return S.blocks.filter(function(b){return !b.ag;});}
