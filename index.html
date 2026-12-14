@@ -171,6 +171,15 @@ select,input[type=text],input[type=number],input[type=search],textarea{border-ra
 input[type=search]{font:inherit;color:var(--ink);width:100%}
 .chip{background:var(--soft);border-color:transparent;padding:8px 14px}
 .chip.new{border:1px dashed var(--line)}
+.kbbar{position:fixed;inset-inline:0;bottom:0;z-index:7;display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--surface);border-top:1px solid var(--line)}
+.kbbar[hidden]{display:none}
+.kbchips{display:flex;gap:6px;overflow-x:auto;flex:1 1 auto;min-width:0;scrollbar-width:none}
+.kbchips::-webkit-scrollbar{display:none}
+.kbchips>*{flex:none}
+.kbbar #kbDone{flex:none;border-radius:999px;padding:8px 16px}
+body.typing .bar{display:none}
+html:has(body.typing){scroll-padding-bottom:80px}
+#pasteBox textarea{resize:none;overflow:hidden}
 .chip.trash{order:99;padding:8px 12px;color:var(--warn);display:inline-flex;align-items:center}
 .chip.mine{box-shadow:inset 0 0 0 1.5px var(--accent)}
 .gq{background:var(--soft);border-color:transparent}
@@ -547,6 +556,10 @@ header button{background:transparent;border-color:var(--line);border-radius:999p
   <button id="barLyrics" type="button" class="primary" hidden>העתק מילים</button>
   <button id="navNext" type="button" class="primary">המשך</button>
 </div>
+<div id="kbBar" class="kbbar" hidden>
+  <div id="kbChips" class="kbchips"></div>
+  <button id="kbDone" class="primary" type="button">סיום</button>
+</div>
 <div id="busy" class="busy" role="status" aria-live="polite" hidden>
   <div class="busybox">
     <div class="notes"><svg class="nt n1" viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="currentColor"/></svg><svg class="nt n2" viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="currentColor"/></svg><svg class="nt n3" viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="currentColor"/></svg></div>
@@ -562,7 +575,7 @@ header button{background:transparent;border-color:var(--line);border-radius:999p
 </div>
 <script>
 "use strict";
-const APP_VERSION=42;
+const APP_VERSION=43;
 /* ---------- data ---------- */
 const CAT_DEF={
  "מזרחי וים תיכוני":["Bouzouki and Darbuka Intro","Electric Bouzouki Solo","Big Hafla Ending"],
@@ -2299,23 +2312,39 @@ $("btnGemTags").addEventListener("click",async function(){
   }catch(e){st.textContent="התרגום לא הצליח: "+(e&&e.message?e.message:"אין חיבור")+".";}
   btn.disabled=false;busyOff();updTagBtn();
 });
-/* quick insert bar above the lyrics box */
-(function(){
-  const box=$("insBar");
-  [["בית","בית"],["פזמון","פזמון"],["ראפ","ראפ"],["גשר","גשר"],["דרופ","דרופ"],["הוראה [ ]","[]"],["קריאה ( )","()"]].forEach(function(o){
+/* quick insert bar above the lyrics box, and a copy that floats above the keyboard */
+const INS=[["בית","בית"],["פזמון","פזמון"],["ראפ","ראפ"],["גשר","גשר"],["דרופ","דרופ"],["הוראה [ ]","[]"],["קריאה ( )","()"]];
+function insAt(o){
+  const ta=$("pasteAll"),v=ta.value,s=ta.selectionStart==null?v.length:ta.selectionStart;
+  const before=v.slice(0,s).replace(/[ \t]+$/,""),after=v.slice(ta.selectionEnd==null?s:ta.selectionEnd);
+  const pair=o[1]==="[]"||o[1]==="()";
+  const lead=!before?"":/\n\n$/.test(before)?"":/\n$/.test(before)?(pair?"":"\n"):(pair?"\n":"\n\n");
+  const ins=lead+o[1]+(pair?"":"\n");
+  ta.value=before+ins+after.replace(/^[ \t]+/,"");
+  const pos=before.length+ins.length-(pair?1:0);ta.focus();ta.setSelectionRange(pos,pos);
+  ta.dispatchEvent(new Event("input"));
+}
+function insChips(box){
+  INS.forEach(function(o){
     const b=el("button",{type:"button",cls:"chip",text:o[0]});
-    b.addEventListener("click",function(){
-      const ta=$("pasteAll"),v=ta.value,s=ta.selectionStart==null?v.length:ta.selectionStart;
-      const before=v.slice(0,s).replace(/[ \t]+$/,""),after=v.slice(ta.selectionEnd==null?s:ta.selectionEnd);
-      const pair=o[1]==="[]"||o[1]==="()";
-      const lead=!before?"":/\n\n$/.test(before)?"":/\n$/.test(before)?(pair?"":"\n"):(pair?"\n":"\n\n");
-      const ins=lead+o[1]+(pair?"":"\n");
-      ta.value=before+ins+after.replace(/^[ \t]+/,"");
-      const pos=before.length+ins.length-(pair?1:0);ta.focus();ta.setSelectionRange(pos,pos);
-      ta.dispatchEvent(new Event("input"));
-    });
+    b.addEventListener("pointerdown",function(e){e.preventDefault();});
+    b.addEventListener("mousedown",function(e){e.preventDefault();});
+    b.addEventListener("click",function(){insAt(o);});
     box.appendChild(b);
   });
+}
+insChips($("insBar"));insChips($("kbChips"));
+(function(){
+  const ta=$("pasteAll"),kb=$("kbBar"),vv=window.visualViewport;let hideT=null;
+  const place=function(){const off=vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;kb.style.bottom=off+"px";};
+  const grow=function(){ta.style.height="auto";ta.style.height=Math.max(170,ta.scrollHeight+4)+"px";};
+  ta.addEventListener("focus",function(){clearTimeout(hideT);kb.hidden=false;document.body.classList.add("typing");place();grow();});
+  ta.addEventListener("blur",function(){hideT=setTimeout(function(){kb.hidden=true;document.body.classList.remove("typing");},150);});
+  ta.addEventListener("input",grow);
+  if(vv){vv.addEventListener("resize",place);vv.addEventListener("scroll",place);}
+  const done=$("kbDone");
+  done.addEventListener("pointerdown",function(e){e.preventDefault();});
+  done.addEventListener("click",function(){ta.blur();});
 })();
 
 gemUi();
