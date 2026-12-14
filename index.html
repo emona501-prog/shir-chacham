@@ -191,6 +191,19 @@ input[type=search]{font:inherit;color:var(--ink);width:100%}
 #pasteBox textarea{min-height:170px}
 details.card{display:block}
 header button{background:transparent;border-color:var(--line);border-radius:999px;font-size:14px}
+.busy{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.busy[hidden]{display:none}
+.busybox{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px 24px;width:min(320px,84vw);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.notes{display:flex;gap:14px;height:52px;align-items:flex-end;color:var(--accent)}
+.nt{animation:ntb 1s ease-in-out infinite}
+.nt.n2{animation-delay:.18s}.nt.n3{animation-delay:.36s}
+@keyframes ntb{0%,100%{transform:translateY(0) rotate(-6deg);opacity:.55}50%{transform:translateY(-16px) rotate(6deg);opacity:1}}
+.busytext{font-size:17px;font-weight:700}
+.busybar{width:100%;height:8px;border-radius:999px;background:var(--soft);overflow:hidden}
+.busybar span{display:block;height:100%;width:0;border-radius:999px;background:var(--grad);transition:width .25s}
+.busybar.ind span{width:40%;animation:ind 1.1s ease-in-out infinite}
+@keyframes ind{0%{margin-inline-start:-40%}100%{margin-inline-start:100%}}
+@media (prefers-reduced-motion:reduce){.nt,.busybar.ind span{animation-duration:2.4s}}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 </style>
 </head>
@@ -241,6 +254,7 @@ header button{background:transparent;border-color:var(--line);border-radius:999p
     </div>
     <button id="gemOff" class="ghost" type="button" style="align-self:flex-start;color:var(--accent);border:0;padding:4px 0">חיבור ג'מיני לבחירת סגנון מתיאור חופשי</button>
       <div class="f">תגיות בתוך המילים<div id="tagChoice" class="chips"></div></div>
+      <div class="f">כתיב המילים<div id="hybChoice" class="chips"></div></div>
       <details class="adv">
         <summary>מתקדם: קצב, קול, הפקה, כלים ותוספות</summary>
         <div class="stack">
@@ -287,6 +301,7 @@ header button{background:transparent;border-color:var(--line);border-radius:999p
     <button id="btnGemTags" class="primary" type="button" hidden>תרגם הוראות בעברית לתגיות</button>
     <button id="btnUndo" type="button" hidden>בטל ניקוד</button>
   </div>
+  <div id="hybNote" class="note" hidden>כתב פונטי משולב פעיל: חלק מהמילים נכתבות באותיות לטיניות. מתאים רק לפסוקים מהתנ"ך. <button id="hybOff" type="button" style="margin-top:6px">כבה וחזור לעברית מנוקדת</button></div>
   <div id="aiStatus" class="status" role="status"></div>
   <div id="gemFixes" class="stack" hidden></div>
   <div id="questions" class="stack" hidden></div>
@@ -529,6 +544,14 @@ header button{background:transparent;border-color:var(--line);border-radius:999p
   <button id="barLyrics" type="button" class="primary" hidden>העתק מילים</button>
   <button id="navNext" type="button" class="primary">המשך</button>
 </div>
+<div id="busy" class="busy" role="status" aria-live="polite" hidden>
+  <div class="busybox">
+    <div class="notes"><svg class="nt n1" viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="currentColor"/></svg><svg class="nt n2" viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="currentColor"/></svg><svg class="nt n3" viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="currentColor"/></svg></div>
+    <div id="busyText" class="busytext"></div>
+    <div id="busyBar" class="busybar ind"><span></span></div>
+    <div id="busyPct" class="hint" style="margin:0"></div>
+  </div>
+</div>
 <div id="alertSheet" class="sheet" hidden>
   <div class="row"><strong class="grow">התראות</strong><button id="sheetClose" type="button">סגור</button></div>
   <p class="hint" style="margin:0">לחיצה על התראה פותחת את החלק ומסמנת את המילה הבעייתית. לחיצה נוספת עוברת למילה הבאה.</p>
@@ -536,7 +559,7 @@ header button{background:transparent;border-color:var(--line);border-radius:999p
 </div>
 <script>
 "use strict";
-const APP_VERSION=40;
+const APP_VERSION=41;
 /* ---------- data ---------- */
 const CAT_DEF={
  "מזרחי וים תיכוני":["Bouzouki and Darbuka Intro","Electric Bouzouki Solo","Big Hafla Ending"],
@@ -1776,7 +1799,7 @@ async function runAI(){
   if(!sampleFn){st.textContent="ניקוד אוטומטי לא זמין כרגע.";return;}
   const items=S.blocks.filter(function(b){return b.type!=="inst"&&b.text.trim();});
   if(!items.length){st.textContent="אין עדיין מילים לנקד.";return;}
-  btn.disabled=true;st.textContent="מנקד את השיר, זה לוקח כמה שניות…";
+  btn.disabled=true;st.textContent="מנקד את השיר, זה לוקח כמה שניות…";busy("מנקד את השיר…");
   try{
     const r=await sampleFn(aiPrompt(items),{cache:false});
     const parts=String(r.text||"").split(/<<<\s*(\d+)\s*>>>/);
@@ -1793,7 +1816,7 @@ async function runAI(){
   }catch(e){
     const code=e&&e.code;
     st.textContent=code==="rate_limited"?"יותר מדי בקשות. נסה שוב בעוד דקה.":code==="not_granted"?"הניקוד האוטומטי צריך אישור שלך כדי לפעול.":"הניקוד לא הצליח. נסה שוב.";
-  }finally{btn.disabled=false;}
+  }finally{btn.disabled=false;busyOff();}
 }
 const DICTA=["https://nakdan-u1-0.loadbalancer.dicta.org.il/api","https://nakdan-2-0.loadbalancer.dicta.org.il/api","https://nakdan-5-3.loadbalancer.dicta.org.il/addnikud"];
 let dictaUrl=null;const dictaCache={};
@@ -1831,11 +1854,11 @@ async function runDicta(){
   if(btn.disabled)return;
   const need=items.some(function(b){return (b.text.match(/[\u05D0-\u05EA][\u05B0-\u05C7\u05D0-\u05EA]*/g)||[]).some(function(w){return w.length>1&&!/[\u05B0-\u05BC\u05C1\u05C2\u05C7]/.test(w);});});
   if(!need){st.textContent="כל המילים בשיר כבר מנוקדות. לתיקון מילה: לחיצה ארוכה עליה.";return;}
-  btn.disabled=true;
+  btn.disabled=true;busy("מנקד את השיר…",0);
   const genre=S.mode==="torani"?"rabbinic":"modern";
   const jobs=[];items.forEach(function(b){b.text.split("\n").forEach(function(l,i){jobs.push({b:b,i:i,l:l,out:l});});});
   let done=0,ok=0,fail=null;
-  const work=async function(j){try{j.out=(await dictaLine(j.l,genre)).replace(/[\u05D0-\u05EA][\u05B0-\u05C7\u05D0-\u05EA]*/g,function(w){const d=DICT[bareOf(w)];return d||w;});ok++;}catch(e){fail=e;}done++;st.textContent="מנקד עם דיקטה: "+done+" מתוך "+jobs.length+" שורות";};
+  const work=async function(j){try{j.out=(await dictaLine(j.l,genre)).replace(/[\u05D0-\u05EA][\u05B0-\u05C7\u05D0-\u05EA]*/g,function(w){const d=DICT[bareOf(w)];return d||w;});ok++;}catch(e){fail=e;}done++;st.textContent="מנקד עם דיקטה: "+done+" מתוך "+jobs.length+" שורות";busy("מנקד את השיר: שורה "+done+" מתוך "+jobs.length,done/jobs.length);};
   try{
     await work(jobs[0]);
     if(!fail){let k=1;await Promise.all([0,1,2,3].map(async function(){while(k<jobs.length){const j=jobs[k++];await work(j);}}));}
@@ -1846,7 +1869,7 @@ async function runDicta(){
     });
     S.questions=[];S.example=false;renderBlocks();renderQuestions();refreshOut();$("btnUndo").hidden=false;
     st.textContent=fail?"נוקד חלקית: בחלק מהשורות דיקטה לא ענה ("+fail.message+"). לחץ שוב כדי להשלים.":"נוקד עם דיקטה. עבור על השיר, ומילה שצריך לתקן: לחיצה ארוכה עליה.";
-  }finally{btn.disabled=false;}
+  }finally{btn.disabled=false;busyOff();}
 }
 function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}
 function renderQuestions(){
@@ -2002,6 +2025,7 @@ function renderMy(){
   });
 }
 function renderTagChoice(){
+  try{renderHybChoice();}catch(e){}
   const box=$("tagChoice");box.textContent="";const on=S.autoTags!==false;
   [[true,"תגיות לפי הסגנון ("+genre().he+")"],[false,"בלי תגיות סגנון"]].forEach(function(o){
     const b=el("button",{type:"button",cls:"chip",text:o[1],"aria-pressed":String(on===o[0])});
@@ -2049,6 +2073,7 @@ function openProject(id){
 function newProject(){
   flushSave();
   const keep={};["genre","cat","bpm","vocals","live","addons","extra","mode","o","introOn","outroOn","introTag","outroTag","autoTags","vstyle","pstyle","exclExtra"].forEach(function(k){if(S[k]!==undefined)keep[k]=JSON.parse(JSON.stringify(S[k]));});
+  if(keep.o)keep.o.hybrid=false;
   S=Object.assign(exampleState(),keep,{example:false,blocks:[],questions:[],fixes:{},pool:{},introCue:"",outroCue:"",styleManual:null,genre2:"",name:"",pid:newPid()});
   resetUi();goHome();save();
   $("addStatus").textContent="פרויקט חדש נפתח. הדבק את המילים בתיבה.";
@@ -2080,6 +2105,25 @@ $("btnProj").addEventListener("click",function(){renderProjects();openPanel("pPr
 $("projRow").addEventListener("click",function(){renderProjects();openPanel("pProj");});
 $("projNew").addEventListener("click",newProject);
 $("btnNew").addEventListener("click",function(){newProject();goStep(1);});
+/* ---------- loading overlay with progress ---------- */
+function busy(text,frac){
+  const o=$("busy");o.hidden=false;$("busyText").textContent=text||"";
+  const bar=$("busyBar");
+  if(typeof frac==="number"){bar.classList.remove("ind");bar.firstElementChild.style.width=Math.round(Math.max(0.04,Math.min(1,frac))*100)+"%";$("busyPct").textContent=Math.round(frac*100)+"%";}
+  else{bar.classList.add("ind");bar.firstElementChild.style.width="";$("busyPct").textContent="";}
+}
+function busyOff(){$("busy").hidden=true;}
+function renderHybChoice(){
+  const box=$("hybChoice");box.textContent="";const on=!!S.o.hybrid;
+  [[false,"עברית מנוקדת"],[true,"פונטי משולב, לפסוקים מהתנ\"ך"]].forEach(function(o){
+    const b=el("button",{type:"button",cls:"chip",text:o[1],"aria-pressed":String(on===o[0])});
+    b.addEventListener("click",function(){S.o.hybrid=o[0];syncControls();renderBlocks();refreshOut();renderHybChoice();save();});
+    box.appendChild(b);
+  });
+  $("hybNote").hidden=!on;
+}
+$("oHybrid").addEventListener("change",function(){renderBlocks();renderHybChoice();});
+$("hybOff").addEventListener("click",function(){S.o.hybrid=false;syncControls();renderBlocks();refreshOut();renderHybChoice();save();});
 /* ---------- Gemini (optional, key stays on this device) ---------- */
 var GKEY="";try{GKEY=localStorage.getItem("shir-chacham-gkey")||"";}catch(e){}
 var GMODEL="";try{GMODEL=localStorage.getItem("shir-chacham-gmodel")||"";}catch(e){}
@@ -2127,7 +2171,7 @@ $("gemOff").addEventListener("click",function(){openPanel("pSetAI");});
 /* 1. style from a free description */
 async function gemStyle(){
   const q=$("gemDescr").value.trim();const st=$("gemStyleMsg");if(!q){st.textContent="כתוב קודם תיאור קצר של השיר.";return;}
-  const btn=$("gemStyleBtn");btn.disabled=true;st.textContent="מתאים סגנון…";
+  const btn=$("gemStyleBtn");btn.disabled=true;st.textContent="מתאים סגנון…";busy("מתאים סגנון לשיר…");
   try{
     const list=CATS.map(function(c){return c+": "+GENRES.filter(function(g){return g.cat===c;}).map(function(g){return g.he;}).join(" | ");}).join("\n");
     const lyr=hasSong()?S.blocks.filter(function(b){return b.type!=="inst";}).map(function(b){return b.text;}).join("\n").slice(0,1200):$("pasteAll").value.slice(0,1200);
@@ -2142,7 +2186,7 @@ async function gemStyle(){
     S.styleManual=null;syncControls();renderAddons();renderGenres();refreshOut(true);save();
     st.textContent="נבחר: "+g.he+". "+String(j.why||"").slice(0,160);
   }catch(e){st.textContent="לא הצלחתי: "+(e&&e.message?e.message:"אין חיבור")+".";}
-  btn.disabled=false;
+  btn.disabled=false;busyOff();
 }
 $("gemStyleBtn").addEventListener("click",gemStyle);
 
@@ -2163,17 +2207,17 @@ async function createSong(){
   let raw=$("pasteAll").value.trim();if(!raw)return false;
   HEBTAG.lastIndex=0;
   if(GKEY&&HEBTAG.test(raw)){
-    const nb1=$("navNext");nb1.disabled=true;nb1.textContent="מתרגם הוראות…";
+    const nb1=$("navNext");nb1.disabled=true;busy("שלב 1 מתוך 3: מתרגם הוראות לתגיות…",0.15);
     try{raw=(await gemTagsIn(raw)).text;$("pasteAll").value=raw;}catch(e){}
     nb1.disabled=false;
   }
   HEBTAG.lastIndex=0;
   if(GKEY&&!hasHeads(raw)&&raw.split("\n").filter(function(l){return l.trim();}).length>=4){
-    const nb2=$("navNext");nb2.disabled=true;nb2.textContent="מחלק את השיר…";
+    const nb2=$("navNext");nb2.disabled=true;busy("שלב 2 מתוך 3: מחלק את השיר לבתים ולפזמון…",0.45);
     try{$("pasteAll").value=await gemSplit(raw);}catch(e){$("pasteAll").value=raw;}
     nb2.disabled=false;
   }
-  splitPaste();updTagBtn();
+  busyOff();splitPaste();updTagBtn();
   HEBTAG.lastIndex=0;if(HEBTAG.test($("blocks").textContent)||!$("btnGemTags").hidden)$("aiStatus").textContent=GKEY?"נשארו הוראות בעברית. לחץ \"תרגם הוראות בעברית לתגיות\".":"יש בשיר הוראות בעברית. כדי לתרגם אותן לתגיות צריך לחבר ג'מיני בהגדרות.";
   HEBTAG.lastIndex=0;return true;
 }
@@ -2183,13 +2227,13 @@ async function gemCheck(){
   const st=$("aiStatus"),box=$("gemFixes"),btn=$("btnGemCheck");
   const items=S.blocks.filter(function(b){return b.type!=="inst"&&b.text.trim();});
   if(!items.length){st.textContent="אין עדיין מילים לבדוק.";return;}
-  btn.disabled=true;st.textContent="ג'מיני בודק את הניקוד לפי ההקשר…";box.textContent="";box.hidden=true;
+  btn.disabled=true;busy("בודק את הניקוד לפי ההקשר…");st.textContent="ג'מיני בודק את הניקוד לפי ההקשר…";box.textContent="";box.hidden=true;
   try{
     const j=await gemini(items.map(function(b){return b.text;}).join("\n"),
       "לפניך מילות שיר בעברית מנוקדת. מצא רק מילים שהניקוד שלהן שגוי לפי ההקשר: זכר ונקבה, מילים שנכתבות אותו דבר ונקראות אחרת, קמץ קטן, או מילה שנשארה בלי ניקוד. אל תעיר על סגנון, על כתיב מלא או חסר, או על מילים תקינות. החזר JSON בלבד: {\"fixes\":[{\"word\":\"המילה בדיוק כפי שהיא בטקסט\",\"fix\":\"אותה מילה בניקוד הנכון\",\"why\":\"הסבר של עד שש מילים בעברית\"}]}. לכל היותר 12 תיקונים. אם הכול תקין החזר רשימה ריקה.");
     const all=items.map(function(b){return b.text;}).join("\n");
     const fx=(j.fixes||[]).filter(function(f){return f&&f.word&&f.fix&&f.word!==f.fix&&all.indexOf(f.word)>=0&&bareOf(f.word).replace(/[וי]/g,"")===bareOf(f.fix).replace(/[וי]/g,"");}).slice(0,12);
-    if(!fx.length){st.textContent="ג'מיני לא מצא מילים שצריך לתקן.";btn.disabled=false;return;}
+    if(!fx.length){st.textContent="ג'מיני לא מצא מילים שצריך לתקן.";btn.disabled=false;busyOff();return;}
     st.textContent="ג'מיני מציע "+fx.length+" תיקונים. בחר מה לקבל.";
     box.hidden=false;
     fx.forEach(function(f){
@@ -2200,7 +2244,7 @@ async function gemCheck(){
       box.appendChild(row);
     });
   }catch(e){st.textContent="הבדיקה לא הצליחה: "+(e&&e.message?e.message:"אין חיבור")+".";}
-  btn.disabled=false;
+  btn.disabled=false;busyOff();
 }
 $("btnGemCheck").addEventListener("click",gemCheck);
 /* 4. Hebrew instructions in [brackets] become English tags */
@@ -2222,7 +2266,7 @@ function updTagBtn(){HEBTAG.lastIndex=0;const n=S.blocks.some(function(b){if(b.a
 $("btnGemTags").addEventListener("click",async function(){
   const st=$("aiStatus"),btn=$("btnGemTags");
   if(!GKEY){st.textContent="כדי לתרגם הוראות בעברית צריך לחבר ג'מיני בהגדרות.";openPanel("pSetAI");return;}
-  btn.disabled=true;st.textContent="מתרגם את ההוראות לתגיות…";let n=0;
+  btn.disabled=true;busy("מתרגם הוראות לתגיות…");st.textContent="מתרגם את ההוראות לתגיות…";let n=0;
   try{
     const heb=[];const add=function(t){t=t.trim();if(t&&heb.indexOf(t)<0)heb.push(t);};
     const instLines=function(b){return b.text.split("\n").map(function(l){return l.trim().replace(/^\[|\]$/g,"").trim();}).filter(Boolean);};
@@ -2231,7 +2275,7 @@ $("btnGemTags").addEventListener("click",async function(){
     S.blocks.forEach(function(b){if(b.ag)return;if(b.type==="inst")b.text=instLines(b).map(function(l){const k=heb.indexOf(l);return k>=0?en[k]:l;}).join("\n");else b.text=b.text.replace(HEBTAG,function(m,t){const k=heb.indexOf(t.trim());return k>=0?"["+en[k]+"]":m;});});
     renderBlocks();refreshOut();save();st.textContent="תורגמו "+n+" הוראות לתגיות באנגלית.";
   }catch(e){st.textContent="התרגום לא הצליח: "+(e&&e.message?e.message:"אין חיבור")+".";}
-  btn.disabled=false;updTagBtn();
+  btn.disabled=false;busyOff();updTagBtn();
 });
 /* quick insert bar above the lyrics box */
 (function(){
@@ -2407,6 +2451,7 @@ $("copyStyle").addEventListener("click",function(){copyText($("styleOut").value,
 $("copyLyrics").addEventListener("click",function(){copyText($("lyricsOut").textContent,$("copyLyrics"));});
 
 POOL=S.pool;renderGenres();renderAddons();renderFx();renderPool();syncControls();renderBlocks();renderQuestions();refreshOut(true);
+(function(){try{if(!localStorage.getItem("shir-chacham-hyb41")){localStorage.setItem("shir-chacham-hyb41","1");if(S.o.hybrid){S.o.hybrid=false;syncControls();renderBlocks();refreshOut();save();}}}catch(e){}})();
 (function(){let st=1;try{st=parseInt(localStorage.getItem("shir-chacham-step")||"1",10)||1;}catch(e){}goStep(hasSong()?st:(st===2?2:1),true);})();
 $("btnUndo").hidden=!S.blocks.some(function(b){return b.orig!==undefined;});
 $("pasteBox").open=!!S.example||!S.blocks.length;
