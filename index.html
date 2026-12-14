@@ -158,6 +158,39 @@ details .stack{margin-top:10px}
 .step>*+*{margin-top:10px}
 .big{font-size:19px;padding:16px;width:100%}
 details.adv>summary{cursor:pointer;color:var(--accent);font-weight:700;padding:6px 0}
+/* v38: lighter look */
+:root{--f-display:var(--f-body);--grad:linear-gradient(135deg,#c2185b,#7b3fe4)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0f0f12;--surface:#1a1a1f;--soft:#26262d;--line:#2f2f38;--muted:#a3a1ad;--grad:linear-gradient(135deg,#f26aa6,#a78bfa)}}
+:root[data-theme="dark"]{--bg:#0f0f12;--surface:#1a1a1f;--soft:#26262d;--line:#2f2f38;--muted:#a3a1ad;--grad:linear-gradient(135deg,#f26aa6,#a78bfa)}
+h1{font-size:22px;font-weight:800;letter-spacing:-.01em}
+.stitle{font-family:var(--f-body);font-size:17px;font-weight:700;margin:14px 0 8px}
+.card{border-radius:18px;padding:14px;gap:12px}
+button{border-radius:12px;padding:9px 14px}
+button.primary{background:var(--grad);border-color:transparent}
+select,input[type=text],input[type=number],input[type=search],textarea{border-radius:12px;background:var(--soft);border-color:transparent;padding:10px 12px}
+input[type=search]{font:inherit;color:var(--ink);width:100%}
+.chip{background:var(--soft);border-color:transparent;padding:8px 14px}
+.chip.new{border:1px dashed var(--line)}
+.chip.mine{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.gq{background:var(--soft);border-color:transparent}
+.note{border-radius:14px}
+.steps{gap:0;background:var(--surface);border-radius:999px;padding:4px;margin:8px 0 6px;top:6px;box-shadow:0 0 0 6px var(--bg)}
+.steps button{border:0;background:transparent;border-radius:999px;padding:9px 4px;font-size:15px;font-weight:500;color:var(--muted);flex-direction:row;justify-content:center}
+.steps button[aria-current=step]{background:var(--soft);color:var(--ink);font-weight:700}
+.bar{border-top:0;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.bar button{border-radius:999px;padding:13px 6px;font-size:16px}
+.bar #navNext{flex:2 1 0}
+.big{border-radius:16px}
+.hscroll{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none;margin-inline:-14px;padding-inline:14px}
+.hscroll::-webkit-scrollbar{display:none}
+.hscroll>*{flex:none}
+.sel{display:flex;gap:10px;align-items:flex-start;background:var(--soft);border-radius:14px;padding:12px}
+.sel strong{font-size:18px}
+.scdesc{font-size:14px;color:var(--muted)}
+.tips{margin:10px 0 0;padding-inline-start:20px;display:flex;flex-direction:column;gap:8px;font-size:15px}
+#pasteBox textarea{min-height:170px}
+details.card{display:block}
+header button{background:transparent;border-color:var(--line);border-radius:999px;font-size:14px}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 </style>
 </head>
@@ -174,37 +207,33 @@ details.adv>summary{cursor:pointer;color:var(--accent);font-weight:700;padding:6
     <button id="updNow" class="primary" type="button" style="margin-top:8px">עדכן עכשיו</button>
   </div>
   <nav id="steps" class="steps" aria-label="שלבי העבודה">
-    <button type="button" data-step="1"><b>1</b><span>מילים</span></button>
-    <button type="button" data-step="2"><b>2</b><span>סגנון</span></button>
-    <button type="button" data-step="3"><b>3</b><span>ניקוד</span></button>
-    <button type="button" data-step="4"><b>4</b><span>לסונו</span></button>
+    <button type="button" data-step="1"><span>יצירה</span></button>
+    <button type="button" data-step="3"><span>השיר</span></button>
+    <button type="button" data-step="4"><span>לסונו</span></button>
   </nav>
   <section id="st1" class="step">
-    <h2 class="stitle">הדבק את מילות השיר</h2>
+    <h2 class="stitle">מילים</h2>
   <div id="exampleNote" class="note" hidden>זה שיר לדוגמה. <button id="btnNew" class="ghost" type="button">התחל שיר חדש</button></div>
-    <div id="songHave" class="note" hidden><span id="songHaveText"></span> <button id="goNext1" class="primary" type="button" style="margin-top:8px">המשך לסגנון</button></div>
+    <div id="songHave" class="note" hidden><span id="songHaveText"></span> <button id="goNext1" type="button" style="margin-top:8px">פתח את השיר</button></div>
   <details class="card" id="pasteBox" open>
     <summary>הדבקת שיר חדש</summary>
     <div class="stack">
       <textarea id="pasteAll" class="he" rows="7" aria-label="כל המילים של השיר" placeholder="בית 1&#10;המילים של הבית&#10;&#10;פזמון&#10;המילים של הפזמון"></textarea>
       <p class="hint" style="margin:0">כותרות כמו בית 1, פזמון, גשר, ראפ, מעבר או דרופ הופכות לתגיות באנגלית. "פזמון" לבד, בלי מילים אחריו, מכניס שוב את הפזמון. בלי כותרות, החלוקה לפי שורות ריקות.</p>
-      <button id="btnSplit" class="primary" type="button">חלק את השיר והמשך</button>
+      <button id="btnSplit" type="button" hidden>חלק את השיר</button>
     </div>
   </details>
   </section>
   <section id="st2" class="step" hidden>
-    <h2 class="stitle">בחר סגנון</h2>
-    <button id="openMy" type="button">הסגנונות השמורים שלי</button>
+    <div class="row" style="align-items:center"><h2 class="stitle grow" style="margin:0">סגנון</h2><button id="openMy" type="button">הסגנונות שלי</button></div>
     <div class="card">
-    <input type="search" id="gSearch" class="he" style="font-size:16px" placeholder="חיפוש: שם, כלי נגינה, אווירה" aria-label="חיפוש סגנון">
-    <div class="f">קצב<div id="gEnergy" class="chips"></div></div>
-    <div id="favWrap" class="f" hidden>המועדפים שלך<div id="gFavs" class="chips"></div></div>
-    <div id="catWrap" class="f">משפחת סגנונות<div id="gcats" class="chips"></div></div>
-    <div id="gTitle" class="f">הסגנונות במשפחה</div>
-    <div id="genres" class="chips"></div>
-    <div id="gInfo" class="note" hidden></div>
-    <p class="hint" style="margin:0">סימן השאלה מציג הסבר בלי לבחור. הכוכב שומר במועדפים. מסגרת מקווקוות: סגנון שעוד לא נבדק בסונו.</p>
-    <div id="styleMsg" class="status" role="status"></div>
+    <div class="sel">
+      <div class="grow"><strong id="scName"></strong><div id="scDesc" class="scdesc"></div><div id="scMeta" class="hint" style="margin:4px 0 0"></div></div>
+      <button id="scChange" type="button">החלף</button>
+    </div>
+    <div id="scQuickWrap" class="f">שלי, מועדפים ואחרונים<div id="scQuick" class="hscroll"></div></div>
+    <div class="f">משפחות<div id="scCats" class="hscroll"></div></div>
+    <div class="row"><button id="scAll" class="grow" type="button"></button><button id="scSearch" type="button">חיפוש</button></div>
       <div class="f">תגיות בתוך המילים<div id="tagChoice" class="chips"></div></div>
       <details class="adv">
         <summary>מתקדם: קצב, קול, הפקה, כלים ותוספות</summary>
@@ -241,7 +270,7 @@ details.adv>summary{cursor:pointer;color:var(--accent);font-weight:700;padding:6
     </details>
   </section>
   <section id="st3" class="step" hidden>
-    <h2 class="stitle">ניקוד ותיקון</h2>
+    <h2 class="stitle">השיר שלך</h2>
   <p class="hint" style="margin:8px 0 0">לחיצה ארוכה על מילה בשיר מכניסה אותה למאגר התיקונים.</p>
   <div id="aiBox" class="row">
     <button id="btnStruct" class="primary" type="button">מבנה והכפלות</button>
@@ -269,7 +298,7 @@ details.adv>summary{cursor:pointer;color:var(--accent);font-weight:700;padding:6
   </section>
   <section id="st4" class="step" hidden>
     <h2 class="stitle">מעתיקים לסונו</h2>
-    <p class="hint" style="margin:0">בסונו: מדביקים את הסגנון בשדה Style of Music (סגנון המוזיקה), ואת המילים בשדה Lyrics (מילים).</p>
+    <p class="hint" style="margin:0">בסונו, במצב Custom (מותאם): את הסגנון מדביקים בשדה Styles (סגנונות), ואת המילים בשדה Lyrics (מילים).</p>
     <button id="bigStyle" class="primary big" type="button">העתק סגנון</button>
     <button id="bigLyrics" class="primary big" type="button">העתק מילים</button>
     <button id="bigCheck" type="button">הצג את המילים המלאות ודוח הבדיקה</button>
@@ -290,6 +319,14 @@ details.adv>summary{cursor:pointer;color:var(--accent);font-weight:700;padding:6
     <button id="copyExcl" type="button">העתק Exclude Styles</button>
   </div>
     </div></details>
+    <details class="card" open><summary>מה לכוון בסונו v6 לפני שיוצרים</summary><ol class="tips">
+      <li><b>Variety (גיוון) על 0.</b> כשהוא מעל אפס, סונו משכתב את הסגנון שהדבקת, כל פעם אחרת.</li>
+      <li><b>Advanced Options (אפשרויות מתקדמות), Vocal Gender (מין הזמר): Male (גבר).</b></li>
+      <li><b>Advanced Options, Exclude (שלילה):</b> מדביקים את שדה השלילה מלמטה.</li>
+      <li><b>Max Mode (מצב מקסימום):</b> להדליק רק לגרסה הסופית של שיר מעל שתי דקות. הוא עולה יותר קרדיטים.</li>
+      <li><b>Weirdness (מוזרות) ו־Style Influence (השפעת הסגנון):</b> להשאיר באמצע. אם סונו בורח מהסגנון, להעלות את Style Influence.</li>
+      <li><b>המודל:</b> v6 לתוצאה מדויקת, v6-wild לניסויים, v6-mini בחינם.</li>
+    </ol></details>
     <button id="btnNew4" type="button">שיר חדש</button>
   </section>
   <div style="display:none">  <button id="styleRow" class="styleRow" type="button"><span id="styleRowText" class="grow"></span><span class="chg">שנה סגנון</span></button>
@@ -334,6 +371,21 @@ details.adv>summary{cursor:pointer;color:var(--accent);font-weight:700;padding:6
 </div>
 
 
+<div id="pGenres" class="panel" hidden>
+  <div class="phead"><strong class="grow">בחירת סגנון</strong></div>
+    <input type="search" id="gSearch" class="he" style="font-size:16px" placeholder="חיפוש: שם, כלי נגינה, אווירה" aria-label="חיפוש סגנון">
+    <div class="f">קצב<div id="gEnergy" class="chips"></div></div>
+    <div id="favWrap" class="f" hidden>המועדפים שלך<div id="gFavs" class="chips"></div></div>
+    <div id="catWrap" class="f">משפחת סגנונות<div id="gcats" class="chips"></div></div>
+    <div id="gTitle" class="f">הסגנונות במשפחה</div>
+    <div id="genres" class="chips"></div>
+    <div id="gInfo" class="note" hidden></div>
+    <p class="hint" style="margin:0">סימן השאלה מציג הסבר בלי לבחור. הכוכב שומר במועדפים. מסגרת מקווקוות: סגנון שעוד לא נבדק בסונו.</p>
+    <div id="styleMsg" class="status" role="status"></div>
+  <button id="gDone" class="primary big" type="button">בחרתי, חזרה</button>
+</div>
+
+<div id="pMy" class="panel" hidden>
   <div class="phead"><strong class="grow">הסגנונות שלי</strong></div>
   <p class="hint" style="margin:0">לחיצה על "השתמש" מחזירה את כל הבחירות של הסגנון: ז'אנר, קצב, קול, הפקה, כלים, תוספות ושדה השלילה.</p>
   <div id="myList" class="stack"></div>
@@ -343,7 +395,7 @@ details.adv>summary{cursor:pointer;color:var(--accent);font-weight:700;padding:6
   <div class="phead"><strong class="grow">הגדרות</strong></div>
   <div class="setgroup">
     <div class="setlabel">השיר</div>
-    <button type="button" class="setrow" data-step="2"><span class="grow"><strong>סגנון ומוזיקה</strong><small>ז'אנר, קצב, קול, הפקה ושדה שלילה</small></span><span class="chev" aria-hidden="true"></span></button>
+    <button type="button" class="setrow" data-step="1"><span class="grow"><strong>סגנון ומוזיקה</strong><small>ז'אנר, קצב, קול, הפקה ושדה שלילה</small></span><span class="chev" aria-hidden="true"></span></button>
     <button type="button" class="setrow" data-open="pMy"><span class="grow"><strong>הסגנונות שלי</strong><small>סגנונות ששמרת לשירים הבאים</small></span><span class="chev" aria-hidden="true"></span></button>
     <button type="button" class="setrow" data-open="pSetSong"><span class="grow"><strong>סוג השיר וניקוד</strong><small>תורני, מודרני או ראפ, וכללי הניקוד</small></span><span class="chev" aria-hidden="true"></span></button>
     <button type="button" class="setrow" data-open="pSetEdges"><span class="grow"><strong>פתיח וסיום</strong><small>תגיות וקריאות בתחילת השיר ובסופו</small></span><span class="chev" aria-hidden="true"></span></button>
@@ -454,7 +506,7 @@ details.adv>summary{cursor:pointer;color:var(--accent);font-weight:700;padding:6
 </div>
 <script>
 "use strict";
-const APP_VERSION=37;
+const APP_VERSION=38;
 /* ---------- data ---------- */
 const CAT_DEF={
  "מזרחי וים תיכוני":["Bouzouki and Darbuka Intro","Electric Bouzouki Solo","Big Hafla Ending"],
@@ -464,7 +516,9 @@ const CAT_DEF={
  "ראפ והיפ הופ":["Hard Beat Intro","Heavy Instrumental Break","Beat Outro"],
  "רוק":["Electric Guitar Riff Intro","Guitar Solo","Big Rock Ending"],
  "עולם ולטיני":["Rhythmic Percussion Intro","Instrumental Solo","Festive Ending"],
- "שקט וקולנועי":["Soft Gentle Intro","Instrumental Interlude","Quiet Fading Ending"]
+ "שקט וקולנועי":["Soft Gentle Intro","Instrumental Interlude","Quiet Fading Ending"],
+ "ילדים":["Playful Glockenspiel Intro","Fun Instrumental Break","Happy Ending with Cheering Kids"],
+ "פיוט ומסורת":["Oud Taqsim Intro","Oud and Kanun Interlude","Soft Oud Ending"]
 };
 const CATS=Object.keys(CAT_DEF);
 function G(cat,he,bpm,base,x){return Object.assign({id:he,cat:CATS[cat],he:he,bpm:bpm,base:base},x||{});}
@@ -566,6 +620,171 @@ const GENRES=[
 const GDESC=Object.assign({"פסיטראנס פרוגרסיב": "פסיטראנס איטי ומהפנט יותר. בס מתגלגל, גרוב שמתפתח לאט ושבירה מלודית. מתאים לשיר ארוך שנבנה בהדרגה.", "דארק פורסט": "פסיטראנס אפל ומסתורי. אפקטים מעוותים, בס עמוק ואווירה של יער בלילה. מתאים לשיר דרמטי, פחות שמח.", "פסיטראנס מזרחי": "פסיטראנס עם סולמות מזרחיים. דרבוקה וטבלה, חליל מזרחי ובס דוהר. מתאים מאוד לניגון או פיוט על ביט טראנס.", "הארד טראנס": "טראנס קשה ומהיר. בעיטה חזקה, צלילי סינתיסייזר חדים ואנרגיה בלי הפסקה.", "מלודיק האוס": "האוס רגשי ורך. מנגינות עדינות, בס חם וקצב קבוע, אווירה של שקיעה. מתאים לשיר געגוע על ביט.", "מזרחי רמיקס": "שיר מזרחי בגרסת מועדון. ביט אלקטרוני קבוע עם דרבוקה ובוזוקי, בנייה ודרופ.", "ים תיכוני אקוסטי": "ים תיכוני שקט וחם. גיטרה קלאסית, דרבוקה רכה ועוּד. מתאים לשיר אישי ורגוע.", "מזרחי שנות ה־90": "המזרחי של אולמות האירועים בשנות התשעים. קלידים מזרחיים, מכונת תופים ודרבוקה, אווירה נוסטלגית.", "חסידי ים תיכוני": "מנגינה חסידית עם צבע מזרחי. קלרינט ובוזוקי יחד, דרבוקה וכלי נשיפה. שמח לריקודים.", "ניגון דבקות": "ניגון איטי של דבקות וגעגוע. זמזום גברי, כלי קשת ופסנתר שקט. מתאים לשיר תפילה.", "רוק יהודי": "מנגינה יהודית עם להקת רוק. גיטרות חשמליות ותופים חיים, פזמון המנוני.", "ראפ מוטיבציה": "ראפ מעודד ומרים. לופ פסנתר, כלי קשת קולנועיים ופזמון שהקהל צועק. מתאים לשירי אמונה וחיזוק.", "בום באפ מזרחי": "היפ־הופ קלאסי על דגימות מזרחיות. עוּד וקאנון חתוכים, תופים חזקים וזרימה קצבית.", "טראפ חסידי": "טראפ מודרני עם קלרינט חסידי. בס 808, מצילות מהירות ואווירה של רחוב."},{"מזרחי קצבי": "פופ ים־תיכוני שמח לריקודים. דרבוקה, בוזוקי חשמלי וכינורות, קצב של חפלה קיצית.", "מזרחי כבד": "בלדה מזרחית איטית ורגשית בסגנון שנות השמונים. הרבה סלסולים, כינורות בוכים, עוּד וקאנון.", "חפלה מקפיצה": "מזרחי מהיר מאוד למסיבות. תופים חזקים, בוזוקי וירטואוזי וכלי נשיפה, האנרגיה של שיא החתונה.", "פופ ים תיכוני": "פופ ישראלי עכשווי עם נגיעה מזרחית עדינה. גיטרה אקוסטית, דרבוקה שקטה ופזמון רגשי, כמו ברדיו.", "יווני בוזוקי": "מוזיקת טברנה יוונית. בוזוקי מהיר מוביל, אקורדיון ומקצבי ריקוד יווניים (חסאפיקו, זייבקיקו).", "יווני עצוב": "בלדה יוונית איטית בקצב ואלס (שלושה רבעים). כינור טורקי עצוב ובוזוקי. מתאים לשירי געגוע וקינה.", "תימני חגיגי": "מקצב תימני מסורתי עם פח ודרבוקה, עוּד ומחיאות כפיים. שירת מענה, אווירה של חינה.", "טורקי ערבסק": "סגנון טורקי דרמטי ועצוב. תזמורת כינורות, סאז וקאנון, שירה מסולסלת וכואבת.", "מרוקאי שעבי": "מוזיקת שמחות מרוקאית בקצב 6/8 מתגלגל. כינור מוביל, עוּד, בנדיר ומחיאות כפיים.", "קווקזי לזגינקה": "ריקוד קווקזי מהיר מאוד בקצב 6/8. תוף דולי, אקורדיון וירטואוזי, שריקות וצעקות.", "דבקה": "ריקוד שורות מהלבנט. חליל מג'ווז חד, תוף כבד עם רקיעות, ופזמון שהקהל צועק יחד.", "חסידי מקפיץ": "מוזיקת חתונות חסידית מהירה (הורה). חצוצרות, טרומבונים, קלרינט ומקהלת גברים.", "ניגון נשמה": "בלדה חסידית איטית ומרגשת. פסנתר, כינור סולו וכלי קשת, נבנית לאט עד שיא. מתאים לקומזיץ.", "פיוט מזרחי": "פיוט ספרדי מסורתי במקאמים. עוּד, קאנון, חליל ניי ותוף מסגרת, שירה מסולסלת.", "קומזיץ אקוסטי": "שירה יהודית עממית עם גיטרות, כמו סביב מדורה. מנגינה פשוטה וחמה שכולם מצטרפים אליה.", "חסידי אלקטרוני": "ניגון חסידי על ביט של מסיבה. בס סינתטי ובעיטה קבועה, עם קלרינט, כלי נשיפה ודרופ.", "טראנס חסידי": "מנגינה חסידית על טראנס מהיר ומרומם. בס דוהר וסינתיסייזרים, אווירה של שמחה ואופוריה.", "חסידי פופ": "מוזיקה יהודית עכשווית בסגנון רדיו. פסנתר, גיטרה, כלי קשת ופזמון המנוני מרומם.", "ואלס חסידי": "ניגון בקצב ואלס (שלושה רבעים), רך ונוסטלגי. אקורדיון, קלרינט וכינור, אווירה של עיירה.", "מארש חסידי": "ניגון צעידה חגיגי ומלכותי בקצב קבוע. תרועות כלי נשיפה, תוף סנר ומקהלת גברים.", "כליזמר": "מוזיקת כליזמרים ממזרח אירופה. קלרינט מיילל, כינור ואקורדיון, קצב פריילעך קופצני.", "חזנות": "תפילה חזנית אשכנזית. קול טנור גדול ומסולסל, קצב חופשי, מקהלה מזמזמת ברקע.", "זמירות שבת": "שירה בלי כלים בכלל, כמו ליד שולחן שבת. קולות גברים בהרמוניה ודפיקות על השולחן.", "ריקוד ברסלב": "ריקוד רחוב שמח בסגנון ברסלב. ביט דאנס קבוע, ריף סינתיסייזר בהיר וקהל שמוחא כפיים.", "פסיטראנס": "טראנס פסיכדלי מהיר של פסטיבלים. בס מתגלגל, בעיטה חזקה, סינתיסייזרים חומציים ודרופים מקפיצים.", "טראנס מלודי": "טראנס מרומם עם מנגינות רגשיות. שטיחי סינתיסייזר, שבירה תזמורתית שקטה ואחריה דרופ המנוני.", "האוס קלאב": "מוזיקת מועדונים שמחה. בעיטה על כל פעמה, אקורדי פסנתר קליטים ובס גרובי.", "דיפ האוס": "האוס רגוע ועמוק לשעות הלילה. בס חם, פסנתר חשמלי רך וקצב מהפנט.", "טכנו מלודי": "טכנו אפל ודוהר. בעיטה תעשייתית כבדה, ארפג'ים מהפנטים ומתח שנבנה לאט.", "דאבסטפ": "מוזיקת בס כבדה בחצי קצב. בס מתנדנד, תופים חזקים ודרופים ענקיים.", "ניצחונות": "טראנס ישראלי מהיר ומלודי משנות התשעים. מנגינות סינתיסייזר תזמורתיות ואופוריות. כאן הוא בלי שירה.", "גואה טראנס": "הטראנס הקלאסי של שנות התשעים. שכבות של מנגינות חומציות בסולמות מזרחיים, אווירה של זריחה.", "טראנס פרוגרסיב": "טראנס איטי יותר שמתפתח בהדרגה. בס חם ומתגלגל, שבירה רגשית ארוכה ודרופ חלק.", "הארדסטייל": "מוזיקת רייב קשה ומהירה. בעיטה מעוותת וחזקה, מנגינה המנונית גדולה, אנרגיה של אצטדיון.", "ביג רום": "מוזיקת הבמה המרכזית בפסטיבלים. בנייה ארוכה עם רעש עולה, ואחריה דרופ מינימלי וחזק.", "דראם אנד בייס": "ביט שבור מהיר מאוד עם בס עמוק. בגרסה הזו הוא רך ומלודי, עם פסנתר ושטיחי צליל.", "אפרו האוס": "האוס עם תופי יד שבטיים. בס מהפנט, קלימבה ומרימבה, שירת קבוצה חוזרת.", "פופ דאנס": "פופ מסחרי קצבי לריקודים. סינתיסייזרים קליטים, בעיטה קבועה והפקה של רדיו.", "בלדת פופ": "בלדה מודרנית רגשית. פסנתר אינטימי, כלי קשת שמתגברים ופזמון גדול.", "סינת'ווייב": "הצליל של שנות השמונים. סינתיסייזרים אנלוגיים, תוף סנר עם הד וגיטרה חשמלית, אווירה של נסיעת לילה.", "דיסקו פאנק": "גרוב של שנות השבעים. בס סלאפ, גיטרת וואה־וואה, כלי קשת ונשיפה, קצב ריקוד שמח.", "אר אנד בי": "מוזיקת נשמה רגועה וחלקה. פסנתר חשמלי חם, בס עמוק, נקישות אצבעות והרמוניות.", "בלדת פסנתר": "בלדה ישראלית שקטה. פסנתר ורביעיית מיתרים, שירה אינטימית שנבנית לפזמון אחרון חזק.", "שירי ארץ ישראל": "שיר עברי נוסטלגי בסגנון הישן. אקורדיון, גיטרה וחליל, שירה בציבור.", "פופ רוק": "פופ שמח עם גיטרות חשמליות ותופים חיים. פזמון עם הרמוניות ומחיאות כפיים.", "אינדי פולק": "פולק חם ואופטימי. גיטרה אקוסטית ומנדולינה, רקיעות ומחיאות כפיים, פזמון קבוצתי.", "שיר ילדים שמח": "שיר ילדים קופצני ופשוט. קסילופון ויוקללה, שריקות, ופזמון שקל להצטרף אליו.", "ראפ שכונתי": "ראפ ישראלי קשוח. ביט בום־באפ כבד, בס 808, דגימת כלי קשת מזרחית ופזמון שהקהל צועק.", "בום באפ": "היפ־הופ קלאסי של שנות התשעים. תופים חזקים, בס חם וסקראצ'ים של תקליט.", "טראפ כבד": "ראפ מודרני. בס 808 רועם, מצילות מהירות מתגלגלות ומנגינת פעמונים אפלה.", "טראפ מזרחי": "טראפ עם דגימות של עוּד ודרבוקה. בס 808 מתגלגל, פזמון מלודי, הרגשה של חצי קצב.", "דריל": "ראפ אפל וקר. בס 808 מחליק, מצילות בשלשות ולופ פסנתר מאיים.", "ראפ מלודי": "ראפ רגשי, חצי מושר. לופ גיטרה עצוב, תופים רגועים, אווירה של לילה מהורהר.", "רוק ישראלי": "רוק מלודי ישראלי קלאסי. גיטרות חשמליות חמות, תופים חיים, אורגן המונד ופזמון להמונים.", "רוק אצטדיונים": "רוק גדול ועוצמתי. אקורדים מעוותים, תופים רועמים וסולו גיטרה.", "הארד רוק ומטאל": "רוק כבד ומהיר. ריפים אגרסיביים, בעיטה כפולה וסולו גיטרה מהיר.", "בלדת רוק": "בלדת רוק איטית. גיטרה נקייה, תופים כבדים, כלי קשת וסולו גיטרה לפני פזמון ענק.", "בלוז רוק": "רוק מחוספס על בסיס בלוז. גיטרת סלייד, קצב שאפל מתנדנד, מפוחית ואורגן.", "רגאטון": "פופ לטיני לריקודים. מקצב דמבו קבוע, גיטרה טרופית ובס חזק.", "רגאיי": "מוזיקה ג'מייקנית רגועה. גיטרה על הפעמה החלשה, בס עגול ועמוק ואורגן חם.", "סלסה": "ריקוד קובני חם. פסנתר מסונקף, חצוצרות וטרומבונים, קונגות ופעמון.", "פלמנקו ג'יפסי": "רומבה צוענית ספרדית. גיטרות מהירות ופרקסיביות, קחון ומחיאות כפיים.", "בלקן ברס": "תזמורת כלי נשיפה בלקנית פרועה. חצוצרות מהירות, טובה ואקורדיון, שמחה של חתונה.", "אפרוביט": "פופ אפריקאי שמשי. מקצב תופים קופצני ומסונקף, גיטרה בהירה ופזמון קליט.", "קאנטרי": "קאנטרי אמריקאי קצבי. גיטרה מצלצלת, בנג'ו וכינור, שירה שמספרת סיפור.", "ג'אז סווינג": "ג'אז של תזמורת גדולה. קונטרבס מהלך, תופים במברשות וכלי נשיפה חדים.", "אקוסטי אינטימי": "שיר שקט בלי חשמל. גיטרה בפריטה, קונטרבס רך וצ'לו, צליל טבעי של חדר.", "סינמטי אפי": "מוזיקת סרטים גדולה. תזמורת, תופי מלחמה ומקהלה, מתח שנבנה לשיא.", "התבודדות": "מוזיקת רקע שקטה למדיטציה ולתפילה. שטיחי צליל איטיים, פסנתר רך, חליל רחוק ושירה בלחישה.", "לו־פיי": "ביט רגוע עם רחש של תקליט. אקורדי פסנתר ג'אזיים, תופים רכים, אווירה של לילה גשום.", "שיר ערש": "שיר ערש עדין. תיבת נגינה, גיטרה רכה וצ'לו, קצב נדנוד איטי."});
 let infoId=null;
 function tempoWord(b){return b<76?"איטי":b<100?"בינוני־איטי":b<120?"בינוני":b<135?"קצבי":b<150?"מהיר":"מהיר מאוד";}
+/* ---------- styles added in v38 ---------- */
+(function(){
+function N(cat,he,bpm,base,desc,x){if(GENRES.some(function(g){return g.id===he;}))return;GENRES.push(G(cat,he,bpm,base,Object.assign({n:1},x||{})));GDESC[he]=desc;}
+/* מזרחי וים תיכוני */
+N(0,"מזרחי עתיק שנות ה־70",96,"Vintage 1970s Israeli Mizrahi, Cassette-Era Oriental Sound, Raw Electric Guitar with Quarter-Tone Bends, Live Darbuka, Vintage Combo Organ, Simple Round Bass, Warm Lo-Fi Tape Feel, Nostalgic Street Market Vibe","המזרחי של הקסטות. גיטרה חשמלית מסולסלת, אורגן ישן ודרבוקה חיה, צליל חם ולא מלוטש.",{i:"Oriental Electric Guitar Intro",b:"Electric Guitar Taqsim Solo"});
+N(0,"מזרחי קלאסי שנות ה־80",100,"Classic 1980s Israeli Mizrahi, Oriental Electric Guitar Lead, Live String Section, Darbuka with Drum Kit, Melismatic Emotional Delivery, Warm Analog Production, Wedding Hall Atmosphere","הצליל של שנות השמונים. גיטרה מזרחית מובילה, כינורות חיים ודרבוקה, שירה מסולסלת.");
+N(0,"שיר דיכאון מזרחי",74,"Sad Mizrahi Heartbreak Ballad, Slow Aching Tempo, Crying Violins, Oriental Keyboard, Soft Darbuka, Heartbroken Melismatic Delivery, Late Night Loneliness","שיר מזרחי עצוב ואיטי. כינורות בוכים, קלידים מזרחיים ושירה כואבת.",{i:"Crying Violin Intro",b:"Sad Violin Solo",o:"Fading Violins"});
+N(0,"מוואל ושיר",78,"Mizrahi Ballad with Free-Rhythm Mawwal Opening, Vocal Improvisation over Violin Drone, Then Slow Heavy Darbuka Groove, Oud, Kanun, Dramatic Strings","פתיחה חופשית בסלסול ארוך (מוואל) בלי קצב, ואז נכנס שיר מזרחי כבד.",{i:"Free-Rhythm Vocal Mawwal over Violin Drone",b:"Oud Taqsim Solo",o:"Fading Violins"});
+N(0,"סלואו חתונה מזרחי",70,"Mizrahi Wedding Slow Song, Romantic Grand Ballad, Sweeping Strings, Piano, Soft Darbuka, Warm Emotional Delivery, Big Final Chorus","בלדה רומנטית גדולה לכניסה לחופה. פסנתר, כינורות ופזמון אחרון חזק.",SOFT);
+N(0,"סלואו מזרחי שנות ה־90",82,"1990s Mizrahi Slow Ballad, Oriental Keyboard Strings, Electric Guitar Fills, Drum Machine with Darbuka, Romantic Melismatic Delivery, Nostalgic Event Hall Sound","סלואו של אולמות שנות התשעים. קלידים מזרחיים, מכונת תופים ושירה רומנטית.");
+N(0,"בלדה מזרחית בפסנתר",76,"Mizrahi Piano Ballad, Intimate Grand Piano, Soft Strings, Subtle Oud Fills, Light Percussion Entering Late, Emotional Melismatic Delivery, Clean Modern Production","בלדה מזרחית שקטה. פסנתר מוביל, מיתרים רכים ועוּד עדין.",SOFT);
+N(0,"מזרחי פופ עכשווי",104,"Modern Israeli Mizrahi Pop, Sleek Electronic Production, Reggaeton-Tinged Beat, Oriental Synth Hook, Darbuka Loops, Deep Sub Bass, Smooth Melodic Delivery, Radio Hit","המזרחי של היום ברדיו. ביט אלקטרוני, הוק סינתיסייזר מזרחי ובס עמוק.");
+N(0,"מזרחי תזמורתי",92,"Grand Orchestral Mizrahi, Full Symphony Strings with Oriental Ensemble, Oud, Kanun, Ney, Timpani Swells, Powerful Melismatic Delivery, Cinematic Concert Production","מזרחי בהפקה ענקית. תזמורת סימפונית יחד עם עוּד, קאנון וניי.",{i:"Orchestral Oriental Overture",b:"Kanun and Strings Interlude",o:"Grand Orchestral Ending"});
+N(0,"ערבי קלאסי טרב",88,"Classical Arabic Tarab, Large Oriental Orchestra, Unison Violin Section, Oud, Kanun, Ney, Riq and Darbuka, Maqam Bayati, Long Expressive Melismatic Phrases, Vintage Concert Hall Sound","מוזיקה ערבית קלאסית של תזמורת גדולה. כינורות יחד, עוּד וקאנון, משפטים ארוכים ומסולסלים.",{i:"Long Oriental Orchestra Introduction",b:"Kanun Taqsim Solo",o:"Orchestra Unison Ending"});
+N(0,"מצרי שעבי",118,"Egyptian Shaabi, Street Party Groove, Maqsum Darbuka Rhythm, Accordion and Oriental Keyboard Lead, Mizmar, Hand Claps, Raw Energetic Delivery","מוזיקת רחוב מצרית שמחה. מקצב מקסום, אקורדיון, קלידים מזרחיים ומחיאות כפיים.");
+N(0,"עיראקי מסורתי",92,"Traditional Iraqi Maqam Style, Santur and Joza Fiddle, Oud, Kanun, Riq, Jurjina Rhythm Flavor, Deep Melismatic Delivery, Old Baghdad Cafe Atmosphere","המסורת העיראקית. סנטור, עוּד וקאנון, שירה עמוקה במקאם.",{i:"Santur Intro",b:"Oud Taqsim Solo"});
+N(0,"פרסי חגיגי",126,"Festive Persian 6/8 Dance, Bandari-Style Groove, Tombak and Daf, Violin and Santur Lead, Bright Keyboard, Hand Claps, Joyful Delivery","ריקוד פרסי שמח בקצב 6/8. טומבק, דף, כינור וסנטור.",{i:"Santur and Tombak Intro",b:"Violin Solo"});
+N(0,"בוכרי חגיגי",120,"Bukharian Celebration Music, Central Asian Doyra Frame Drum Rhythms, Tar and Rubab, Accordion, Clarinet, Festive 6/8 Dance, Strong Proud Delivery","מוזיקת שמחות בוכרית. תוף דוירה, טאר ואקורדיון, קצב ריקוד חגיגי.",{i:"Doyra Drum Intro",b:"Tar Solo"});
+N(0,"כורדי חגיגי",124,"Kurdish Wedding Line Dance, Zurna and Davul, Saz Riffs, Keyboard Lead, Fast Stomping Groove, Shouted Group Responses","ריקוד שורות כורדי לחתונות. זורנה, תוף דאוול וסאז, קצב רקיעות מהיר.",{i:"Zurna and Davul Intro",b:"Zurna Solo"});
+N(0,"תימני מסורתי",96,"Traditional Yemenite Diwan Singing, Tin Drum and Copper Tray Percussion Only, Call and Response Voices, Ornamented Yemenite Melody, No Melodic Instruments, Raw Authentic Feel","שירת הדיוואן התימנית. רק פח ומגש נחושת, שירת מענה, בלי כלי מנגינה.",{i:"Tin Drum Rhythm Intro",b:"Percussion and Clapping Break",o:"Percussion Ending"});
+N(0,"אנדלוסי",84,"Andalusian Orchestra Style, North African Classical Music, Oud, Violins, Kanun, Darbuka and Tar, Choir Responses, Noble Ornamented Delivery, Maqam Hijaz","התזמורת האנדלוסית. כינורות, עוּד וקאנון, מקהלה עונה לסולן, אווירה אצילית.",{i:"Andalusian Orchestra Overture",b:"Violin and Oud Interlude"});
+N(0,"לאדינו",90,"Ladino Sephardic Romance, Spanish Guitar, Oud, Violin, Frame Drum, Gentle Mediterranean Feel, Tender Nostalgic Delivery","רומנסה ספרדית־יהודית. גיטרה ספרדית, עוּד וכינור, רוך ונוסטלגיה.",{i:"Spanish Guitar Intro",b:"Violin Interlude",o:"Soft Guitar Ending"});
+N(0,"טורקי חגיגי 9/8",132,"Turkish Roman Havasi, 9/8 Dance Rhythm, Clarinet Lead with Fast Ornaments, Darbuka, Kanun, Violin, Playful Party Energy","ריקוד טורקי בקצב 9/8 קופצני. קלרינט מהיר ומסולסל, דרבוקה וקאנון.",{i:"Clarinet Taksim Intro",b:"Clarinet Solo"});
+N(0,"יווני לאיקה",104,"Greek Laika, Bouzouki Lead, Baglama, Accordion, Steady Taverna Groove, Passionate Delivery, Warm Live Band Sound","שיר עם יווני עירוני. בוזוקי ובגלמה, קצב טברנה יציב ושירה נלהבת.");
+N(0,"ראי אלג'יראי",110,"Algerian Rai Pop, Synth and Accordion Hooks, Darbuka with Drum Machine, Bendir, Funky Bass, Raw Passionate Delivery","פופ צפון־אפריקאי. הוקים של אקורדיון וסינתיסייזר, דרבוקה ובס קופצני.");
+N(0,"גנאווה מרוקאי",100,"Moroccan Gnawa, Guembri Bass Lute Riff, Metal Qraqeb Castanets, Call and Response Chant, Hypnotic Trance Groove","מוזיקה מרוקאית מהפנטת. גמברי בס, קרקבים ממתכת ושירת מענה חוזרת.",{i:"Guembri Riff Intro",b:"Qraqeb and Guembri Break"});
+/* פיוט ומסורת */
+N(9,"שירת הבקשות",80,"Sephardi Baqashot Singing, Aleppo-Jerusalem Tradition, Group Singing in Unison, Oud, Kanun, Violin, Soft Riq, Maqam Rast, Pre-Dawn Synagogue Atmosphere","שירת הבקשות של שבתות החורף. קבוצת גברים שרה יחד, עוּד וקאנון, אווירת אשמורת.");
+N(9,"פיוט מרוקאי",88,"Moroccan Piyyut, Andalusian Flavor, Oud, Violin, Darbuka, Tar, Choir Answering the Soloist, Warm Ornamented Delivery","פיוט בנוסח מרוקו. כינור ועוּד, מקהלה שעונה לפייטן.");
+N(9,"פיוט תימני",92,"Yemenite Piyyut, Ornamented Yemenite Vocal Style, Tin Drum Pulse, Soft Oud, Call and Response Voices, Ancient Devotional Feel","פיוט בנוסח תימן. סלסול תימני, פח עדין ושירת מענה.");
+N(9,"פיוט חלבי ירושלמי",86,"Jerusalem Sephardi Piyyut, Aleppo Maqam Tradition, Solo Paytan with Oud and Kanun, Violin Answers, Light Riq, Maqam Nahawand, Refined Devotional Mood","פיוט בנוסח ירושלים וחלב. פייטן סולן, עוּד וקאנון, מקאם מעודן.");
+N(9,"סליחות ספרדיות",86,"Sephardi Selichot, Rhythmic Congregational Chant, Call and Response Voices, Light Darbuka Pulse, Oud Drone, Pleading Prayerful Mood, Maqam Hijaz","סליחות בנוסח ספרד. קהל עונה לחזן בקצב, אווירת תחנונים.");
+N(9,"פיוט בלי כלים",78,"A Cappella Sephardi Piyyut, Solo Cantor with Congregation Responses, No Instruments, Natural Synagogue Reverb, Maqam Ornamentation","פיוט בקולות בלבד, כמו בבית הכנסת. חזן וקהל עונה, בלי כלי נגינה.",{i:"Solo Voice Opening",b:"Congregation Humming Interlude",o:"Voices Fade"});
+N(9,"חזנות ספרדית",72,"Sephardi Hazzanut, Free-Rhythm Maqam Vocal Improvisation, Rich Ornamented Tenor, Sparse Oud and Kanun Accompaniment, Sacred Atmosphere","חזנות מזרחית בקצב חופשי. טנור מסולסל במקאם, ליווי דליל של עוּד וקאנון.",{i:"Oud Taqsim Intro",b:"Kanun Taqsim Interlude",o:"Soft Oud Ending"});
+N(9,"פיוט בהפקה מודרנית",96,"Modern Piyyut Fusion, Traditional Sephardi Melody over Contemporary Band, Oud and Electric Guitar, Warm Bass, Live Drums with Darbuka, String Pad, Soulful Delivery","לחן פיוט מסורתי עם להקה של היום. עוּד וגיטרה חשמלית, תופים ודרבוקה.");
+N(9,"פיוט אתני",90,"Ethnic World Music Piyyut, Ney Flute, Santur, Frame Drums, Upright Bass, Spacious Acoustic Production, Meditative Delivery","פיוט בצבע של מוזיקת עולם. ניי, סנטור ותופי מסגרת, הפקה אקוסטית מרווחת.",{i:"Ney Flute Intro",b:"Santur Interlude",o:"Ney Fades"});
+N(9,"מקהלת פייטנים",84,"Paytanim Choir, Large Unison Chorus, Oriental Orchestra, Violins, Oud, Kanun, Darbuka, Majestic Festive Synagogue Sound","מקהלת פייטנים גדולה עם תזמורת מזרחית. חגיגי ומלכותי.");
+N(9,"תהילים בנעימה",70,"Psalms Chant, Slow Sephardi Recitation Melody, Solo Voice, Soft Oud and Ney Background, Deeply Prayerful, Intimate","אמירת תהילים בנעימה איטית. קול יחיד, עוּד וניי שקטים ברקע.",{i:"Soft Ney Intro",b:"Oud Interlude",o:"Ney Fades"});
+N(9,"קינה",60,"Mournful Lament Chant, Slow Free Rhythm, Solo Voice, Low String Drone, Sparse and Dark, Grieving Sacred Mood","קינה איטית ועצובה. קול יחיד מעל צליל מיתרים נמוך וממושך.",{i:"Low String Drone Intro",b:"Solo Cello Lament",o:"Drone Fades to Silence"});
+N(9,"הלל חגיגי",116,"Festive Sephardi Hallel, Joyful Congregational Singing, Hand Claps, Darbuka, Oud, Violin, Bright Maqam Ajam, Group Vocals","הלל שמח בנוסח ספרד. קהל שר ומוחא כפיים, דרבוקה ועוּד.");
+N(9,"ימים נוראים",68,"High Holidays Ashkenazi Prayer Melody, Solemn Cantor with Choir Humming, Sustained Organ-Like Pads, Majestic Awe, Slow Build","נעימת ימים נוראים אשכנזית. חזן רציני ומקהלה מזמזמת, יראה והוד.",SOFT);
+N(9,"שירת הים",100,"Ancient Song of the Sea Style, Responsive Chant, Frame Drums and Hand Claps, Oud, Ney, Triumphant Devotional Energy, Group Voices Answering","שירה עתיקה במענה, כמו שירת הים. תופי מסגרת, עוּד וקהל עונה.");
+/* חסידי ויהודי */
+N(1,"ניגון חב\"ד",76,"Chabad-Style Nigun, Slow Contemplative Wordless Melody, Voices Singing Ay-Yay-Yay Syllables, Building Section by Section, Soft Violin and Piano, Deep Inner Longing","ניגון התבוננות איטי בלי מילים. נבנה בבות, בבא אחרי בבא, עם כינור ופסנתר.",{i:"Soft Humming Intro",b:"Violin on the Melody",o:"Long Humming Fade"});
+N(1,"ניגון ברסלב",104,"Breslov-Style Nigun, Warm Folk Melody, Acoustic Guitars, Hand Claps, Violin, Group Singing, Simple Joyful Faith","ניגון ברסלבי חם ופשוט. גיטרות, מחיאות כפיים וכינור, שירת חבורה.",{i:"Acoustic Guitar Intro",b:"Violin Interlude"});
+N(1,"ניגון נשמה בגיטרה",108,"Soulful Neo-Hasidic Folk Sing-Along, Strummed Acoustic Guitar, Group Harmonies, Hand Claps, Building Repeated Melody, Warm Spiritual Joy","ניגון עממי בסגנון הניאו־חסידי. גיטרה אקוסטית, לחן שחוזר ומתגבר, כולם שרים.",{i:"Acoustic Guitar Intro",b:"Humming Interlude"});
+N(1,"טיש חסידי",84,"Hasidic Tish Singing, Large Crowd of Voices in Unison, Slow Swaying Melody, Table Banging Rhythm, Minimal Keyboard, Live Hall Reverb","שירת טיש. ציבור גדול שר יחד לאט, דפיקות על השולחן והד של אולם.",{i:"Crowd Humming Intro",b:"Crowd Humming Interlude",o:"Crowd Fades"});
+N(1,"הורה חתונות מהירה",150,"Jewish Wedding Hora Dance Set, Very Fast Freilach Beat, Blazing Brass Section, Clarinet Runs, Driving Drums and Bass, Keyboard Stabs, Group Shouts","סט ריקודים של חתונה. קצב מהיר מאוד, כלי נשיפה בוערים וקלרינט.");
+N(1,"דיסקו חסידי",132,"Hasidic Disco Dance, Four-on-the-Floor Beat, Octave Bass, Brass Stabs, Synth Strings, Catchy Jewish Melody, Festive Choir Backing","ניגון חסידי על ביט דיסקו. בס קופץ באוקטבות, כלי נשיפה ומקהלה.");
+N(1,"חסידי שנות ה־80",120,"1980s Hasidic Pop, Vintage Synthesizers, Electric Piano, Brass Section, Gated Drums, Boys Choir Harmonies, Classic Jewish Album Sound","הצליל של התקליטים החסידיים הישנים. סינתיסייזרים, פסנתר חשמלי ומקהלת ילדים.");
+N(1,"מקהלת ילדים חסידית",112,"Jewish Boys Choir Song, Bright Young Boys Voices in Harmony, Solo Boy Lines, Piano, Strings, Light Drums, Uplifting Hasidic Melody","שיר של מקהלת ילדים (בנים). קולות צעירים בהרמוניה, פסנתר ומיתרים.");
+N(1,"חסידי סימפוני",80,"Symphonic Hasidic Ballad, Full Orchestra, Soaring Strings, French Horns, Timpani, Grand Piano, Powerful Tenor, Choir Climax","בלדה חסידית עם תזמורת מלאה. מיתרים, קרנות ושיא עם מקהלה.",{i:"Orchestral Overture",b:"Full Orchestra Interlude",o:"Grand Orchestral Ending"});
+N(1,"ווקאלי בלי כלים",110,"Jewish A Cappella, All-Vocal Arrangement, Vocal Bass and Beatbox Percussion, Layered Harmonies, No Instruments, Upbeat Hasidic Melody","הכול בקולות, בלי אף כלי. בס ותופים בפה, הרמוניות. מתאים לספירת העומר.",{i:"Vocal Harmony Intro",b:"Beatbox and Humming Break",o:"Vocal Harmony Ending"});
+N(1,"בלדת חופה",68,"Hasidic Chuppah Ballad, Slow Emotional Melody, Solo Violin, Piano, Warm Strings, Tender Delivery, Tearful Wedding Moment","שיר איטי ומרגש לחופה. כינור סולו, פסנתר ומיתרים חמים.",SOFT);
+N(1,"יידיש עממי",96,"Yiddish Folk Song, Accordion, Clarinet, Violin, Upright Bass, Old World Shtetl Warmth, Storytelling Delivery","שיר עם ביידיש־סטייל. אקורדיון, קלרינט וכינור, חום של עיירה.");
+N(1,"פורים אלקטרוני",128,"Purim Party Hasidic EDM, Big Festival Synth Lead Playing a Jewish Melody, Pumping Sidechain Bass, Snare Roll Build-Ups, Crowd Chants","מסיבת פורים. ניגון יהודי על סינתיסייזר של פסטיבל, בנייה ודרופ.",{d:"Build-Up\nFestival Drop",i:"Rising Synth Intro"});
+N(1,"ריקוד ישיבתי",126,"Yeshivish Dance Song, Upbeat Jewish Pop Band, Electric Guitar, Brass, Driving Drums, Singable Chorus, Energetic Group Backing","שיר ריקודים של להקה יהודית. גיטרה חשמלית, כלי נשיפה ופזמון שכולם שרים.");
+N(1,"פופ אמוני ישראלי",92,"Israeli Faith Pop, Emotional Soft Rock Band, Acoustic and Electric Guitars, Piano, Warm Strings, Heartfelt Delivery, Anthemic Prayer Chorus","שירי אמונה ישראליים של היום. גיטרות, פסנתר ופזמון תפילה גדול.");
+N(1,"קבלת שבת",100,"Kabbalat Shabbat Melody, Warm Congregational Singing, Acoustic Guitar, Soft Hand Drum, Gentle Build, Peaceful Friday Sunset Mood","נעימה של קבלת שבת. שירת ציבור חמה, גיטרה ותוף יד, שלווה של ערב שבת.",{i:"Acoustic Guitar Intro",b:"Humming Interlude",o:"Soft Guitar Ending"});
+N(1,"הקפות שמחת תורה",140,"Simchat Torah Hakafot Dancing, Fast Circle Dance, Crowd Singing and Stomping, Clarinet, Accordion, Drums, Raw Joyful Energy","ריקודי הקפות. מעגל מהיר, ציבור שר ורוקע, קלרינט ואקורדיון.");
+N(1,"ריקוד מירון",132,"Meron-Style Dance, Clarinet-Led Traditional Galilee Hasidic Melody, Fast Driving Drum Beat, Keyboard Bass, Ecstatic Circle Dancing, Crowd Voices","ניגוני מירון של ל\"ג בעומר. קלרינט מוביל, תוף דוהר וריקוד מעגל נלהב.",{i:"Clarinet Call Intro",b:"Clarinet Solo"});
+N(1,"שמחה אקוסטית",118,"Acoustic Jewish Simcha Song, Strummed Guitars, Darbuka and Cajon, Hand Claps, Violin, Happy Group Singing, Kumzitz Energy","שיר שמח בלי חשמל. גיטרות, דרבוקה וקחון, מחיאות כפיים וכינור.",{i:"Acoustic Guitar Intro",b:"Violin Interlude"});
+/* טראנס ואלקטרוני */
+N(2,"פול און",145,"Full-On Psytrance, Powerful Rolling Bassline, Punchy Kick, Uplifting Morning Melodies, Fast Arpeggios, Energetic Festival Sound","פסיטראנס של בוקר. בס מתגלגל חזק, מנגינות מרוממות וארפג'ים מהירים.");
+N(2,"אפליפטינג טראנס",138,"Uplifting Trance, Euphoric Supersaw Lead, Emotional Chord Progression, Long Breakdown with Piano, Rolling Bass, Hands-in-the-Air Climax","טראנס מרומם ורגשי. שבירה ארוכה עם פסנתר ואז שיא אופורי.");
+N(2,"ווקאל טראנס",136,"Vocal Trance, Emotional Vocals over Airy Pads, Plucked Synth Melody, Driving Bass, Big Euphoric Drop","טראנס שהשירה במרכזו. שטיחי צליל אווריריים ודרופ אופורי.");
+N(2,"פיוצ'ר האוס",126,"Future House, Bouncy Metallic Bass, Crisp Claps, Chopped Vocal Hooks, Clean Modern Club Sound","האוס מודרני עם בס מתכתי קופצני והוקים חתוכים.");
+N(2,"טק האוס",125,"Tech House, Rolling Groovy Bassline, Tight Percussion, Minimal Hooks, Repetitive Vocal Phrases, Late Night Club Energy","האוס גרובי ומינימלי. בס מתגלגל וכלי הקשה הדוקים.");
+N(2,"פסטיבל EDM",128,"Festival Progressive House, Anthemic Supersaw Chords, Emotional Piano Breakdown, Snare Build-Up, Massive Singalong Drop","מוזיקת פסטיבלים המנונית. שבירת פסנתר, בנייה ודרופ שכולם שרים.");
+N(2,"טרופיקל האוס",110,"Tropical House, Marimba and Steel Drum Plucks, Relaxed Beat, Warm Bass, Sunny Beach Mood","האוס רגוע של חוף. מרימבה, תופי פלדה וקצב נינוח.");
+N(2,"יורודאנס שנות ה־90",140,"1990s Eurodance, Driving Synth Riff, Punchy Four-on-the-Floor Beat, Octave Bass, Rap Verse and Big Sung Chorus, Retro Rave Energy","דאנס של שנות התשעים. ריף סינתיסייזר, בית ראפ ופזמון גדול.");
+N(2,"הפי הארדקור",170,"Happy Hardcore, Very Fast Kick, Bright Piano Stabs, Euphoric Synth Leads, Breakbeat Fills, Pure Joyful Rave Energy","רייב מהיר מאוד ושמח. פסנתר בהיר וסינתיסייזרים אופוריים.");
+N(2,"צ'יל אאוט",95,"Chillout Downtempo, Soft Breakbeat, Warm Pads, Gentle Guitar, Deep Bass, Sunset Lounge Atmosphere","אלקטרוני רגוע לשקיעה. ביט רך, שטיחי צליל חמים וגיטרה עדינה.",{d:"",i:"Warm Pad Intro",b:"Gentle Guitar Interlude",o:"Pads Fade"});
+N(2,"האוס מזרחי",122,"Oriental Organic House, Deep Hypnotic Groove, Oud and Ney Samples, Darbuka Loops, Warm Sub Bass, Desert Sunset Mood","האוס עמוק עם עוּד, ניי ודרבוקה. גרוב מהפנט של שקיעה במדבר.");
+N(2,"סלאפ האוס",124,"Slap House, Deep Plucked Slap Bass, Punchy Kick, Dark Moody Chords, Catchy Vocal Hook, Car Stereo Energy","האוס עם בס פריטה עמוק וחזק. אקורדים אפלים והוק קליט.");
+N(2,"רחבת חתונות",130,"Wedding Dance Floor Remix, Pumping Club Beat, Catchy Synth Hook, Clap Build-Ups, Crowd Chants, Non-Stop Party Energy","רמיקס לרחבה בחתונה. ביט מועדון, הוק קליט וקהל צועק.");
+N(2,"דאנס שנות ה־2000",132,"2000s Dance Trance Pop, Bright Supersaw Riff, Sidechained Pads, Clap Snare, Simple Big Chorus, Nostalgic Club Hit","דאנס־טראנס של שנות האלפיים. ריף בהיר ופזמון פשוט וגדול.");
+/* פופ ורטרו */
+N(3,"פופ ישראלי עכשווי",100,"Contemporary Israeli Pop, Clean Modern Production, Acoustic Guitar and Soft Synths, Tight Drums, Warm Bass, Emotional Singable Chorus, Radio-Ready","הפופ הישראלי של הרדיו היום. גיטרה, סינתיסייזרים רכים ופזמון רגשי.");
+N(3,"פופ שנות ה־80",118,"1980s Synth Pop, Bright Analog Synths, Gated Reverb Drums, Funky Bass, Saxophone Hook, Big Catchy Chorus","פופ של שנות השמונים. סינתיסייזרים בהירים, תופים עם הד וסקסופון.");
+N(3,"פופ דאנס שנות ה־90",124,"1990s Dance Pop, House Piano Chords, Punchy Drum Machine, Catchy Synth Hook, Group Chorus, Feel-Good Retro Energy","פופ ריקודים של שנות התשעים. פסנתר האוס, מכונת תופים ופזמון קבוצתי.");
+N(3,"פופ שנות ה־2000",104,"2000s Pop, Acoustic Guitar Riff, Hip-Hop Influenced Beat, String Stabs, Layered Harmonies, Polished Radio Sound","פופ של שנות האלפיים. ריף גיטרה, ביט בהשפעת היפ־הופ והרמוניות.");
+N(3,"להקת בנים",100,"Boy Band Pop, Layered Group Harmonies, Emotional Lead, Clean Beat, Acoustic Guitar, Key Change in the Final Chorus","פופ של להקת בנים. הרמוניות קבוצתיות ועליית סולם בפזמון האחרון.");
+N(3,"פופ אקוסטי",96,"Acoustic Pop, Bright Strummed Guitar, Cajon and Hand Claps, Light Bass, Warm Natural Delivery, Feel-Good Simplicity","פופ קליל בגיטרה אקוסטית. קחון, מחיאות כפיים וצליל טבעי.",{i:"Acoustic Guitar Intro"});
+N(3,"אינדי פופ",108,"Indie Pop, Jangly Guitars, Dreamy Synths, Tight Dry Drums, Melodic Bass, Honest Laid-Back Delivery","פופ אינדי חולמני. גיטרות מצלצלות, סינתיסייזרים ושירה נינוחה.");
+N(3,"אלקטרו פופ",120,"Electropop, Punchy Synth Bass, Glossy Synth Hooks, Crisp Electronic Drums, Processed Backing Layers, Shiny Modern Mix","פופ אלקטרוני מבריק. בס סינתטי חזק והוקים נוצצים.");
+N(3,"המנון פופ",86,"Anthemic Inspirational Pop, Stomps and Claps, Big Gang Chorus, Piano, Soaring Strings, Triumphant Build","פופ המנוני ומעורר השראה. רקיעות ומחיאות כפיים, פזמון של חבורה שלמה.");
+N(3,"סול ומוטאון",112,"Motown Soul, Tambourine on the Backbeat, Walking Bass, Horn Section, Electric Piano, Call and Response Backing, Joyful Vintage Sound","סול שמח בסגנון שנות השישים. תוף מרים, כלי נשיפה ובס מהלך.");
+N(3,"גוספל פופ",96,"Uplifting Gospel Pop, Hammond Organ, Piano, Hand Claps, Large Choir Responses, Powerful Soulful Lead, Joyful Build","פופ עם מקהלה גדולה. אורגן המונד, מחיאות כפיים ועוצמה שמחה.");
+N(3,"פופ לטיני",100,"Latin Pop, Nylon Guitar, Reggaeton-Light Beat, Congas, Bright Brass Hits, Romantic Catchy Chorus","פופ לטיני קליט. גיטרה קלאסית, קונגות ונגיעות כלי נשיפה.");
+N(3,"שיר מחזמר",110,"Musical Theatre Show Tune, Broadway Orchestra, Storytelling Delivery, Dramatic Key Change, Big Finale","שיר בסגנון מחזמר. תזמורת, שירה שמספרת סיפור וסיום גדול.",{i:"Orchestral Overture",b:"Dance Break",o:"Big Finale"});
+N(3,"פופ קיץ מקפיץ",122,"Feel-Good Summer Pop, Bouncy Beat, Whistle Hook, Bright Guitars, Hand Claps, Carefree Sing-Along Chorus","שיר קיץ שמח ומקפיץ. הוק שריקה, גיטרות בהירות ומחיאות כפיים.");
+N(3,"להקה צבאית",116,"1970s Israeli Army Band Style, Lively Group Singing in Unison, Accordion, Acoustic Guitar, Bass, Light Drums, Cheerful Marching Feel","הצליל של הלהקות הצבאיות. שירה קבוצתית עליזה, אקורדיון וגיטרה.");
+N(3,"שירה בציבור",104,"Israeli Sing-Along Evening, Communal Singing, Accordion and Acoustic Guitar, Piano, Crowd of Voices Singing Together, Warm Nostalgic Feel","ערב שירה בציבור. אקורדיון, גיטרה ופסנתר, כל הקהל שר יחד.");
+N(3,"שיר משוררים",84,"Israeli Art Song, Poem Set to Music, Piano and Cello, Flute, Gentle Thoughtful Delivery, Clear Diction, Intimate Chamber Arrangement","שירה מולחנת. פסנתר, צ'לו וחליל, הגשה שקטה שנותנת כבוד למילים.",SOFT);
+N(3,"בלדת כוח",72,"Power Ballad, Soft Piano Verse, Huge Drum Entrance, Soaring Electric Guitar, Big Emotional Chorus, Dramatic Key Change","בלדה שמתחילה שקט ומתפוצצת. תופים ענקיים, גיטרה חשמלית ועליית סולם.",{i:"Soft Piano Intro",b:"Soaring Guitar Solo",o:"Big Sustained Ending"});
+/* ראפ והיפ הופ */
+N(4,"ראפ אולד סקול",100,"Old School Hip-Hop, Funky Drum Break, Scratches, Bouncy Bassline, Party Rhymes, Call and Response Hook","היפ־הופ של פעם. ברייק תופים פאנקי, סקראצ'ים וחרוזים של מסיבה.");
+N(4,"ג'י פאנק",94,"G-Funk, High Whining Synth Lead, Deep Funk Bass, Laid-Back Groove, Talkbox Hook, Smooth Sunny Vibe","ראפ מערב־חופי רגוע. סינתיסייזר גבוה ומיילל ובס פאנקי עמוק.");
+N(4,"ראפ מזרחי חפלה",100,"Mizrahi Party Rap, Darbuka-Driven Hip-Hop Beat, Electric Bouzouki Hook, 808 Bass, Rhythmic Flow, Sung Oriental Chorus","ראפ על מקצב חפלה. דרבוקה, הוק בוזוקי ופזמון מזרחי מושר.");
+N(4,"ספוקן וורד אמוני",80,"Spoken Word Rap, Emotional Piano, Sparse Beat Entering Late, Cinematic Strings, Intense Honest Delivery, Building to a Shouted Climax","דיבור קצבי על פסנתר. הביט נכנס מאוחר, והכול נבנה לשיא.",{i:"Emotional Piano Intro",b:"Strings Interlude",o:"Piano Fades Out"});
+N(4,"גריים",140,"Grime, Cold Square-Wave Bass, Skippy Syncopated Drums, Icy Synth Stabs, Rapid Aggressive Flow","ראפ בריטי מהיר וקר. בס מרובע, תופים קופצניים וזרימה אגרסיבית.");
+N(4,"ראפ רוק",96,"Rap Rock, Heavy Distorted Guitar Riff, Live Drums, Shouted Hook, Rhythmic Rapped Verses, Aggressive Stadium Energy","ראפ על ריף גיטרה כבד. תופים חיים ופזמון צועק.");
+N(4,"אפרו טראפ",104,"Afro Trap, Bouncy Afrobeats Drums, 808 Slides, Bright Guitar Loop, Melodic Catchy Flow, Dance Energy","טראפ עם תופים אפריקאיים קופצניים ולופ גיטרה בהיר.");
+N(4,"ראפ לו־פיי",84,"Lo-Fi Hip-Hop Rap, Dusty Jazz Piano Sample, Soft Boom Bap Drums, Vinyl Crackle, Calm Reflective Flow","ראפ שקט ומהורהר על ביט לו־פיי עם רחש תקליט.");
+/* רוק */
+N(5,"רוק קלאסי שנות ה־70",120,"1970s Classic Rock, Overdriven Guitar Riffs, Hammond Organ, Live Drums, Bluesy Solo, Raw Analog Sound","רוק של שנות השבעים. ריפים, אורגן המונד וסולו בלוזי.");
+N(5,"פופ פאנק",160,"Pop Punk, Fast Power Chords, Driving Drums, Gang Shout Backing, Catchy Energetic Chorus","רוק מהיר ושמח. אקורדי כוח, תופים דוהרים ופזמון קליט.");
+N(5,"רוק אלטרנטיבי",110,"Alternative Rock, Quiet Verse Loud Chorus, Gritty Guitars, Solid Bass, Emotional Raw Delivery","רוק אלטרנטיבי. בית שקט ופזמון רועש, גיטרות מחוספסות.");
+N(5,"רוק מזרחי",112,"Oriental Rock, Distorted Electric Guitars Playing Middle Eastern Scales, Darbuka with Rock Drums, Electric Saz, Powerful Melismatic Delivery","רוק עם סולמות מזרחיים. גיטרות מעוותות, דרבוקה ותופים יחד.",{i:"Oriental Guitar Riff Intro",b:"Electric Saz Solo"});
+N(5,"רוק פרוגרסיבי",100,"Progressive Rock, Shifting Time Signatures, Synth and Guitar Interplay, Long Instrumental Passages, Epic Dynamic Journey","רוק מורכב שמשתנה בדרך. קטעי נגינה ארוכים, סינתיסייזר וגיטרה.");
+N(5,"סרף רוק",150,"Surf Rock, Reverb-Drenched Tremolo Guitar, Fast Drum Beat, Twangy Riffs, Retro Beach Energy","רוק חופים של שנות השישים. גיטרה רועדת עם הרבה הד.");
+N(5,"רוקנרול שנות ה־50",160,"1950s Rock and Roll, Boogie Piano, Slap Upright Bass, Twangy Guitar, Saxophone Solo, Dance Hall Energy","רוקנרול של פעם. פסנתר בוגי, קונטרבס וסקסופון.",{b:"Saxophone Solo"});
+N(5,"פולק רוק",104,"Folk Rock, Acoustic and Electric Guitars, Harmonica, Steady Drums, Group Harmonies, Open Road Feeling","רוק עממי. גיטרות, מפוחית והרמוניות, הרגשה של דרך פתוחה.");
+N(5,"מטאל סימפוני",130,"Symphonic Metal, Heavy Guitars with Full Orchestra, Epic Choir, Double Kick Drums, Dramatic Powerful Delivery","מטאל עם תזמורת ומקהלה. כבד, דרמטי ואפי.");
+/* עולם ולטיני */
+N(6,"בוסה נובה",80,"Bossa Nova, Soft Nylon Guitar, Brushed Drums, Upright Bass, Gentle Piano, Smooth Relaxed Delivery","מוזיקה ברזילאית רכה. גיטרה קלאסית, תופים במברשות ושירה נינוחה.",{i:"Nylon Guitar Intro",o:"Soft Guitar Ending"});
+N(6,"טנגו",120,"Argentine Tango, Bandoneon Lead, Staccato Strings, Piano, Dramatic Pauses, Passionate Intense Mood","טנגו ארגנטינאי. בנדוניאון, מיתרים חדים ועצירות דרמטיות.",{i:"Bandoneon Intro",b:"Bandoneon and Violin Solo"});
+N(6,"קומביה",96,"Cumbia, Shuffling Guacharaca Rhythm, Accordion Lead, Bouncy Bass, Timbales, Happy Dance Groove","ריקוד קולומביאני שמח. אקורדיון, מקצב משתפשף ובס קופצני.");
+N(6,"בצ'אטה",126,"Bachata, Arpeggiated Requinto Guitar, Bongos and Guira, Romantic Sway, Tender Delivery","ריקוד דומיניקני רומנטי. גיטרה מפורטת, בונגוס וגווירה.");
+N(6,"מרנגה",150,"Merengue, Very Fast Two-Step Beat, Tambora and Guira, Saxophone and Brass Riffs, Party Energy","ריקוד מהיר מאוד של מסיבות. תוף טמבורה, סקסופונים וכלי נשיפה.");
+N(6,"סמבה",100,"Brazilian Samba, Surdo and Tamborim Batucada, Cavaquinho, Cuica, Carnival Group Chorus, Joyful Energy","סמבה של קרנבל. תזמורת תופים, קבקיניו ופזמון קבוצתי.",{i:"Batucada Drum Intro",b:"Batucada Percussion Break"});
+N(6,"מריאצ'י",110,"Mexican Mariachi, Bright Trumpets, Violins, Guitarron Bass, Vihuela Strumming, Proud Powerful Delivery","להקת מריאצ'י מקסיקנית. חצוצרות בהירות, כינורות וגיטרון.",{i:"Mariachi Trumpet Fanfare",b:"Trumpet and Violin Interlude"});
+N(6,"קלטי אירי",116,"Irish Celtic Folk, Fiddle and Tin Whistle Lead, Bodhran Drum, Acoustic Guitar, Lively Jig Feel, Pub Sing-Along","עממי אירי שמח. כינור וחלילית, תוף בודראן וקצב ג'יג.",{i:"Tin Whistle Intro",b:"Fiddle Reel Solo"});
+N(6,"רוסי עממי",120,"Russian Folk Dance, Balalaika and Bayan Accordion, Accelerating Tempo, Hand Claps, Deep Group Voices, Festive Energy","ריקוד עם רוסי. בללייקה ואקורדיון, קצב שהולך ומתגבר.",{i:"Balalaika Intro",b:"Bayan Accordion Solo"});
+N(6,"בוליווד",110,"Bollywood Dance Song, Dhol and Tabla Beats, Sitar and String Section Hooks, Bright Synths, Festive Group Chorus","שיר ריקודים הודי. תופי דהול וטבלה, סיטאר ומיתרים.",{i:"Sitar and Tabla Intro",b:"Dhol Percussion Break"});
+N(6,"שאנסון צרפתי",100,"French Chanson, Musette Accordion Waltz, Upright Bass, Brushed Drums, Nylon Guitar, Storytelling Delivery, Parisian Cafe Mood","שיר צרפתי בסגנון קפה פריזאי. אקורדיון, קצב ואלס ושירה שמספרת סיפור.",{i:"Accordion Intro",b:"Accordion Solo"});
+N(6,"טרנטלה איטלקית",150,"Italian Tarantella, Fast 6/8 Dance, Mandolin and Accordion, Tambourine, Hand Claps, Joyful Wedding Energy","ריקוד איטלקי מהיר בקצב 6/8. מנדולינה, אקורדיון ותוף מרים.",{i:"Mandolin Intro",b:"Mandolin and Accordion Solo"});
+N(6,"בלדה נפוליטנית",76,"Neapolitan Ballad, Mandolin Tremolo, Soft Strings, Classical Guitar, Grand Romantic Tenor Delivery","בלדה איטלקית רומנטית. מנדולינה רועדת, מיתרים וטנור גדול.",SOFT);
+N(6,"ג'יפסי ג'אז",180,"Gypsy Jazz, Fast Acoustic Rhythm Guitar Pump, Virtuoso Lead Guitar, Violin, Upright Bass, Swinging Cafe Energy","ג'אז צועני מהיר. גיטרות אקוסטיות, כינור וקונטרבס.",{i:"Acoustic Guitar Run Intro",b:"Guitar and Violin Solos"});
+N(6,"בלוז איטי",66,"Slow Blues, Crying Electric Guitar Bends, Hammond Organ, Walking Bass, Brushed Shuffle, Deep Soulful Delivery","בלוז איטי ועמוק. גיטרה חשמלית בוכה ואורגן המונד.",{i:"Blues Guitar Intro",b:"Slow Blues Guitar Solo"});
+N(6,"סקא",150,"Ska, Offbeat Guitar Skank, Walking Bass, Punchy Horn Section, Fast Upbeat Drums, Happy Dance Energy","מוזיקה ג'מייקנית מהירה ושמחה. גיטרה על הפעמה החלשה וכלי נשיפה.");
+N(6,"דאנסהול",96,"Dancehall, Bouncy Digital Riddim, Heavy Sub Bass, Syncopated Drums, Rhythmic Chant-Style Delivery, Party Vibe","ריקוד ג'מייקני מודרני. רידים דיגיטלי קופצני ובס כבד.");
+N(6,"אתיופי",96,"Ethio-Jazz, Ethiopian Pentatonic Scales, Krar and Masenqo, Horn Section, Hypnotic Groove, Warm Vintage Sound","גרוב אתיופי מהפנט. סולמות אתיופיים, קראר, מסינקו וכלי נשיפה.",{i:"Krar Intro",b:"Horn Section Interlude"});
+N(6,"הוואי",84,"Hawaiian Island Music, Ukulele Strum, Slide Steel Guitar, Soft Percussion, Gentle Harmonies, Ocean Breeze Calm","מוזיקת איים רגועה. יוקללה וגיטרת סלייד, שלווה של ים.",{i:"Ukulele Intro",o:"Steel Guitar Fade"});
+N(6,"פולקה",120,"Polka, Bouncy Oom-Pah Rhythm, Accordion Lead, Tuba Bass, Clarinet, Cheerful Beer Hall Energy","פולקה קופצנית. אקורדיון, טובה וקלרינט, שמחה פשוטה.");
+/* שקט וקולנועי */
+N(7,"פסנתר שקט",60,"Solo Piano New Age, Slow Gentle Melody, Soft Felt Piano, Lots of Space, Peaceful Reflective Mood","פסנתר לבד, איטי ושקט. הרבה אוויר בין הצלילים.",SOFT);
+N(7,"קאמרי קלאסי",72,"Classical Chamber Music, String Quartet with Piano, Elegant Melody, Dynamic Swells, Refined Concert Hall Sound","הרכב קאמרי קלאסי. רביעיית מיתרים ופסנתר, אלגנטי ומעודן.",{i:"String Quartet Intro",b:"Cello and Violin Interlude",o:"Soft String Ending"});
+N(7,"גיטרה ספרדית",76,"Spanish Classical Guitar, Fingerpicked Nylon Strings, Gentle Tremolo, Soft Cello, Warm Intimate Mood","גיטרה קלאסית ספרדית בפריטה, עם צ'לו רך.",{i:"Classical Guitar Intro",b:"Guitar Tremolo Solo",o:"Soft Guitar Ending"});
+N(7,"אמביינט מדברי",60,"Desert Ambient, Ney Flute and Oud over Deep Drones, Slow Frame Drum, Vast Open Space, Meditative Mood","אווירת מדבר. ניי ועוּד מעל צלילים ארוכים ועמוקים, מרחב גדול.",{i:"Ney Flute over Drone Intro",b:"Oud Meditation",o:"Drone Fades"});
+N(7,"סינמטי רגשי",66,"Emotional Cinematic Score, Piano and Solo Cello, Slow String Swells, Gentle Build to a Moving Climax","מוזיקת סרט מרגשת. פסנתר וצ'לו סולו, מיתרים שעולים לשיא.",SOFT);
+N(7,"סינמטי קרב",140,"Epic Battle Trailer Music, Thunderous War Drums, Staccato Strings, Massive Brass, Epic Choir, Relentless Rising Tension","מוזיקת קרב של טריילר. תופי מלחמה, כלי נשיפה ומקהלה אדירה.",{i:"War Drums Intro",b:"Brass and Choir Surge",o:"Massive Final Hit"});
+N(7,"שירה מדוברת",70,"Spoken Word Poetry, Calm Deep Narration, Soft Piano and Strings Underscore, Slow Pace, Intimate Close Sound","קריאת שיר בדיבור, לא בשירה. קול עמוק ורגוע, פסנתר ומיתרים ברקע.",SOFT);
+N(7,"נבל ושלווה",64,"Harp and Flute Serenity, Gentle Harp Arpeggios, Soft Flute Melody, Light Strings, Peaceful Pastoral Mood","נבל וחליל. ארפג'ים עדינים ושלווה פסטורלית.",{i:"Harp Arpeggio Intro",b:"Flute Interlude",o:"Harp Fades"});
+N(7,"ג'אז לילי",72,"Late Night Jazz Ballad, Soft Piano Trio, Brushed Drums, Upright Bass, Muted Trumpet, Smoky Intimate Mood","בלדת ג'אז שקטה. שלישיית פסנתר, מברשות וחצוצרה עמומה.",{i:"Soft Jazz Piano Intro",b:"Muted Trumpet Solo",o:"Piano Fades"});
+/* ילדים */
+N(8,"שיר ילדים חסידי",116,"Jewish Kids Song, Bouncy Happy Beat, Boys Choir Singing with Adult Lead, Piano, Brass Stabs, Hand Claps, Simple Catchy Melody","שיר ילדים יהודי שמח. מקהלת בנים עם זמר, פסנתר ומחיאות כפיים.");
+N(8,"שיר גן",108,"Kindergarten Song, Very Simple Melody, Acoustic Guitar Strum, Glockenspiel, Tambourine, Hand Claps, Gentle Friendly Delivery, Easy Sing-Along","שיר לגן. לחן פשוט מאוד, גיטרה, פעמונייה ותוף מרים.");
+N(8,"שיר תנועות",126,"Kids Action Dance Song, Jump and Clap Rhythm, Fun Synth Bass, Whistles, Call and Response with a Boys Group, Energetic Friendly Leader","שיר פעולה עם תנועות. קופצים ומוחאים כפיים, המנחה שר והילדים עונים.");
+N(8,"שיר ערש יהודי",58,"Jewish Lullaby, Soft Rocking Rhythm, Music Box, Gentle Clarinet, Warm Acoustic Guitar, Tender Whisper-Soft Delivery","שיר ערש רך בצבע יהודי. תיבת נגינה, קלרינט עדין וגיטרה.",{i:"Music Box Intro",b:"Soft Clarinet Interlude",o:"Music Box Fades"});
+N(8,"שיר לימוד",104,"Educational Kids Song, Clear Slowly Sung Words, Marimba, Ukulele, Light Drums, Repetitive Memorable Hook, Friendly Teacher Tone","שיר ללימוד, למשל אותיות ומספרים. מילים ברורות ואיטיות והוק שחוזר.");
+N(8,"שיר יום הולדת",120,"Birthday Party Kids Song, Happy Bouncy Beat, Kazoo and Party Horns, Hand Claps, Boys Group Cheering, Bright Piano, Celebration Energy","שיר ליום הולדת. קצב שמח, מחיאות כפיים וילדים מריעים.");
+N(8,"שיר חג לילדים",118,"Jewish Holiday Kids Song, Festive Clarinet and Accordion, Tambourine, Hand Claps, Boys Choir Chorus, Joyful Simple Melody","שיר חג לילדים. קלרינט ואקורדיון, תוף מרים ומקהלת בנים.");
+N(8,"המנון קייטנה",132,"Summer Camp Anthem, Gang Chant of Boys Voices, Stomp-Clap Beat, Electric Guitar, Brass, Shout-Along Chorus, High Energy","המנון של קייטנה. ילדים צועקים יחד, רקיעות ומחיאות כפיים, אנרגיה גבוהה.");
+N(8,"סיפור מושר",100,"Children's Musical Storytelling Song, Playful Orchestra, Pizzicato Strings, Bassoon and Clarinet Characters, Expressive Warm Narrator-Singer","שיר שמספר סיפור, כמו בהצגת ילדים. תזמורת שובבה ומספר חם.",{i:"Playful Pizzicato Intro",b:"Playful Orchestra Interlude",o:"Storybook Ending"});
+N(8,"שיר ילדים מזרחי",112,"Mizrahi Kids Song, Happy Darbuka Groove, Bouzouki Hook, Hand Claps, Boys Group Chorus, Simple Catchy Oriental Melody","שיר ילדים בצבע מזרחי. דרבוקה שמחה, בוזוקי ופזמון של ילדים.",{i:"Darbuka and Bouzouki Intro"});
+N(8,"שעת סיפור רגועה",80,"Calm Kids Song, Soft Acoustic Guitar, Light Glockenspiel, Gentle Shaker, Warm Soothing Delivery, Cozy Bedtime Story Mood","שיר רגוע לילדים, לפני השינה או לשעת סיפור. גיטרה רכה ופעמונייה.",{i:"Soft Guitar Intro",o:"Soft Guitar Ending"});
+N(8,"פופ ילדים",118,"Modern Kids Pop, Bright Synths, Clean Dance Beat, Boys Group Vocals, Catchy Clap-Along Chorus, Positive Energy","פופ מודרני לילדים. סינתיסייזרים בהירים, ביט נקי ופזמון עם מחיאות כפיים.");
+N(8,"מארש ילדים",112,"Kids Marching Song, Snare Drum Rolls, Piccolo, Tuba Oom-Pah, Glockenspiel, Boys Group Singing in Step, Cheerful Parade Feel","שיר צעידה לילדים. תוף סנר, פיקולו וטובה, כמו תהלוכה.");
+N(8,"ראפ ילדים",96,"Kid-Friendly Fun Rap, Bouncy Old School Beat, Playful Clear Rhymes, Boys Group Shouting the Hook, Funny Sound Effects","ראפ קליל ומצחיק לילדים. ביט קופצני וחרוזים ברורים.");
+N(8,"שיר מצחיק",120,"Silly Comedy Kids Song, Kazoo, Tuba, Slide Whistle, Bouncy Oom-Pah Rhythm, Goofy Playful Delivery, Laughing Kids","שיר שטותי ומצחיק. קאזו, טובה ושריקת סלייד.");
+N(8,"מקהלת ילדים חגיגית",110,"Festive Boys Choir Anthem, Large Boys Choir in Harmony, Piano, Orchestra, Hand Claps, Uplifting Key Change, Stage Festival Sound","מקהלת בנים גדולה על במה. פסנתר, תזמורת ועליית סולם.");
+N(8,"שיר בוקר טוב",112,"Good Morning Kids Song, Sunny Ukulele, Whistling, Light Bouncy Drums, Xylophone, Cheerful Wake-Up Energy","שיר בוקר שמח. יוקללה, שריקות וקסילופון.");
+})();
 function gi(g,k){const d=CAT_DEF[g.cat];return k==="i"?(g.i||d[0]):k==="b"?(g.b||d[1]):k==="o"?(g.o||d[2]):(g.d||d[3]||"Build-Up\nDrop");}
 const VSTYLES=[["","לפי הסגנון"],["High Light Upper-Register Male Vocals, Silky Talk-Sing Delivery","גבוה וקליל, חצי דיבור"],["Soulful Melismatic Male Vocals, Rich Oriental Runs","מסולסל ועמוק"],["Powerful Anthemic Male Vocals, Stadium Belting","עוצמתי, אצטדיוני"],["Raspy Gritty Male Vocals, Rough Emotional Edge","צרוד ומחוספס"],["Intimate Close-Mic Male Whisper Vocals","לחישה אינטימית"],["Cantorial Operatic Male Tenor, Grand Classical Delivery","חזנות / אופראי"]];
 const PSTYLES=[["","לפי הסגנון"],["Crisp Modern Studio Production, Clean Punchy Mix","אולפן מודרני חד ונקי"],["Warm Analog Production, Vintage Tape Saturation","אנלוגי חם / רטרו"],["Huge Arena Reverb, Wide Stadium Mix","אצטדיון, ריוורב רחב"],["Dry Intimate Production, Close Minimal Mix","יבש ואינטימי"]];
@@ -1355,7 +1574,7 @@ function splitPaste(){
   $("addStatus").textContent="השיר חולק ל־"+out.length+" חלקים."+(tagMsg?" "+tagMsg:"");
   let bare=0,all=0;
   out.forEach(function(b){if(b.type==="inst")return;(b.text.match(/[\u05D0-\u05EA][\u05B0-\u05C7\u05D0-\u05EA]+/g)||[]).forEach(function(w){all++;if(!/[\u05B0-\u05BC\u05C7]/.test(w))bare++;});});
-  goStep(2);
+  goStep(3);
 }
 /* ---------- style UI ---------- */
 function applyGenreTags(){
@@ -1365,7 +1584,7 @@ function applyGenreTags(){
   if(!S.blocks.some(function(b){return b.type!=="inst"&&b.type!=="hype";}))return "";
   const manualInst=S.blocks.some(function(b){return b.type==="inst";});
   let drops=0,brk=0,sw=0;
-  if(g.d||CAT_DEF[g.cat][3]){
+  if(g.d!==""&&(g.d||CAT_DEF[g.cat][3])){
     const at=[];S.blocks.forEach(function(b,i){if(b.type==="chorus"&&!(i>0&&S.blocks[i-1].type==="inst"))at.push(i);});
     const dl=gi(g,"d").split("\n"),bu=dl[0],dr=dl[dl.length-1];
     for(let k=at.length-1;k>=0;k--){
@@ -1395,6 +1614,7 @@ function chooseGenre(g){
   S.vocals=g.inst?"inst":(S.vocals==="inst"?"male":S.vocals);
   if(g.cat==="ראפ והיפ הופ"){S.mode="rap";S.o.sheva=false;S.o.shvaNa=false;}
   const fxMap={"מזרחי וים תיכוני":"סלסולים למזרחית","טראנס ואלקטרוני":"ווקאל לטראנס","ראפ והיפ הופ":"קולות רקע לראפ"};
+  noteRecent(g.id);
   const fi=FX.findIndex(function(c){return c[0]===fxMap[g.cat];});if(fi>=0){$("fxCat").value=String(fi);renderFx();}
   const msg=applyGenreTags();
   syncControls();renderGenres();renderBlocks();refreshOut(true);
@@ -1461,6 +1681,7 @@ function renderGenres(){
     v.value=S.vstyle||"";pp.value=S.pstyle||"";g2.value=S.genre2||"";
   }
   $("vstyle").disabled=S.vocals==="inst";
+  if(typeof renderStyleCard==="function")renderStyleCard();
 }
 function renderAddons(){
   const box=$("addons");box.textContent="";
@@ -1721,7 +1942,7 @@ document.querySelectorAll(".setrow").forEach(function(r){r.addEventListener("cli
 
 /* ---------- my saved styles ---------- */
 const MYKEYS=["genre","cat","bpm","vocals","live","addons","extra","introOn","outroOn","introTag","outroTag","autoTags","vstyle","pstyle","exclExtra","genre2","styleManual"];
-let MY=[];try{MY=JSON.parse(localStorage.getItem("shir-chacham-mystyles")||"[]")||[];}catch(e){MY=[];}
+var MY=[];try{MY=JSON.parse(localStorage.getItem("shir-chacham-mystyles")||"[]")||[];}catch(e){MY=[];}
 function saveMy(){try{localStorage.setItem("shir-chacham-mystyles",JSON.stringify(MY));}catch(e){}}
 function myAutoName(){const g=genre();let n=g.he;const v=VSTYLES.find(function(x){return x[0]&&x[0]===S.vstyle;});if(v)n+=", "+v[1];const g2=GENRES.find(function(x){return x.id===S.genre2;});if(g2)n+=" + "+g2.he;return n;}
 function storeMy(){
@@ -1738,7 +1959,7 @@ function useMy(id){
   closePanel("pMy");
   $("styleMsg").textContent="נטען הסגנון השמור: "+m.name+"."+(msg?" "+msg:"");$("addStatus").textContent="נטען הסגנון: "+m.name+".";
 }
-function updMyBtn(){$("openMy").textContent="הסגנונות השמורים שלי"+(MY.length?" ("+MY.length+")":"");}
+function updMyBtn(){if(typeof renderStyleCard==="function")renderStyleCard();$("openMy").textContent="הסגנונות השמורים שלי"+(MY.length?" ("+MY.length+")":"");}
 function renderMy(){
   const box=$("myList");box.textContent="";
   if(!MY.length)box.appendChild(el("p",{cls:"hint",style:"margin:0",text:"עוד אין סגנונות שמורים. במסך הסגנון, בתחתית, לוחצים על \"שמור בסגנונות שלי\"."}));
@@ -1888,27 +2109,52 @@ let STEP=1;const autoNik={};
 function hasSong(){return S.blocks.length>0&&!S.example;}
 function needNik(){return S.blocks.some(function(b){return b.type!=="inst"&&(b.text.match(/[א-ת][ְ-ׇא-ת]*/g)||[]).some(function(w){return w.length>1&&!/[ְ-ׇּׁׂ]/.test(w);});});}
 function goStep(n,quiet){
-  n=Math.max(1,Math.min(4,n|0));STEP=n;try{localStorage.setItem("shir-chacham-step",String(n));}catch(e){}
-  for(let k=1;k<=4;k++)$("st"+k).hidden=k!==n;
-  document.querySelectorAll("#steps button").forEach(function(b){const k=+b.dataset.step;if(k===n)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current");b.classList.toggle("done",k<n);});
+  n=Math.max(1,Math.min(4,n|0));if(n===2)n=1;STEP=n;try{localStorage.setItem("shir-chacham-step",String(n));}catch(e){}
+  $("st1").hidden=$("st2").hidden=n!==1;$("st3").hidden=n!==3;$("st4").hidden=n!==4;
+  document.querySelectorAll("#steps button").forEach(function(b){const k=+b.dataset.step;if(k===n)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current");});
   $("navPrev").hidden=n===1;$("navNext").hidden=n===4;
-  $("navNext").textContent=n===1?"המשך לסגנון":n===2?"המשך לניקוד":"המשך לסונו";
+  $("navNext").textContent=n===1?(hasSong()&&!$("pasteAll").value.trim()?"המשך לשיר":"צור שיר"):"המשך לסונו";
   $("barStatus").hidden=n<3;
-  if(n===1){const have=hasSong();$("songHave").hidden=!have;if(have)$("songHaveText").textContent="השיר שלך מחולק ל־"+S.blocks.length+" חלקים. אפשר להמשיך, או להדביק שיר אחר.";$("pasteBox").open=!have;$("pasteBox").querySelector("summary").textContent=have?"הדבקת שיר אחר":"הדבקת שיר חדש";}
-  if(n===2){renderGenres();renderTagChoice();}
+  if(n===1){const have=hasSong();$("songHave").hidden=!have;if(have)$("songHaveText").textContent="השיר שלך מחולק ל־"+S.blocks.length+" חלקים.";$("pasteBox").open=!have;$("pasteBox").querySelector("summary").textContent=have?"הדבקת שיר אחר":"הדבק או כתוב את המילים";renderGenres();renderTagChoice();}
   if(n===4)refreshOut(true);
   window.scrollTo(0,0);
   if(n===3&&!quiet&&hasSong()&&needNik()){const key=S.pid+"|"+S.blocks.map(function(b){return b.text;}).join("|");
     if(!autoNik[key]){autoNik[key]=1;if(sampleFn)runAI();else if(!(window.claude&&window.claude.use))runDicta();}}
 }
+$("pasteAll").addEventListener("input",function(){if(STEP===1)$("navNext").textContent=hasSong()&&!$("pasteAll").value.trim()?"המשך לשיר":"צור שיר";});
+/* ---------- style card on the create screen ---------- */
+var RECENT=[];try{RECENT=JSON.parse(localStorage.getItem("shir-chacham-recent")||"[]")||[];}catch(e){RECENT=[];}
+function noteRecent(id){RECENT=[id].concat((RECENT||[]).filter(function(x){return x!==id;})).slice(0,10);try{localStorage.setItem("shir-chacham-recent",JSON.stringify(RECENT));}catch(e){}}
+function openGenres(cat){
+  if(cat){S.cat=cat;$("gSearch").value="";energy="all";}
+  renderGenres();openPanel("pGenres");
+}
+function renderStyleCard(){
+  const g=genre();
+  $("scName").textContent=g.he;
+  $("scDesc").textContent=GDESC[g.id]||"";
+  $("scMeta").textContent=(S.bpm||g.bpm)+" BPM · "+tempoWord(S.bpm||g.bpm)+" · "+g.cat;
+  const q=$("scQuick");q.textContent="";const seen={};seen[g.id]=1;
+  const add=function(label,cls,fn){const b=el("button",{type:"button",cls:"chip"+(cls?" "+cls:""),text:label});b.addEventListener("click",fn);q.appendChild(b);};
+  (MY||[]).slice(0,6).forEach(function(m){add(m.name,"mine",function(){useMy(m.id);});});
+  FAVS.concat(RECENT||[]).forEach(function(id){if(seen[id])return;seen[id]=1;const x=GENRES.find(function(y){return y.id===id;});if(x)add(x.he,"",function(){infoId=x.id;chooseGenre(x);});});
+  $("scQuickWrap").hidden=!q.childNodes.length;
+  const c=$("scCats");c.textContent="";
+  CATS.forEach(function(cat){const n=GENRES.filter(function(x){return x.cat===cat;}).length;const b=el("button",{type:"button",cls:"chip",text:cat+" · "+n});b.addEventListener("click",function(){openGenres(cat);});c.appendChild(b);});
+  $("scAll").textContent="כל הסגנונות ("+GENRES.length+")";
+}
+$("scAll").addEventListener("click",function(){openGenres();});
+$("scChange").addEventListener("click",function(){openGenres(genre().cat);});
+$("scSearch").addEventListener("click",function(){openGenres();setTimeout(function(){$("gSearch").focus();},80);});
+$("gDone").addEventListener("click",function(){closePanel("pGenres");});
 document.querySelectorAll("#steps button").forEach(function(b){b.addEventListener("click",function(){goStep(+b.dataset.step);});});
-$("navPrev").addEventListener("click",function(){goStep(STEP-1);});
+$("navPrev").addEventListener("click",function(){goStep(STEP===4?3:1);});
 $("navNext").addEventListener("click",function(){
   if(STEP===1){if($("pasteAll").value.trim()){splitPaste();return;}
     if(!hasSong()&&!S.example){$("pasteBox").open=true;$("pasteAll").focus();return;}}
-  flushSave();goStep(STEP+1);
+  flushSave();goStep(STEP===1?3:4);
 });
-$("goNext1").addEventListener("click",function(){goStep(2);});
+$("goNext1").addEventListener("click",function(){goStep(3);});
 $("bigStyle").addEventListener("click",function(){refreshOut(true);copyText($("styleOut").value,$("bigStyle"));});
 $("bigLyrics").addEventListener("click",function(){refreshOut();copyText($("lyricsOut").textContent,$("bigLyrics"));});
 $("bigCheck").addEventListener("click",function(){refreshOut();openPanel("pSetCheck");});
