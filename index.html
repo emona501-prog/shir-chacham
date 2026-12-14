@@ -171,6 +171,7 @@ select,input[type=text],input[type=number],input[type=search],textarea{border-ra
 input[type=search]{font:inherit;color:var(--ink);width:100%}
 .chip{background:var(--soft);border-color:transparent;padding:8px 14px}
 .chip.new{border:1px dashed var(--line)}
+.chip.trash{order:99;padding:8px 12px;color:var(--warn);display:inline-flex;align-items:center}
 .chip.mine{box-shadow:inset 0 0 0 1.5px var(--accent)}
 .gq{background:var(--soft);border-color:transparent}
 .note{border-radius:14px}
@@ -233,6 +234,7 @@ header button{background:transparent;border-color:var(--line);border-radius:999p
     <div class="stack">
       <div id="insBar" class="chips" aria-label="הוספה מהירה"></div>
       <textarea id="pasteAll" class="he" rows="7" aria-label="כל המילים של השיר" placeholder="בית 1&#10;המילים של הבית&#10;&#10;פזמון&#10;המילים של הפזמון"></textarea>
+      <div id="pasteMsg" class="status" role="status"></div>
       <p class="hint" style="margin:0">הכפתורים למעלה מכניסים כותרת במקום שבו עומד הסמן. הוראה בעברית בסוגריים מרובעים, למשל [כניסה של טראנס עדין], הופכת לתגית באנגלית (צריך ג'מיני מחובר). סוגריים עגולים הם קריאה שהזמר שר ברקע.</p>
       <button id="btnSplit" type="button" hidden>חלק את השיר</button>
     </div>
@@ -328,8 +330,9 @@ header button{background:transparent;border-color:var(--line);border-radius:999p
     <button id="bigCheck" type="button">הצג את המילים המלאות ודוח הבדיקה</button>
     <details class="card"><summary>הסגנון המלא ועריכה ידנית</summary><div class="stack">
   <div class="card">
-    <div class="row"><strong class="grow">Style of Music (סגנון המוזיקה)</strong><span id="styleCount" class="count"></span></div>
+    <div id="styleHead" class="row"><strong class="grow">Style of Music (סגנון המוזיקה)</strong><span id="styleCount" class="count"></span></div>
     <textarea id="styleOut" class="ltr" rows="5" spellcheck="false"></textarea>
+    <div id="styleClrMsg" class="status" role="status"></div>
     <div id="styleEdited" class="note" hidden>ערכת את הסטייל ידנית, ולכן שינויים בבחירות לא נכנסים אליו. <button id="styleRebuild" type="button" style="margin-top:6px">בנה מחדש לפי הבחירות</button></div>
     <button id="copyStyle" class="primary" type="button">העתק סגנון</button>
   </div>
@@ -559,7 +562,7 @@ header button{background:transparent;border-color:var(--line);border-radius:999p
 </div>
 <script>
 "use strict";
-const APP_VERSION=41;
+const APP_VERSION=42;
 /* ---------- data ---------- */
 const CAT_DEF={
  "מזרחי וים תיכוני":["Bouzouki and Darbuka Intro","Electric Bouzouki Solo","Big Hafla Ending"],
@@ -2263,6 +2266,25 @@ async function gemTagsIn(text){
   return {text:text.replace(HEBTAG,function(m,t){return "["+en[found.indexOf(t.trim())]+"]";}),n:found.length};
 }
 function updTagBtn(){HEBTAG.lastIndex=0;const n=S.blocks.some(function(b){if(b.ag)return false;if(b.type==="inst")return /[א-ת]/.test(b.text);HEBTAG.lastIndex=0;return HEBTAG.test(b.text);});HEBTAG.lastIndex=0;$("btnGemTags").hidden=!n;}
+/* ---------- clear buttons (trash icon) with undo ---------- */
+function trashIcon(){
+  const NS="http://www.w3.org/2000/svg";const s=document.createElementNS(NS,"svg");
+  s.setAttribute("viewBox","0 0 24 24");s.setAttribute("width","20");s.setAttribute("height","20");s.setAttribute("fill","none");s.setAttribute("stroke","currentColor");s.setAttribute("stroke-width","2");s.setAttribute("stroke-linecap","round");s.setAttribute("stroke-linejoin","round");s.setAttribute("aria-hidden","true");
+  ["M3 6h18","M8 6V4h8v2","M6 6l1 14h10l1-14","M10 11v6","M14 11v6"].forEach(function(d){const p=document.createElementNS(NS,"path");p.setAttribute("d",d);s.appendChild(p);});
+  return s;
+}
+function clearBtn(label,getV,setV,msgEl){
+  const b=el("button",{type:"button",cls:"chip trash","aria-label":label,title:label});b.appendChild(trashIcon());
+  b.addEventListener("click",function(){
+    const old=getV();if(!old.trim()){msgEl.textContent="התיבה כבר ריקה.";return;}
+    setV("");msgEl.textContent="נמחק. ";
+    const u=el("button",{type:"button",text:"בטל מחיקה"});u.addEventListener("click",function(){setV(old);msgEl.textContent="הטקסט הוחזר.";});
+    msgEl.appendChild(u);
+  });
+  return b;
+}
+$("insBar").appendChild(clearBtn("נקה את המילים",function(){return $("pasteAll").value;},function(v){const t=$("pasteAll");t.value=v;t.dispatchEvent(new Event("input"));t.focus();},$("pasteMsg")));
+$("styleHead").appendChild(clearBtn("נקה את הסגנון",function(){return $("styleOut").value;},function(v){$("styleOut").value=v;S.styleManual=v;refreshOut(false);save();},$("styleClrMsg")));
 $("btnGemTags").addEventListener("click",async function(){
   const st=$("aiStatus"),btn=$("btnGemTags");
   if(!GKEY){st.textContent="כדי לתרגם הוראות בעברית צריך לחבר ג'מיני בהגדרות.";openPanel("pSetAI");return;}
