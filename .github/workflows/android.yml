@@ -34,8 +34,22 @@ jobs:
           if [ -z "$P" ]; then echo "::error::חסר הסוד KEYSTORE_PASS (Settings ← Secrets and variables ← Actions)"; exit 1; fi
           echo "::add-mask::$P"
           K="$RUNNER_TEMP/release.jks"
-          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in android/shir-release.jks.enc -out "$K" -pass pass:"$P" 2>/dev/null || true
-          keytool -list -keystore "$K" -storepass "$P" >/dev/null 2>&1 || { echo "::error::הסיסמה KEYSTORE_PASS לא נכונה – צריך להדביק אותה שוב בסודות"; exit 1; }
+          ENC=android/shir-release.jks.enc
+          if [ ! -f "$ENC" ]; then
+            # בנייה ראשונה: יוצרים מפתח חתימה חדש עם הסיסמה מהסודות, ושומרים אותו מוצפן בפרויקט
+            if [ ${#P} -lt 8 ]; then echo "::error::הסיסמה KEYSTORE_PASS קצרה מדי – צריך לפחות 8 תווים"; exit 1; fi
+            keytool -genkeypair -keystore "$K" -storetype PKCS12 -alias shirchacham -keyalg RSA -keysize 2048 -validity 10950 -storepass "$P" -keypass "$P" -dname "CN=Chai Apps, O=Chai Apps, C=IL" >/dev/null 2>&1
+            openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in "$K" -out "$ENC" -pass pass:"$P"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add "$ENC"
+            git commit -m "Add encrypted signing key [skip ci]"
+            git push
+            echo "::notice::נוצר מפתח חתימה חדש ונשמר מוצפן בפרויקט"
+          else
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in "$ENC" -out "$K" -pass pass:"$P" 2>/dev/null || true
+          fi
+          keytool -list -keystore "$K" -storepass "$P" >/dev/null 2>&1 || { echo "::error::הסיסמה KEYSTORE_PASS לא תואמת למפתח השמור – צריך להדביק בסודות את אותה סיסמה שנבחרה בפעם הראשונה"; exit 1; }
           echo "KS_PASS=$P" >> "$GITHUB_ENV"
           echo "::notice::מפתח החתימה תקין"
       - run: npm install
