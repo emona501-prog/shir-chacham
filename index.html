@@ -446,6 +446,7 @@ header button{background:transparent;border-color:var(--line);border-radius:999p
   <div class="setgroup">
     <div class="setlabel">כללי</div>
     <button type="button" class="setrow" data-open="pProj"><span class="grow"><strong>פרויקטים</strong><small>השירים השמורים ופרויקט חדש</small></span><span class="chev" aria-hidden="true"></span></button>
+    <button type="button" class="setrow" data-open="pSetBackup"><span class="grow"><strong>גיבוי ושחזור</strong><small>העברת הפרויקטים, הסגנונות והתיקונים למכשיר או לאפליקציה אחרת</small></span><span class="chev" aria-hidden="true"></span></button>
     <button type="button" class="setrow" data-open="pSetAI"><span class="grow"><strong>בינה מלאכותית (ג'מיני)</strong><small>סגנון מתיאור חופשי, חלוקה חכמה ובדיקת ניקוד</small></span><span class="chev" aria-hidden="true"></span></button>
     <button type="button" class="setrow" data-open="pSetAbout"><span class="grow"><strong>על האפליקציה</strong><small>גרסה ובדיקת עדכון</small></span><span class="chev" aria-hidden="true"></span></button>
   </div>
@@ -507,6 +508,24 @@ header button{background:transparent;border-color:var(--line);border-radius:999p
       <button id="copyLyrics" class="primary" type="button">העתק מילים</button>
     </div>
   </details>
+</div>
+
+<div id="pSetBackup" class="panel" hidden>
+  <div class="phead"><strong class="grow">גיבוי ושחזור</strong></div>
+  <div class="card">
+    <strong>גיבוי</strong>
+    <p class="hint" style="margin:0">הגיבוי כולל את כל הפרויקטים, הסגנונות השמורים, מאגר התיקונים, המועדפים, ההגדרות ומפתח הג'מיני.</p>
+    <button id="bkCopy" class="primary" type="button">העתק גיבוי</button>
+    <button id="bkFile" type="button">הורד גיבוי כקובץ</button>
+  </div>
+  <div class="card">
+    <strong>שחזור</strong>
+    <p class="hint" style="margin:0">השחזור מחליף את מה שיש באפליקציה הזו במה שבגיבוי.</p>
+    <button id="bkPaste" class="primary" type="button">הדבק גיבוי ושחזר</button>
+    <textarea id="bkText" class="ltr" rows="3" hidden placeholder="הדבק כאן את הגיבוי"></textarea>
+    <label class="f">או בחר קובץ גיבוי<input type="file" id="bkPick" accept=".json,application/json,text/plain"></label>
+  </div>
+  <div id="bkMsg" class="status" role="status"></div>
 </div>
 
 <div id="pSetAI" class="panel" hidden>
@@ -576,7 +595,7 @@ header button{background:transparent;border-color:var(--line);border-radius:999p
 </div>
 <script>
 "use strict";
-const APP_VERSION=45;
+const APP_VERSION=46;
 /* ---------- data ---------- */
 const CAT_DEF={
  "מזרחי וים תיכוני":["Bouzouki and Darbuka Intro","Electric Bouzouki Solo","Big Hafla Ending"],
@@ -2408,6 +2427,35 @@ insChips($("insBar"));insChips($("kbChips"));
 })();
 
 gemUi();
+/* ---------- backup & restore (move everything to another install) ---------- */
+function backupText(){
+  flushSave();const data={};
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf("shir-chacham")===0)data[k]=localStorage.getItem(k);}
+  return JSON.stringify({app:"shir-chacham",version:APP_VERSION,date:new Date().toISOString(),data:data});
+}
+function backupRestore(txt){
+  const st=$("bkMsg");let j=null;
+  try{j=JSON.parse(String(txt||"").trim());}catch(e){}
+  if(!j||j.app!=="shir-chacham"||!j.data||typeof j.data!=="object"){st.textContent="זה לא קובץ גיבוי של שיר חכם.";return;}
+  const keys=Object.keys(j.data).filter(function(k){return k.indexOf("shir-chacham")===0&&typeof j.data[k]==="string";});
+  if(!keys.length){st.textContent="הגיבוי ריק.";return;}
+  try{keys.forEach(function(k){localStorage.setItem(k,j.data[k]);});}catch(e){st.textContent="השחזור נכשל: אין מספיק מקום במכשיר.";return;}
+  st.textContent="הגיבוי שוחזר. האפליקציה נטענת מחדש…";
+  clearTimeout(saveT);try{save=function(){};flushSave=function(){};}catch(e){}
+  setTimeout(function(){location.reload();},700);
+}
+$("bkCopy").addEventListener("click",function(){copyText(backupText(),$("bkCopy"));$("bkMsg").textContent="הגיבוי הועתק. עכשיו פותחים את האפליקציה החדשה, נכנסים לגיבוי ושחזור, ולוחצים \"הדבק גיבוי ושחזר\".";});
+$("bkFile").addEventListener("click",function(){
+  try{const b=new Blob([backupText()],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="shir-chacham-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},4000);$("bkMsg").textContent="קובץ הגיבוי ירד לתיקיית ההורדות.";}
+  catch(e){$("bkMsg").textContent="ההורדה לא הצליחה כאן. השתמש ב\"העתק גיבוי\".";}
+});
+$("bkPaste").addEventListener("click",async function(){
+  let t=$("bkText").value.trim();
+  if(!t){try{t=await navigator.clipboard.readText();}catch(e){t="";}}
+  if(!t){$("bkText").hidden=false;$("bkText").focus();$("bkMsg").textContent="הדבק את הגיבוי בתיבה ולחץ שוב.";return;}
+  backupRestore(t);
+});
+$("bkPick").addEventListener("change",function(){const f=$("bkPick").files[0];if(!f)return;const r=new FileReader();r.onload=function(){backupRestore(r.result);};r.readAsText(f);});
 /* ---------- structure & repeats ---------- */
 function structRows(){return S.blocks.filter(function(b){return !b.ag;});}
 function renderStruct(){
