@@ -576,7 +576,7 @@ header button{background:transparent;border-color:var(--line);border-radius:999p
 </div>
 <script>
 "use strict";
-const APP_VERSION=44;
+const APP_VERSION=45;
 /* ---------- data ---------- */
 const CAT_DEF={
  "מזרחי וים תיכוני":["Bouzouki and Darbuka Intro","Electric Bouzouki Solo","Big Hafla Ending"],
@@ -2123,13 +2123,22 @@ $("projRow").addEventListener("click",function(){renderProjects();openPanel("pPr
 $("projNew").addEventListener("click",newProject);
 $("btnNew").addEventListener("click",function(){newProject();goStep(1);});
 /* ---------- loading overlay with progress ---------- */
+var BUSYR=[0,1],busyHideT=null,busyCreepT=null;
+function busyBar(p){p=Math.max(0.03,Math.min(1,p));const bar=$("busyBar");bar.classList.remove("ind");bar.firstElementChild.style.width=Math.round(p*100)+"%";$("busyPct").textContent=Math.round(p*100)+"%";}
 function busy(text,frac){
-  const o=$("busy");o.hidden=false;$("busyText").textContent=text||"";
-  const bar=$("busyBar");
-  if(typeof frac==="number"){bar.classList.remove("ind");bar.firstElementChild.style.width=Math.round(Math.max(0.04,Math.min(1,frac))*100)+"%";$("busyPct").textContent=Math.round(frac*100)+"%";}
-  else{bar.classList.add("ind");bar.firstElementChild.style.width="";$("busyPct").textContent="";}
+  clearTimeout(busyHideT);clearInterval(busyCreepT);
+  $("busy").hidden=false;$("busyText").textContent=text||"";
+  if(typeof frac==="number")busyBar(BUSYR[0]+(BUSYR[1]-BUSYR[0])*frac);
+  else{$("busyBar").classList.add("ind");$("busyBar").firstElementChild.style.width="";$("busyPct").textContent="";}
 }
-function busyOff(){$("busy").hidden=true;}
+/* progress that keeps moving toward "to" while we wait for an answer of unknown length */
+function busyCreep(text,from,to,ms){
+  clearTimeout(busyHideT);clearInterval(busyCreepT);
+  $("busy").hidden=false;$("busyText").textContent=text||"";busyBar(from);
+  const t0=Date.now();
+  busyCreepT=setInterval(function(){busyBar(from+(to-from)*0.96*(1-Math.exp(-(Date.now()-t0)/ms)));},250);
+}
+function busyOff(){clearInterval(busyCreepT);clearTimeout(busyHideT);busyHideT=setTimeout(function(){$("busy").hidden=true;BUSYR=[0,1];},250);}
 function renderHybChoice(){
   const box=$("hybChoice");box.textContent="";const on=!!S.o.hybrid;
   [[false,"עברית מנוקדת"],[true,"פונטי משולב, לפסוקים מהתנ\"ך"]].forEach(function(o){
@@ -2160,7 +2169,10 @@ async function gemini(prompt,sys){
   if(!GMODEL){GMODEL=await gemPickModel(GKEY);try{localStorage.setItem("shir-chacham-gmodel",GMODEL);}catch(e){}}
   const body={contents:[{parts:[{text:prompt}]}],generationConfig:{response_mime_type:"application/json",temperature:0.2}};
   if(sys)body.systemInstruction={parts:[{text:sys}]};
-  const r=await fetch(GBASE+"models/"+GMODEL+":generateContent?key="+encodeURIComponent(GKEY),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const ac=new AbortController();const to=setTimeout(function(){ac.abort();},30000);let r;
+  try{r=await fetch(GBASE+"models/"+GMODEL+":generateContent?key="+encodeURIComponent(GKEY),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:ac.signal});}
+  catch(e){throw new Error(ac.signal.aborted?"ג'מיני לא ענה תוך חצי דקה":"אין חיבור");}
+  finally{clearTimeout(to);}
   if(r.status===404){GMODEL="";try{localStorage.removeItem("shir-chacham-gmodel");}catch(e){}throw new Error("המודל הוחלף, נסה שוב");}
   if(r.status===429)throw new Error("נגמרה המכסה החינמית לעכשיו, נסה בעוד כמה דקות");
   if(!r.ok)throw new Error(r.status===400||r.status===403?"המפתח לא תקין או לא פעיל":"שגיאה "+r.status);
@@ -2188,7 +2200,7 @@ $("gemOff").addEventListener("click",function(){openPanel("pSetAI");});
 /* 1. style from a free description */
 async function gemStyle(){
   const q=$("gemDescr").value.trim();const st=$("gemStyleMsg");if(!q){st.textContent="כתוב קודם תיאור קצר של השיר.";return;}
-  const btn=$("gemStyleBtn");btn.disabled=true;st.textContent="מתאים סגנון…";busy("מתאים סגנון לשיר…");
+  const btn=$("gemStyleBtn");btn.disabled=true;st.textContent="מתאים סגנון…";busyCreep("מתאים סגנון לשיר…",0,1,7000);
   try{
     const list=CATS.map(function(c){return c+": "+GENRES.filter(function(g){return g.cat===c;}).map(function(g){return g.he;}).join(" | ");}).join("\n");
     const lyr=hasSong()?S.blocks.filter(function(b){return b.type!=="inst";}).map(function(b){return b.text;}).join("\n").slice(0,1200):$("pasteAll").value.slice(0,1200);
@@ -2221,19 +2233,20 @@ async function gemSplit(raw){
   return parts.map(function(p){const ls=p.lines.slice(),pre=[];while(ls.length&&/^\s*\[/.test(ls[0]))pre.push(ls.shift());return (pre.length?pre.join("\n")+"\n\n":"")+(ls.length?(names[p.type]||"בית")+"\n"+ls.join("\n"):"");}).join("\n\n");
 }
 async function createSong(){
-  let raw=$("pasteAll").value.trim();if(!raw)return false;
+  let raw=$("pasteAll").value.trim();if(!raw)return false;let used=false;
   HEBTAG.lastIndex=0;
   if(GKEY&&HEBTAG.test(raw)){
-    const nb1=$("navNext");nb1.disabled=true;busy("שלב 1 מתוך 3: מתרגם הוראות לתגיות…",0.15);
-    try{raw=(await gemTagsIn(raw)).text;$("pasteAll").value=raw;}catch(e){}
+    const nb1=$("navNext");nb1.disabled=true;used=true;busyCreep("מתרגם את ההוראות לתגיות…",0,0.15,5000);
+    try{raw=(await gemTagsIn(raw)).text;$("pasteAll").value=raw;GERR="";}catch(e){GERR=e&&e.message?e.message:"אין חיבור";}
     nb1.disabled=false;
   }
   HEBTAG.lastIndex=0;
   if(GKEY&&!hasHeads(raw)&&raw.split("\n").filter(function(l){return l.trim();}).length>=4){
-    const nb2=$("navNext");nb2.disabled=true;busy("שלב 2 מתוך 3: מחלק את השיר לבתים ולפזמון…",0.45);
+    const nb2=$("navNext");nb2.disabled=true;busyCreep("מחלק את השיר לבתים ולפזמון…",used?0.15:0,0.5,9000);used=true;
     try{$("pasteAll").value=await gemSplit(raw);}catch(e){$("pasteAll").value=raw;}
     nb2.disabled=false;
   }
+  if(used){BUSYR=[0.5,1];busy("מכין את השיר…",0);}
   busyOff();splitPaste();
   const lr=localTagsApply();if(lr.done){renderBlocks();refreshOut();save();}
   updTagBtn();
@@ -2246,7 +2259,7 @@ async function gemCheck(){
   const st=$("aiStatus"),box=$("gemFixes"),btn=$("btnGemCheck");
   const items=S.blocks.filter(function(b){return b.type!=="inst"&&b.text.trim();});
   if(!items.length){st.textContent="אין עדיין מילים לבדוק.";return;}
-  btn.disabled=true;busy("בודק את הניקוד לפי ההקשר…");st.textContent="ג'מיני בודק את הניקוד לפי ההקשר…";box.textContent="";box.hidden=true;
+  btn.disabled=true;busyCreep("בודק את הניקוד לפי ההקשר…",0,1,9000);st.textContent="ג'מיני בודק את הניקוד לפי ההקשר…";box.textContent="";box.hidden=true;
   try{
     const j=await gemini(items.map(function(b){return b.text;}).join("\n"),
       "לפניך מילות שיר בעברית מנוקדת. מצא רק מילים שהניקוד שלהן שגוי לפי ההקשר: זכר ונקבה, מילים שנכתבות אותו דבר ונקראות אחרת, קמץ קטן, או מילה שנשארה בלי ניקוד. אל תעיר על סגנון, על כתיב מלא או חסר, או על מילים תקינות. החזר JSON בלבד: {\"fixes\":[{\"word\":\"המילה בדיוק כפי שהיא בטקסט\",\"fix\":\"אותה מילה בניקוד הנכון\",\"why\":\"הסבר של עד שש מילים בעברית\"}]}. לכל היותר 12 תיקונים. אם הכול תקין החזר רשימה ריקה.");
@@ -2307,10 +2320,11 @@ const HT={"פתיח":"Intro","פתיחה":"Intro","כניסה":"Intro","אינט
 "אינסטרומנטלי":"Instrumental","אינסטרומנטלית":"Instrumental","דרמטי":"Dramatic","דרמטית":"Dramatic","עדין":"Soft","עדינה":"Soft","רך":"Soft","רכה":"Soft","חזק":"Powerful","חזקה":"Powerful","עוצמתי":"Powerful","עוצמתית":"Powerful","כבד":"Heavy","כבדה":"Heavy","קל":"Light","קלה":"Light","קליל":"Light","מהיר":"Fast","מהירה":"Fast","איטי":"Slow","איטית":"Slow","שקטה":"Quiet","רועש":"Loud","גדול":"Big","גדולה":"Big","ענק":"Massive","ענקי":"Massive","ענקית":"Massive","קטן":"Small","קצר":"Short","קצרה":"Short","ארוך":"Long","ארוכה":"Long","אפל":"Dark","אפלה":"Dark","שמח":"Happy","שמחה":"Joyful","עצוב":"Sad","עצובה":"Sad","רגשי":"Emotional","רגשית":"Emotional","מרגש":"Emotional","מרגשת":"Emotional","אפי":"Epic","אפית":"Epic","מסתורי":"Mysterious","מסתורית":"Mysterious","מקפיץ":"Bouncy","מקפיצה":"Bouncy","אנרגטי":"Energetic","אנרגטית":"Energetic","רגוע":"Calm","רגועה":"Calm","מלודי":"Melodic","מלודית":"Melodic","אקוסטי":"Acoustic","אקוסטית":"Acoustic","חשמלי":"Electric","חשמלית":"Electric","מזרחי":"Middle Eastern","מזרחית":"Middle Eastern","חסידי":"Hasidic","חסידית":"Hasidic","קולנועי":"Cinematic","קולנועית":"Cinematic","סינמטי":"Cinematic","חגיגי":"Festive","חגיגית":"Festive","מלא":"Full","מלאה":"Full","נקי":"Clean","נקייה":"Clean","עמוק":"Deep","עמוקה":"Deep","גבוה":"High","נמוך":"Low","אחרון":"Final","אחרונה":"Final","ראשון":"First","ראשונה":"First","חדש":"New","חדשה":"New","פסיכדלי":"Psychedelic","פסיכדלית":"Psychedelic","מהפנט":"Hypnotic","מהפנטת":"Hypnotic","מתגבר":"Rising","מתגברת":"Rising","עולה":"Rising","יורד":"Falling","דועך":"Fading","דועכת":"Fading","חי":"Live","חיה":"Live",
 "טראנס":"Trance","פסיטראנס":"Psytrance","האוס":"House","טכנו":"Techno","דאנס":"Dance","ראפ":"Rap","טראפ":"Trap","רוק":"Rock","פופ":"Pop","ג'אז":"Jazz","בלוז":"Blues","רגאיי":"Reggae","דאבסטפ":"Dubstep","אלקטרוני":"Electronic","אלקטרונית":"Electronic","תזמורתי":"Orchestral","תזמורתית":"Orchestral",
 "גיטרה":"Guitar","גיטרות":"Guitars","פסנתר":"Piano","כינור":"Violin","כינורות":"Violins","תופים":"Drums","תוף":"Drum","בס":"Bass","סינתיסייזר":"Synth","סינתי":"Synth","סינתיסייזרים":"Synths","קלידים":"Keyboards","אורגן":"Organ","חליל":"Flute","קלרינט":"Clarinet","סקסופון":"Saxophone","חצוצרה":"Trumpet","חצוצרות":"Trumpets","דרבוקה":"Darbuka","עוד":"Oud","קאנון":"Kanun","בוזוקי":"Bouzouki","אקורדיון":"Accordion","צ'לו":"Cello","נבל":"Harp","מיתרים":"Strings","תזמורת":"Orchestra","מקהלה":"Choir","שופר":"Shofar","מפוחית":"Harmonica","פעמונים":"Bells","מחיאות":"Hand","כפיים":"Claps","קהל":"Crowd","שירה":"Vocals","קולות":"Voices","קול":"Voice","זמזום":"Humming","לחישה":"Whisper","צעקה":"Shout","צעקות":"Shouts","שריקה":"Whistle","שריקות":"Whistles","דיבור":"Spoken Word","סלסול":"Melismatic Run","סלסולים":"Melismatic Runs","ניגון":"Nigun"};
-HT["מחיאותכפיים"]="Hand Claps";HT["קולרקע"]="Backing Vocals";HT["קולותרקע"]="Backing Vocals";
+HT["מחיאותכפיים"]="Hand Claps";HT["המשך"]="Continued";HT["סגנון"]="Style";HT["תואם"]="Matching";HT["תואמת"]="Matching";HT["לב"]="Heart";HT["נשמה"]="Soul";HT["מעומקהלב"]="Heartfelt";HT["מכלהלב"]="Heartfelt";HT["בכי"]="Crying";HT["תפילה"]="Prayer";HT["זעקה"]="Cry";HT["לחש"]="Whisper";HT["קריאה"]="Call";HT["קריאות"]="Chants";HT["עידוד"]="Cheering";HT["שאגה"]="Roar";HT["צחוק"]="Laughter";HT["נשימה"]="Breath";HT["חזרה"]="Reprise";HT["חוזר"]="Repeating";HT["חוזרת"]="Repeating";HT["כפול"]="Double";HT["כפולה"]="Double";HT["האטה"]="Slow Down";HT["האצה"]="Speed Up";HT["עוצמה"]="Power";HT["אנרגיה"]="Energy";HT["מתח"]="Tension";HT["רגש"]="Emotion";HT["ריקוד"]="Dance";HT["ריקודים"]="Dance";HT["חתונה"]="Wedding";HT["מסיבה"]="Party";HT["מועדון"]="Club";HT["פסטיבל"]="Festival";HT["מדברי"]="Desert";HT["ערבי"]="Arabic";HT["ערבית"]="Arabic";HT["יווני"]="Greek";HT["טורקי"]="Turkish";HT["תימני"]="Yemenite";HT["מרוקאי"]="Moroccan";HT["ילדים"]="Kids";HT["גברים"]="Male";HT["גבר"]="Male";HT["גברי"]="Male";HT["קבוצתי"]="Group";HT["קבוצתית"]="Group";HT["מוזיקה"]="Music";HT["כלים"]="Instruments";HT["כלי"]="Instrument";HT["הקשה"]="Percussion";HT["נשיפה"]="Brass";HT["סאב"]="Sub";HT["קיק"]="Kick";HT["סנר"]="Snare";HT["מצילות"]="Cymbals";HT["פאד"]="Pad";HT["ארפג'"]="Arpeggio";HT["אסיד"]="Acid";HT["ליד"]="Lead";HT["מוביל"]="Lead";HT["מובילה"]="Lead";HT["רטרו"]="Retro";HT["מודרני"]="Modern";HT["מודרנית"]="Modern";HT["קלאסי"]="Classic";HT["קלאסית"]="Classic";HT["קצבי"]="Rhythmic";HT["קצבית"]="Rhythmic";HT["חלש"]="Soft";HT["חלשה"]="Soft";HT["נמוכה"]="Low";HT["גבוהה"]="High";HT["פתאומי"]="Sudden";HT["פתאומית"]="Sudden";HT["הדרגתי"]="Gradual";HT["הדרגתית"]="Gradual";HT["שינוי"]="Change";HT["החלפה"]="Switch";HT["החלפת"]="Switch";HT["סולם"]="Key";HT["טמפו"]="Tempo";HT["מלודיה"]="Melody";HT["הרמוניה"]="Harmony";HT["הרמוניות"]="Harmonies";HT["אקורדים"]="Chords";HT["באס"]="Bass";HT["תיפוף"]="Drumming";HT["נגינה"]="Playing";HT["שירת"]="Singing";HT["המנון"]="Anthem";HT["המנוני"]="Anthemic";HT["חם"]="Warm";HT["חמה"]="Warm";HT["קר"]="Cold";HT["בהיר"]="Bright";HT["בהירה"]="Bright";HT["כהה"]="Dark";HT["חולמני"]="Dreamy";HT["חולמנית"]="Dreamy";HT["מרחף"]="Floating";HT["מרחפת"]="Floating";HT["מתפרץ"]="Explosive";HT["מתפרצת"]="Explosive";HT["סוער"]="Stormy";HT["סוערת"]="Stormy";HT["שלו"]="Peaceful";HT["שלווה"]="Peaceful";HT["נוגע"]="Touching";HT["נוגעת"]="Touching";HT["מרומם"]="Uplifting";HT["מרוממת"]="Uplifting";HT["קופצני"]="Bouncy";HT["קופצנית"]="Bouncy";HT["מינימלי"]="Minimal";HT["מינימלית"]="Minimal";HT["מלכותי"]="Majestic";HT["מלכותית"]="Majestic";HT["קדוש"]="Sacred";HT["רוחני"]="Spiritual";HT["רוחנית"]="Spiritual";HT["קולרקע"]="Backing Vocals";HT["קולותרקע"]="Backing Vocals";
 const HTSKIP={"ו":1,"את":1,"ה":1,"כאן":1,"פה":1,"ואז":1,"אחר":1,"כך":1};
 function localTag(t){
-  const ws=bareOf(t).replace(/מחיאות\s+כפיים/g,"מחיאותכפיים").replace(/קולות\s+רקע/g,"קולותרקע").replace(/קול\s+רקע/g,"קולרקע").replace(/[^א-ת'\s-]/g," ").split(/[\s-]+/).filter(Boolean);if(!ws.length)return null;
+  const ws=bareOf(t).replace(/מעומק\s+הלב/g,"מעומקהלב").replace(/מכל\s+הלב/g,"מכלהלב").replace(/מחיאות\s+כפיים/g,"מחיאותכפיים").replace(/קולות\s+רקע/g,"קולותרקע").replace(/קול\s+רקע/g,"קולרקע").replace(/[^א-ת'\s-]/g," ").split(/[\s-]+/).filter(Boolean);if(!ws.length)return null;
+  if((ws[0]==="בלי"||ws[0]==="ללא")&&ws.length>1){const r0=localTag(ws.slice(1).join(" "));return r0?"No "+r0:null;}
   const w0=ws.indexOf("עם");
   if(w0>0&&w0<ws.length-1){const a1=localTag(ws.slice(0,w0).join(" ")),b1=localTag(ws.slice(w0+1).join(" "));return a1&&b1?a1+" with "+b1:null;}
   const tr=function(w){if(HT[w])return HT[w];if(w.length>2&&/^[הוב]/.test(w)&&HT[w.slice(1)])return HT[w.slice(1)];return null;};
@@ -2334,22 +2348,23 @@ function localTagsApply(){
   return {done:done,left:left};
 }
 function hebTagsLeft(){let n=0;S.blocks.forEach(function(b){if(b.ag)return;if(b.type==="inst")b.text.split("\n").forEach(function(l){if(/[א-ת]/.test(l))n++;});else{const m=b.text.match(HEBTAG);if(m)n+=m.length;}});HEBTAG.lastIndex=0;return n;}
-function hebWarn(){const n=hebTagsLeft();$("hebWarn").hidden=!n;if(n)$("hebWarnText").textContent="נשארו "+n+" הוראות בעברית בתוך השיר. סונו לא מבין אותן, ולכן הן לא יעבדו.";return n;}
-$("hebWarnBtn").addEventListener("click",async function(){goStep(3,true);$("btnGemTags").click();});
+var GERR="";
+function hebWarn(){const n=hebTagsLeft();$("hebWarn").hidden=!n;if(n)$("hebWarnText").textContent="נשארו "+n+" הוראות בעברית בתוך השיר. סונו לא מבין אותן, ולכן הן לא יעבדו. "+(GKEY?(GERR?"ג'מיני לא הצליח לתרגם: "+GERR+".":""):"ג'מיני לא מחובר, והמילון המובנה לא מכיר את הניסוח. אפשר לחבר ג'מיני בהגדרות, או לנסח בפשטות, למשל [סולו גיטרה].");return n;}
+$("hebWarnBtn").addEventListener("click",function(){if(!GKEY){openPanel("pSetAI");return;}$("btnGemTags").click();});
 $("btnGemTags").addEventListener("click",async function(){
   const st=$("aiStatus"),btn=$("btnGemTags");
   if(!GKEY){const r0=localTagsApply();renderBlocks();refreshOut();save();updTagBtn();hebWarn();
     st.textContent=r0.left?"תורגמו "+r0.done+" הוראות. "+r0.left+" הוראות לא הצלחתי לתרגם לבד. חבר ג'מיני בהגדרות, או כתוב אותן במילים פשוטות יותר.":"תורגמו "+r0.done+" הוראות לתגיות באנגלית.";return;}
-  btn.disabled=true;busy("מתרגם הוראות לתגיות…");st.textContent="מתרגם את ההוראות לתגיות…";let n=0;
+  btn.disabled=true;busyCreep("מתרגם הוראות לתגיות…",0,1,5000);st.textContent="מתרגם את ההוראות לתגיות…";let n=0;
   try{
     const heb=[];const add=function(t){t=t.trim();if(t&&heb.indexOf(t)<0)heb.push(t);};
     const instLines=function(b){return b.text.split("\n").map(function(l){return l.trim().replace(/^\[|\]$/g,"").trim();}).filter(Boolean);};
     S.blocks.forEach(function(b){if(b.ag)return;if(b.type==="inst")instLines(b).forEach(function(l){if(/[\u05D0-\u05EA]/.test(l))add(l);});else b.text.replace(HEBTAG,function(m,t){add(t);return m;});});
     const en=heb.length?await gemTags(heb):[];n=heb.length;
     S.blocks.forEach(function(b){if(b.ag)return;if(b.type==="inst")b.text=instLines(b).map(function(l){const k=heb.indexOf(l);return k>=0?en[k]:l;}).join("\n");else b.text=b.text.replace(HEBTAG,function(m,t){const k=heb.indexOf(t.trim());return k>=0?"["+en[k]+"]":m;});});
-    renderBlocks();refreshOut();save();st.textContent="תורגמו "+n+" הוראות לתגיות באנגלית.";
-  }catch(e){const r1=localTagsApply();renderBlocks();refreshOut();save();st.textContent="ג'מיני לא ענה ("+(e&&e.message?e.message:"אין חיבור")+"). תרגמתי לבד "+r1.done+" הוראות"+(r1.left?", ונשארו "+r1.left+" בעברית.":".");}
-  btn.disabled=false;busyOff();updTagBtn();hebWarn();
+    GERR="";renderBlocks();refreshOut();save();st.textContent="תורגמו "+n+" הוראות לתגיות באנגלית.";
+  }catch(e){GERR=e&&e.message?e.message:"אין חיבור";const r1=localTagsApply();renderBlocks();refreshOut();save();st.textContent="ג'מיני לא ענה ("+(e&&e.message?e.message:"אין חיבור")+"). תרגמתי לבד "+r1.done+" הוראות"+(r1.left?", ונשארו "+r1.left+" בעברית.":".");}
+  btn.disabled=false;busyOff();updTagBtn();hebWarn();if(STEP===4)refreshOut(true);
 });
 /* quick insert bar above the lyrics box, and a copy that floats above the keyboard */
 const INS=[["בית","בית"],["פזמון","פזמון"],["ראפ","ראפ"],["גשר","גשר"],["דרופ","דרופ"],["הוראה [ ]","[]"],["קריאה ( )","()"]];
@@ -2376,10 +2391,16 @@ insChips($("insBar"));insChips($("kbChips"));
 (function(){
   const ta=$("pasteAll"),kb=$("kbBar"),vv=window.visualViewport;let hideT=null;
   const place=function(){const off=vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;kb.style.bottom=off+"px";};
-  const grow=function(){ta.style.height="auto";ta.style.height=Math.max(170,ta.scrollHeight+4)+"px";};
-  ta.addEventListener("focus",function(){clearTimeout(hideT);kb.hidden=false;document.body.classList.add("typing");place();grow();});
+  const grow=function(shrink){
+    const y=window.scrollY;
+    if(shrink===true){ta.style.height="auto";}
+    if(shrink===true||ta.scrollHeight>ta.clientHeight)ta.style.height=Math.max(170,ta.scrollHeight+4)+"px";
+    if(window.scrollY!==y)window.scrollTo(0,y);
+  };
+  let lastLen=0;
+  ta.addEventListener("focus",function(){clearTimeout(hideT);kb.hidden=false;document.body.classList.add("typing");place();lastLen=ta.value.length;grow(true);});
   ta.addEventListener("blur",function(){hideT=setTimeout(function(){kb.hidden=true;document.body.classList.remove("typing");},150);});
-  ta.addEventListener("input",grow);
+  ta.addEventListener("input",function(){const n=ta.value.length;grow(n<lastLen);lastLen=n;});
   if(vv){vv.addEventListener("resize",place);vv.addEventListener("scroll",place);}
   const done=$("kbDone");
   done.addEventListener("pointerdown",function(e){e.preventDefault();});
@@ -2453,7 +2474,7 @@ function goStep(n,quiet){
   $("navNext").textContent=n===1?(hasSong()&&!$("pasteAll").value.trim()?"המשך לשיר":"צור שיר"):"המשך לסונו";
   $("barStatus").hidden=n<3;
   if(n===1){const have=hasSong();$("songHave").hidden=!have;if(have)$("songHaveText").textContent="השיר שלך מחולק ל־"+S.blocks.length+" חלקים.";$("pasteBox").open=!have;$("pasteBox").querySelector("summary").textContent=have?"הדבקת שיר אחר":"הדבק או כתוב את המילים";renderGenres();renderTagChoice();}
-  if(n===4){try{const lr=localTagsApply();if(lr.done){renderBlocks();save();}hebWarn();}catch(e){}refreshOut(true);}
+  if(n===4){try{const lr=localTagsApply();if(lr.done){renderBlocks();save();}const hl=hebWarn();const hk=S.pid+"|"+hl;if(hl&&GKEY&&!quiet&&autoNik["t"+hk]!==1){autoNik["t"+hk]=1;setTimeout(function(){$("btnGemTags").click();},60);}}catch(e){}refreshOut(true);}
   window.scrollTo(0,0);
   if(n===3&&!quiet&&hasSong()&&needNik()){const key=S.pid+"|"+S.blocks.map(function(b){return b.text;}).join("|");
     if(!autoNik[key]){autoNik[key]=1;if(sampleFn)runAI();else if(!(window.claude&&window.claude.use))runDicta();}}
