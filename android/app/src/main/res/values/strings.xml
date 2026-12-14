@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">שיר חכם</string>
+    <string name="title_activity_main">שיר חכם</string>
+    <string name="package_name">com.chaiapps.shirchacham</string>
+    <string name="custom_url_scheme">com.chaiapps.shirchacham</string>
+</resources>
