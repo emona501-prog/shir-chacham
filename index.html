@@ -184,6 +184,9 @@ html:has(body.typing){scroll-padding-bottom:80px}
 .chip.mine{box-shadow:inset 0 0 0 1.5px var(--accent)}
 .gq{background:var(--soft);border-color:transparent}
 .note{border-radius:14px}
+#jBox input,#jBox textarea{background:var(--surface)}
+#jBox .chip{background:var(--surface)}
+#jBox .chip[aria-pressed=true]{background:var(--accent)}
 .steps{gap:0;background:var(--surface);border-radius:999px;padding:4px;margin:8px 0 6px;top:6px;box-shadow:0 0 0 6px var(--bg)}
 .steps button{border:0;background:transparent;border-radius:999px;padding:9px 4px;font-size:15px;font-weight:500;color:var(--muted);flex-direction:row;justify-content:center}
 .steps button[aria-current=step]{background:var(--soft);color:var(--ink);font-weight:700}
@@ -255,6 +258,19 @@ header button{background:transparent;border-color:var(--line);border-radius:999p
     <div class="sel">
       <div class="grow"><strong id="scName"></strong><div id="scDesc" class="scdesc"></div><div id="scMeta" class="hint" style="margin:4px 0 0"></div></div>
       <button id="scChange" type="button">החלף</button>
+    </div>
+    <div id="jBox" class="note stack" hidden>
+      <strong>ג׳ינגל לפרסומת</strong>
+      <div class="f">אורך הג׳ינגל<div id="jLen" class="chips"></div></div>
+      <div id="jHint" class="hint" style="margin:0"></div>
+      <label class="f">שם העסק (יושר בסיום)<input type="text" id="jBiz" class="he" style="font-size:16px" placeholder="למשל: פיצה שמעון"></label>
+      <div id="jAi" class="stack" hidden>
+        <label class="f">מה העסק מציע ומה חשוב להגיד<textarea id="jWhat" class="he" rows="2" style="font-size:16px" placeholder="למשל: פיצה בתנור אבן, משלוח חינם, פתוח עד חצות"></textarea></label>
+        <label class="f">טלפון או סלוגן לסיום (לא חובה)<input type="text" id="jEnd" class="he" style="font-size:16px"></label>
+        <button id="jWrite" class="primary" type="button">כתוב לי מילים לג׳ינגל</button>
+      </div>
+      <button id="jAiOff" class="ghost" type="button" style="align-self:flex-start;color:var(--accent);border:0;padding:4px 0">חיבור ג'מיני כדי שהאפליקציה תכתוב את המילים</button>
+      <div id="jMsg" class="status" role="status"></div>
     </div>
     <div id="scQuickWrap" class="f">שלי, מועדפים ואחרונים<div id="scQuick" class="hscroll"></div></div>
     <div class="f">משפחות<div id="scCats" class="hscroll"></div></div>
@@ -542,6 +558,7 @@ header button{background:transparent;border-color:var(--line);border-radius:999p
     <ol class="tips" style="margin-top:0">
       <li><b>סגנון מתיאור חופשי:</b> במסך היצירה כותבים במילים איזה שיר רוצים, והאפליקציה בוחרת סגנון, כלים וקול.</li>
       <li><b>חלוקה חכמה:</b> שיר שהודבק בלי כותרות מתחלק לבד לבתים ולפזמון. המילים לא משתנות.</li>
+      <li><b>מילים לג׳ינגל:</b> בסגנונות של ג׳ינגלים לפרסומות כותבים את שם העסק ומה הוא מציע, והאפליקציה כותבת מילים קצרות באורך שבחרת.</li>
       <li><b>בדיקת ניקוד חכמה:</b> בלשונית "השיר", אחרי הניקוד, ג'מיני מציע תיקונים למילים שנוקדו לא נכון לפי ההקשר, ואתה מאשר כל תיקון.</li>
     </ol>
     <p class="hint" style="margin:0">המפתח נשמר רק בטלפון הזה, ולא נכנס לקוד של האפליקציה. מילות השיר נשלחות לגוגל רק כשאתה מפעיל אחת מהפעולות האלה. בלי מפתח הכול ממשיך לעבוד כרגיל.</p>
@@ -595,7 +612,7 @@ header button{background:transparent;border-color:var(--line);border-radius:999p
 </div>
 <script>
 "use strict";
-const APP_VERSION=46;
+const APP_VERSION=47;
 /* ---------- data ---------- */
 const CAT_DEF={
  "מזרחי וים תיכוני":["Bouzouki and Darbuka Intro","Electric Bouzouki Solo","Big Hafla Ending"],
@@ -607,8 +624,14 @@ const CAT_DEF={
  "עולם ולטיני":["Rhythmic Percussion Intro","Instrumental Solo","Festive Ending"],
  "שקט וקולנועי":["Soft Gentle Intro","Instrumental Interlude","Quiet Fading Ending"],
  "ילדים":["Playful Glockenspiel Intro","Fun Instrumental Break","Happy Ending with Cheering Kids"],
- "פיוט ומסורת":["Oud Taqsim Intro","Oud and Kanun Interlude","Soft Oud Ending"]
+ "פיוט ומסורת":["Oud Taqsim Intro","Oud and Kanun Interlude","Soft Oud Ending"],
+ "ג׳ינגלים לפרסומות":["Instant Catchy Hook, Two-Second Intro Sting","Short Instrumental Sting","Sung Brand Tagline, Final Hit, Hard Stop"]
 };
+const JCAT="ג׳ינגלים לפרסומות";
+const JLENS=[[15,"אות קצר, 15 שניות"],[30,"30 שניות"],[40,"40 שניות"],[60,"דקה"]];
+const JMAX={15:3,30:6,40:8,60:13};
+const JSTYLE={15:"Ultra-Short 15-Second Sonic Logo Jingle",30:"Short 30-Second Radio Commercial Jingle",40:"Short 40-Second Commercial Jingle",60:"One-Minute Commercial Jingle"};
+const JHINT={15:"שתיים או שלוש שורות קצרות, ושם העסק בתוכן.",30:"ארבע עד שש שורות קצרות: פזמון אחד ושורת סיום.",40:"שש עד שמונה שורות: בית קצר, פזמון ושורת סיום.",60:"עשר עד שלוש־עשרה שורות: פזמון, בית, שוב פזמון ושורת סיום."};
 const CATS=Object.keys(CAT_DEF);
 function G(cat,he,bpm,base,x){return Object.assign({id:he,cat:CATS[cat],he:he,bpm:bpm,base:base},x||{});}
 const SOFT={i:"Soft Piano Intro",b:"Emotional String Interlude",o:"Quiet Piano Ending"};
@@ -874,6 +897,30 @@ N(8,"שיר מצחיק",120,"Silly Comedy Kids Song, Kazoo, Tuba, Slide Whistle,
 N(8,"מקהלת ילדים חגיגית",110,"Festive Boys Choir Anthem, Large Boys Choir in Harmony, Piano, Orchestra, Hand Claps, Uplifting Key Change, Stage Festival Sound","מקהלת בנים גדולה על במה. פסנתר, תזמורת ועליית סולם.");
 N(8,"שיר בוקר טוב",112,"Good Morning Kids Song, Sunny Ukulele, Whistling, Light Bouncy Drums, Xylophone, Cheerful Wake-Up Energy","שיר בוקר שמח. יוקללה, שריקות וקסילופון.");
 })();
+/* ---------- commercial jingles (v47) ---------- */
+(function(){
+const c=CATS.indexOf(JCAT);
+function J(he,bpm,base,desc,jl,i){if(GENRES.some(function(g){return g.id===he;}))return;const x={n:1,jl:jl};if(i)x.i=i;GENRES.push(G(c,he,bpm,base,x));GDESC[he]=desc;}
+J("ג׳ינגל פופ מקפיץ",126,"Catchy Upbeat Commercial Pop Jingle, Bright Synths, Punchy Dance Beat, Hand Claps, Sing-Along Earworm Hook, Happy Positive Energy","ג׳ינגל כללי ושמח שמתאים כמעט לכל עסק. ביט מקפיץ, מחיאות כפיים ופזמון שנדבק לראש.",30);
+J("ג׳ינגל מזרחי שמח",128,"Upbeat Mizrahi Commercial Jingle, Electric Bouzouki Hook, Darbuka Groove, Hand Claps, Festive Hafla Energy, Catchy Chant Chorus","ג׳ינגל מזרחי עם בוזוקי ודרבוקה. מתאים למסעדות, אולמות, שווקים וחנויות שכונתיות.",30,"Bouzouki Hook Sting");
+J("ג׳ינגל מצחיק",120,"Funny Comedic Commercial Jingle, Kazoo, Tuba Oom-Pah, Slide Whistle, Cartoon Sound Effects, Goofy Playful Delivery","ג׳ינגל הומוריסטי עם קאזו, טובה ואפקטים של סרט מצויר. מתאים לעסק שרוצה שיזכרו אותו בחיוך.",30);
+J("ג׳ינגל רדיו של פעם",132,"Retro 1960s Radio Jingle, Tight Male Vocal Group Harmonies, Swing Big Band Brass, Walking Bass, Brushed Drums, Cheerful Vintage Broadcast Sound","ג׳ינגל בסגנון הרדיו הישן. חבורת זמרים בהרמוניה, כלי נשיפה וסווינג.",30,"Brass Fanfare Sting");
+J("ג׳ינגל לילדים",122,"Kids Commercial Jingle, Glockenspiel, Ukulele, Bouncy Beat, Boys Group Shouting the Brand Name, Cheerful Playful Energy","ג׳ינגל עליז לילדים. מתאים לצעצועים, גנים, קייטנות וחוגים.",30,"Playful Glockenspiel Sting");
+J("ג׳ינגל אוכל ומסעדה",112,"Appetizing Food Commercial Jingle, Funky Guitar, Warm Bass, Hand Claps, Finger Snaps, Feel-Good Groove, Smiling Vocal Delivery","ג׳ינגל עם גרוב נעים ומחייך. מתאים למסעדה, פיצרייה, קייטרינג ומשלוחי אוכל.",30);
+J("ג׳ינגל מבצע וסייל",138,"High-Energy Sale Commercial Jingle, Urgent Driving Dance Beat, Big Synth Stabs, Airhorn Accents, Excited Announcer Energy, Shouted Hook","ג׳ינגל מהיר ודחוף למבצעים, סוף עונה ופתיחת סניף.",30,"Airhorn and Drum Fill Sting");
+J("ג׳ינגל יוקרתי",92,"Elegant Luxury Brand Jingle, Smooth Piano, Lush Strings, Soft Deep Bass, Sophisticated Minimal Groove, Warm Confident Vocal Delivery","ג׳ינגל רגוע ומכובד. מתאים לתכשיטים, נדל\"ן, עיצוב ואולמות אירועים.",40,"Soft Piano Sting");
+J("ג׳ינגל חם ומשפחתי",100,"Warm Heartfelt Commercial Jingle, Acoustic Guitar, Whistling, Soft Hand Claps, Light Percussion, Friendly Honest Vocal Delivery","ג׳ינגל אקוסטי וחם שמשדר אמון. מתאים לביטוח, מרפאה, מכולת ועסק משפחתי.",40,"Acoustic Guitar and Whistle Sting");
+J("ג׳ינגל חסידי שמח",130,"Joyful Hasidic Commercial Jingle, Clarinet Hook, Brass Hits, Driving Dance Beat, Male Group Chorus, Simcha Energy","ג׳ינגל חסידי מקפיץ עם קלרינט. מתאים ליודאיקה, קייטרינג, אולמות ומבצעים לציבור הדתי.",30,"Clarinet Hook Sting");
+J("ג׳ינגל ראפ קליל",96,"Fun Light Rap Commercial Jingle, Bouncy Old School Beat, Clear Playful Rhymes, Crew Shouting the Brand Name, Scratch Effects","ג׳ינגל בראפ קליל וברור. מתאים לאופנה, סלולר ועסקים לצעירים.",40,"Record Scratch Sting");
+J("ג׳ינגל רוק לבעלי מקצוע",132,"Energetic Rock Commercial Jingle, Crunchy Guitar Riff, Punchy Live Drums, Gang Vocal Shouts, Strong Reliable Attitude","ג׳ינגל רוק חזק ובטוח. מתאים למוסך, אינסטלטור, שיפוצים והובלות.",30,"Guitar Riff Sting");
+J("ג׳ינגל טכנולוגי",118,"Modern Tech Commercial Jingle, Clean Electronic Beat, Plucky Synth Arpeggio, Vocoder Accents, Fresh Futuristic Sound","ג׳ינגל אלקטרוני נקי ועדכני. מתאים לאפליקציות, אתרים ושירותים דיגיטליים.",30,"Synth Arpeggio Sting");
+J("ג׳ינגל קפה ומאפייה",108,"Cozy Jazz Swing Commercial Jingle, Upright Bass, Brushed Drums, Piano, Muted Trumpet, Finger Snaps, Smooth Smiling Delivery","ג׳ינגל ג׳אזי נעים. מתאים לבית קפה, מאפייה וקונדיטוריה.",30,"Finger Snaps and Bass Sting");
+J("ג׳ינגל כושר ואנרגיה",132,"Motivating Fitness Commercial Jingle, Pumping Electronic Dance Beat, Big Synth Lead, Claps, Powerful Chant Hook","ג׳ינגל אנרגטי שמניע לזוז. מתאים לחדר כושר, ספורט ומשקאות אנרגיה.",30);
+J("ג׳ינגל אירועים וחתונות",124,"Festive Events Commercial Jingle, Brass Section, Dance Beat, Strings, Crowd Cheering, Celebration Energy","ג׳ינגל חגיגי. מתאים לאולם, צלם, תקליטן ומפיק אירועים.",30,"Brass Fanfare Sting");
+J("ג׳ינגל לטיני מקפיץ",110,"Latin Commercial Jingle, Dembow Beat, Nylon Guitar, Brass Stabs, Party Shouts, Summer Feel","ג׳ינגל בקצב לטיני קיצי. מתאים לאופנה, חופשות ומבצעי קיץ.",30);
+J("ג׳ינגל לעמותה ותרומה",84,"Emotional Charity Campaign Jingle, Piano, Warm Strings, Building Drums, Hopeful Uplifting Male Group Chorus","ג׳ינגל מרגש שנבנה לאט. מתאים לקמפיין תרומות, עמותה ומגבית.",60,"Soft Piano Sting");
+J("אות קצר לעסק",120,"Ultra-Short Sonic Logo Jingle, One Memorable Melodic Phrase, Bright Bells and Synth, Brand Name Sung Once in Harmony, Final Chime","אות של כמה שניות: שם העסק מושר פעם אחת במנגינה שקל לזכור. מתאים לסוף פרסומת או לפתיח של סרטון.",15,"One Bright Chime");
+})();
 function gi(g,k){const d=CAT_DEF[g.cat];return k==="i"?(g.i||d[0]):k==="b"?(g.b||d[1]):k==="o"?(g.o||d[2]):(g.d||d[3]||"Build-Up\nDrop");}
 const VSTYLES=[["","לפי הסגנון"],["High Light Upper-Register Male Vocals, Silky Talk-Sing Delivery","גבוה וקליל, חצי דיבור"],["Soulful Melismatic Male Vocals, Rich Oriental Runs","מסולסל ועמוק"],["Powerful Anthemic Male Vocals, Stadium Belting","עוצמתי, אצטדיוני"],["Raspy Gritty Male Vocals, Rough Emotional Edge","צרוד ומחוספס"],["Intimate Close-Mic Male Whisper Vocals","לחישה אינטימית"],["Cantorial Operatic Male Tenor, Grand Classical Delivery","חזנות / אופראי"]];
 const PSTYLES=[["","לפי הסגנון"],["Crisp Modern Studio Production, Clean Punchy Mix","אולפן מודרני חד ונקי"],["Warm Analog Production, Vintage Tape Saturation","אנלוגי חם / רטרו"],["Huge Arena Reverb, Wide Stadium Mix","אצטדיון, ריוורב רחב"],["Dry Intimate Production, Close Minimal Mix","יבש ואינטימי"]];
@@ -888,7 +935,8 @@ const FX=[
  ["סלסולים למזרחית",[["מוואל פתיחה","Soulful Improvised Male Oriental Mawwal, Expressive Melisma, Oud and Violin Accompaniment"],["סלסולים ברקע","Passionate Male Mizrahi Vocal Ad-Libs, High Melismatic Runs, Oriental Reverb"],["מקהלת גברים מזרחית","Rich Oriental Male Backing Choir, Unison Celebratory Harmonies, Warm Hall Reverb"],["קריאות חפלה","Energetic Male Hafla Vocal Callouts, Festive Party Shouts, Darbuka Accents"],["הד מזרחי דרמטי","Dramatic Mizrahi Male Vocal Callout, Heavy Middle Eastern Reverb, Long Echo Tail"]]],
  ["קולות רקע לראפ",[["אד־ליבס לראפ","Punchy Male Rap Ad-Libs, Rhythmic Vocal Punctuation, Studio Delay"],["קולות של חבורה","Energetic Male Crew Gang Shouts, Layered Street Hype Vocals, Hard-Hitting Beat"],["ביטבוקס","Crisp Rhythmic Male Beatbox, Vocal Percussion Groove, Close-Mic Bass"],["צחוק של ראפר","Confident Male Rapper Chuckle, Laid-Back Studio Ad-Lib, Clean Vocal Mix"],["ראפ מהיר","Rapid Double-Time Male Rap Delivery, Sharp Articulation, Intense Rhythmic Energy"]]],
  ["הופעה חיה וקהל",[["קהל שואג","Massive Roaring Concert Crowd Cheering, Live Stadium Atmosphere, High Excitement"],["שירת קהל","Anthemic Live Male Crowd Sing-Along, Stadium Reverb, Uplifting Concert Energy"],["מחיאות כפיים קצביות","Rhythmic Crowd Handclaps on the Beat, Live Concert Audience Participation"],["תשואות סוערות","Thunderous Live Audience Applause and Male Cheers, Grand Finale Atmosphere"],["א־קפלה","Pure A Cappella Male Vocals, No Instruments, Natural Room Acoustics"]]],
- ["שריקות, צחוק וקולות",[["צהלולים ושמחת חפלה","Festive Middle Eastern Celebration Cheers, Male Party Shouts and Joyful Ululations"],["שריקות קהל","Loud Excited Audience Whistling and Cheering, Live Party Atmosphere"],["שריקה מלודית","Clear Melodic Male Whistling Lead, Natural Acoustic Reverb, Catchy Hook"],["צחוק שמח","Hearty Joyful Male Laughter, Warm Natural Studio Sound, Upbeat Mood"],["צחוק אפל","Deep Sinister Male Laugh, Heavy Cinematic Reverb, Dramatic Tension"],["נשימה ואנחה","Close-Mic Deep Male Breath Intake, Dramatic Pause Before Drop"]]]
+ ["שריקות, צחוק וקולות",[["צהלולים ושמחת חפלה","Festive Middle Eastern Celebration Cheers, Male Party Shouts and Joyful Ululations"],["שריקות קהל","Loud Excited Audience Whistling and Cheering, Live Party Atmosphere"],["שריקה מלודית","Clear Melodic Male Whistling Lead, Natural Acoustic Reverb, Catchy Hook"],["צחוק שמח","Hearty Joyful Male Laughter, Warm Natural Studio Sound, Upbeat Mood"],["צחוק אפל","Deep Sinister Male Laugh, Heavy Cinematic Reverb, Dramatic Tension"],["נשימה ואנחה","Close-Mic Deep Male Breath Intake, Dramatic Pause Before Drop"]]],
+ ["ג׳ינגלים ופרסומות",[["שם העסק מושר בסיום","Sung Brand Name Tagline in Harmony, Final Hit"],["קריין רדיו מעל המוזיקה","Spoken Male Radio Announcer Voiceover over the Music, Warm Broadcast Tone"],["טלפון מושר לאט וברור","Phone Number Sung Slowly and Clearly, Music Drops Low"],["כולם צועקים את שם העסק","Male Group Shouting the Brand Name Together"],["לחישת שם העסק","Close-Mic Male Whisper of the Brand Name"],["אות סיום קצר","Short Final Musical Sting, Hard Stop"],["קופה רושמת","Cash Register Ka-Ching Sound Effect"],["פעמון דלת של חנות","Shop Door Bell Chime Sound Effect"],["עצירה לפני שורת המחץ","Sudden Stop, One Beat of Silence Before the Punchline"],["עליית סולם לפזמון האחרון","Key Change Up, Final Chorus Bigger"],["תופים מתגלגלים לפתיחה","Quick Drum Roll Intro"]]]
 ];
 const TYPES={verse:"בית",chorus:"פזמון",pre:"קדם־פזמון",bridge:"גשר",rap:"בית ראפ",inst:"תגית / קטע אינסטרומנטלי",hype:"קריאה / קול רקע"};
 const TAGS={verse:"Verse",chorus:"Chorus",pre:"Pre-Chorus",bridge:"Bridge",rap:"Rap Verse"};
@@ -1182,6 +1230,7 @@ function buildStyle(){
   if((S.o.softResh||S.o.hardHet)&&S.vocals!=="inst"&&S.addons.indexOf(ACCENT)<0)tail.push(ACCENT);
   if(S.vstyle&&S.vocals!=="inst")tail.push(S.vstyle);
   if(S.pstyle)tail.push(S.pstyle);
+  if(g.cat===JCAT&&S.jlen&&JSTYLE[S.jlen])tail.push(JSTYLE[S.jlen]+", Starts Immediately with the Hook, No Long Intro, Brand Name Sung Clearly and Repeated, Clean Final Hit Ending, No Fade Out");
   tail.push((S.bpm||g.bpm)+" BPM");
   tail.push(S.vocals==="inst"?"100% Instrumental, STRICTLY NO VOCALS":S.vocals==="choir"?"STRICTLY MALE VOCALS, Male Group Backing Vocals":"STRICTLY MALE VOCALS");
   const seen={};const dedupe=function(arr){return arr.filter(function(x){const k=x.toLowerCase();if(seen[k])return false;seen[k]=1;return true;});};
@@ -1221,11 +1270,13 @@ function buildLyrics(){
     if(ty==="chorus"&&half){const ls=body.split("\n");body=ls.slice(0,Math.max(1,Math.ceil(ls.length/2))).join("\n");tag="Short Chorus";if(!b.desc)tag+=" - Soft Transition";}
     if(b.desc)tag+=" - "+b.desc;
     const times=b.rep||1,one=body;for(let k=1;k<times;k++)body+="\n"+one;
+    REPORT.jl=(REPORT.jl||0)+body.split("\n").filter(function(l){const x=l.trim();return x&&x.charAt(0)!=="["&&x.charAt(0)!=="(";}).length;
     out.push("["+tag+"]",body,"");
   });
   out.push("[Outro]");
   if(S.outroOn&&S.outroTag.trim())out.push(br(S.outroTag));
   if(!noVoice&&S.outroCue&&S.outroCue.trim())out.push("("+fixText(S.outroCue.trim())+")");
+  else if(!noVoice&&genre().cat===JCAT&&S.jBiz&&S.jBiz.trim())out.push("("+fixText(S.jBiz.trim().replace(/[()\[\]]/g,""))+"!)");
   out.push("","[End]");
   return out.join("\n");
 }
@@ -1240,6 +1291,7 @@ function renderAudit(styleLen,lyrLen){
     li.addEventListener("click",function(){jumpTo(kind);});ul.appendChild(li);
   };
   if(lyrLen>5000)warn("len","המילים ארוכות מ־5,000 תווים. סונו יחתוך את הסוף.");
+  if(genre().cat===JCAT&&S.jlen&&R.jl>JMAX[S.jlen])warn("jlen","יש "+R.jl+" שורות שירה. לג׳ינגל של "+(S.jlen===60?"דקה":S.jlen+" שניות")+" כדאי עד "+JMAX[S.jlen]+", אחרת סונו יאריך את השיר.");
   if(styleLen>1000)warn("style","הסגנון ארוך מ־1,000 תווים. סונו יחתוך את הסוף.");
   if(R.bare)warn("bare",R.bare+" מילים בלי ניקוד. סונו ינחש איך להגות אותן.");
   if(R.midtag)warn("midtag","יש תגית בסוגריים מרובעים באותה שורה עם מילים. עדיף להעביר אותה לשורה נפרדת.");
@@ -1275,7 +1327,7 @@ function findHits(kind){
 }
 function jumpTo(kind){
   $("alertSheet").hidden=true;
-  if(kind==="style"){$("alertSheet").hidden=true;goStep(2);return;}
+  if(kind==="style"||kind==="jlen"){$("alertSheet").hidden=true;goStep(2);return;}
   if(kind==="len"){openPanel("pSetCheck");return;}
   const hits=findHits(kind);
   if(!hits.length){openPanel("pSetCheck");return;}
@@ -1670,6 +1722,7 @@ function applyGenreTags(){
   S.blocks=S.blocks.filter(function(b){return !b.ag;});
   if(S.autoTags===false)return "";
   const g=genre();
+  if(g.cat===JCAT)return "ג׳ינגל: בלי מעברים ארוכים באמצע, פתיח של שתי שניות וסיום חד.";
   if(!S.blocks.some(function(b){return b.type!=="inst"&&b.type!=="hype";}))return "";
   const manualInst=S.blocks.some(function(b){return b.type==="inst";});
   let drops=0,brk=0,sw=0;
@@ -1699,10 +1752,10 @@ function applyGenreTags(){
   return parts.length?"תגיות של "+g.he+" נכנסו למילים: "+parts.join(", ")+", פתיח וסיום.":"";
 }
 function chooseGenre(g){
-  S.genre=g.id;S.cat=g.cat;S.bpm=g.bpm;S.introTag=gi(g,"i");S.outroTag=gi(g,"o");
+  S.genre=g.id;S.cat=g.cat;S.bpm=g.bpm;S.introTag=gi(g,"i");S.outroTag=gi(g,"o");S.jlen=g.cat===JCAT?(g.jl||30):0;
   S.vocals=g.inst?"inst":(S.vocals==="inst"?"male":S.vocals);
   if(g.cat==="ראפ והיפ הופ"){S.mode="rap";S.o.sheva=false;S.o.shvaNa=false;}
-  const fxMap={"מזרחי וים תיכוני":"סלסולים למזרחית","טראנס ואלקטרוני":"ווקאל לטראנס","ראפ והיפ הופ":"קולות רקע לראפ"};
+  const fxMap={"מזרחי וים תיכוני":"סלסולים למזרחית","טראנס ואלקטרוני":"ווקאל לטראנס","ראפ והיפ הופ":"קולות רקע לראפ","ג׳ינגלים לפרסומות":"ג׳ינגלים ופרסומות"};
   noteRecent(g.id);
   const fi=FX.findIndex(function(c){return c[0]===fxMap[g.cat];});if(fi>=0){$("fxCat").value=String(fi);renderFx();}
   const msg=applyGenreTags();
@@ -2030,7 +2083,7 @@ document.querySelectorAll(".panel .phead").forEach(function(ph){
 document.querySelectorAll(".setrow").forEach(function(r){r.addEventListener("click",function(){if(r.dataset.step){goHome();goStep(+r.dataset.step);return;}if(r.dataset.open==="pPool")renderPool();if(r.dataset.open==="pProj")renderProjects();if(r.dataset.open==="pMy")renderMy();openPanel(r.dataset.open);});});
 
 /* ---------- my saved styles ---------- */
-const MYKEYS=["genre","cat","bpm","vocals","live","addons","extra","introOn","outroOn","introTag","outroTag","autoTags","vstyle","pstyle","exclExtra","genre2","styleManual"];
+const MYKEYS=["genre","cat","bpm","vocals","live","addons","extra","introOn","outroOn","introTag","outroTag","autoTags","vstyle","pstyle","exclExtra","genre2","styleManual","jlen"];
 var MY=[];try{MY=JSON.parse(localStorage.getItem("shir-chacham-mystyles")||"[]")||[];}catch(e){MY=[];}
 function saveMy(){try{localStorage.setItem("shir-chacham-mystyles",JSON.stringify(MY));}catch(e){}}
 function myAutoName(){const g=genre();let n=g.he;const v=VSTYLES.find(function(x){return x[0]&&x[0]===S.vstyle;});if(v)n+=", "+v[1];const g2=GENRES.find(function(x){return x.id===S.genre2;});if(g2)n+=" + "+g2.he;return n;}
@@ -2108,7 +2161,7 @@ function openProject(id){
 }
 function newProject(){
   flushSave();
-  const keep={};["genre","cat","bpm","vocals","live","addons","extra","mode","o","introOn","outroOn","introTag","outroTag","autoTags","vstyle","pstyle","exclExtra"].forEach(function(k){if(S[k]!==undefined)keep[k]=JSON.parse(JSON.stringify(S[k]));});
+  const keep={};["genre","cat","bpm","vocals","live","addons","extra","mode","o","introOn","outroOn","introTag","outroTag","autoTags","vstyle","pstyle","exclExtra","jlen"].forEach(function(k){if(S[k]!==undefined)keep[k]=JSON.parse(JSON.stringify(S[k]));});
   if(keep.o)keep.o.hybrid=false;
   S=Object.assign(exampleState(),keep,{example:false,blocks:[],questions:[],fixes:{},pool:{},introCue:"",outroCue:"",styleManual:null,genre2:"",name:"",pid:newPid()});
   resetUi();goHome();save();
@@ -2183,10 +2236,10 @@ async function gemPickModel(key){
   ms.sort(function(a,b){return score(b)-score(a);});
   return ms[0].name.replace(/^models\//,"");
 }
-async function gemini(prompt,sys){
+async function gemini(prompt,sys,temp){
   if(!GKEY)throw new Error("אין מפתח");
   if(!GMODEL){GMODEL=await gemPickModel(GKEY);try{localStorage.setItem("shir-chacham-gmodel",GMODEL);}catch(e){}}
-  const body={contents:[{parts:[{text:prompt}]}],generationConfig:{response_mime_type:"application/json",temperature:0.2}};
+  const body={contents:[{parts:[{text:prompt}]}],generationConfig:{response_mime_type:"application/json",temperature:temp||0.2}};
   if(sys)body.systemInstruction={parts:[{text:sys}]};
   const ac=new AbortController();const to=setTimeout(function(){ac.abort();},30000);let r;
   try{r=await fetch(GBASE+"models/"+GMODEL+":generateContent?key="+encodeURIComponent(GKEY),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:ac.signal});}
@@ -2205,6 +2258,7 @@ function gemUi(){
   const on=!!GKEY;
   $("gemAsk").hidden=!on;$("gemOff").hidden=on;$("btnGemCheck").hidden=!on;
   $("gemState").textContent=on?"ג'מיני מחובר"+(GMODEL?" ("+GMODEL+")":"")+".":"ג'מיני לא מחובר.";
+  $("jAi").hidden=!on;$("jAiOff").hidden=on;
   $("gemDel").hidden=!on;$("gemKey").value="";$("gemKey").placeholder=on?"מפתח שמור. להחלפה, הדבק מפתח חדש":"הדבק כאן את המפתח";
 }
 $("gemSave").addEventListener("click",async function(){
@@ -2224,7 +2278,7 @@ async function gemStyle(){
     const list=CATS.map(function(c){return c+": "+GENRES.filter(function(g){return g.cat===c;}).map(function(g){return g.he;}).join(" | ");}).join("\n");
     const lyr=hasSong()?S.blocks.filter(function(b){return b.type!=="inst";}).map(function(b){return b.text;}).join("\n").slice(0,1200):$("pasteAll").value.slice(0,1200);
     const j=await gemini("תיאור השיר מהמשתמש: "+q+(lyr?"\n\nמילות השיר (לעזרה בלבד):\n"+lyr:"")+"\n\nרשימת הסגנונות (משפחה: שמות):\n"+list+"\n\nתוספות אפשריות: "+ADDONS.slice(1).map(function(a){return a[0];}).join(" | ")+"\nסגנונות שירה: "+VSTYLES.slice(1).map(function(v,i){return (i+1)+"="+v[1];}).join(" | "),
-      "אתה עוזר לבחור סגנון מוזיקלי לשיר. בחר סגנון אחד בדיוק מתוך הרשימה, בשם המדויק כפי שהוא כתוב. החזר JSON בלבד: {\"genre\":\"שם מהרשימה\",\"addons\":[\"עד 3 שמות מדויקים מהתוספות, או ריק\"],\"vstyle\":0,\"extra\":\"עד 3 תגיות קצרות באנגלית שמשלימות את הבקשה, או מחרוזת ריקה\",\"why\":\"משפט קצר בעברית\"}. vstyle הוא מספר סגנון השירה או 0. לעולם לא זמרת ולא קול נשי. ב-extra אל תכתוב שמות של אמנים.");
+      "אתה עוזר לבחור סגנון מוזיקלי לשיר. בחר סגנון אחד בדיוק מתוך הרשימה, בשם המדויק כפי שהוא כתוב. החזר JSON בלבד: {\"genre\":\"שם מהרשימה\",\"addons\":[\"עד 3 שמות מדויקים מהתוספות, או ריק\"],\"vstyle\":0,\"extra\":\"עד 3 תגיות קצרות באנגלית שמשלימות את הבקשה, או מחרוזת ריקה\",\"why\":\"משפט קצר בעברית\"}. vstyle הוא מספר סגנון השירה או 0. לעולם לא זמרת ולא קול נשי. ב-extra אל תכתוב שמות של אמנים. אם התיאור הוא פרסומת, ג'ינגל או שיר קצר לעסק, בחר מתוך המשפחה \"ג׳ינגלים לפרסומות\" את הסוג שהכי מתאים לסוג העסק ולאווירה.");
     const g=GENRES.find(function(x){return x.id===String(j.genre||"").trim();});
     if(!g)throw new Error("ג'מיני החזיר סגנון שלא ברשימה");
     infoId=g.id;chooseGenre(g);
@@ -2536,7 +2590,7 @@ function openGenres(cat){
   renderGenres();openPanel("pGenres");
 }
 function renderStyleCard(){
-  const g=genre();
+  const g=genre();if(typeof renderJingle==="function")renderJingle();
   $("scName").textContent=g.he;
   $("scDesc").textContent=GDESC[g.id]||"";
   $("scMeta").textContent=(S.bpm||g.bpm)+" BPM · "+tempoWord(S.bpm||g.bpm)+" · "+g.cat;
@@ -2549,6 +2603,44 @@ function renderStyleCard(){
   CATS.forEach(function(cat){const n=GENRES.filter(function(x){return x.cat===cat;}).length;const b=el("button",{type:"button",cls:"chip",text:cat+" · "+n});b.addEventListener("click",function(){openGenres(cat);});c.appendChild(b);});
   $("scAll").textContent="כל הסגנונות ("+GENRES.length+")";
 }
+/* ---------- jingles ---------- */
+function renderJingle(){
+  const g=genre(),on=g.cat===JCAT;$("jBox").hidden=!on;if(!on)return;
+  if(!S.jlen||!JSTYLE[S.jlen])S.jlen=g.jl||30;
+  const box=$("jLen");box.textContent="";
+  JLENS.forEach(function(x){const c=el("button",{type:"button",cls:"chip","aria-pressed":String(S.jlen===x[0]),text:x[1]});c.addEventListener("click",function(){S.jlen=x[0];refreshOut(true);renderJingle();});box.appendChild(c);});
+  $("jHint").textContent=JHINT[S.jlen]+" סונו לא מתחייב לאורך מדויק: מה שקובע בפועל הוא מספר השורות.";
+  [["jBiz","jBiz"],["jWhat","jWhat"],["jEnd","jEnd"]].forEach(function(p){if(document.activeElement!==$(p[0]))$(p[0]).value=S[p[1]]||"";});
+  $("jAi").hidden=!GKEY;$("jAiOff").hidden=!!GKEY;
+}
+[["jBiz","jBiz"],["jWhat","jWhat"],["jEnd","jEnd"]].forEach(function(p){$(p[0]).addEventListener("input",function(){S[p[1]]=$(p[0]).value;if(p[0]==="jBiz")refreshOut();else save();});});
+$("jAiOff").addEventListener("click",function(){openPanel("pSetAI");});
+let jArm=0;
+async function gemJingle(){
+  const st=$("jMsg"),biz=(S.jBiz||"").trim(),what=(S.jWhat||"").trim(),end=(S.jEnd||"").trim();
+  if(!biz){st.textContent="כתוב קודם את שם העסק.";$("jBiz").focus();return;}
+  if(!what){st.textContent="כתוב בכמה מילים מה העסק מציע.";$("jWhat").focus();return;}
+  if(hasSong()&&Date.now()-jArm>6000){jArm=Date.now();st.textContent="יש כבר שיר פתוח. לחיצה נוספת תחליף את המילים שלו.";return;}
+  jArm=0;
+  const L=S.jlen||30,nc=L===15?2:4,nv=L===40?2:L===60?4:0;
+  const btn=$("jWrite");btn.disabled=true;st.textContent="כותב ג׳ינגל…";busyCreep("כותב מילים לג׳ינגל…",0,1,9000);
+  try{
+    const j=await gemini("שם העסק: "+biz+"\nמה העסק מציע ומה חשוב להגיד: "+what+(end?"\nטלפון או סלוגן לסיום: "+end:"")+"\nסגנון המוזיקה: "+genre().he+"\nאורך: "+(L===60?"דקה":L+" שניות")+"\nמספר שורות: chorus "+nc+", verse "+nv+", ועוד שורת סיום אחת.",
+      "אתה כותב ג'ינגלים לפרסומות רדיו בעברית. כתוב מילים קצרות, קליטות ומחורזות לעסק. כללים: כל שורה 3 עד 6 מילים. שם העסק חייב להופיע בפזמון וגם בשורת הסיום, בדיוק כפי שנמסר. חרוזים פשוטים וטבעיים, עברית מדוברת, הומור קל אם זה מתאים לסגנון. אל תמציא מחירים, הנחות, כתובות או הבטחות שלא נמסרו. אם נמסר מספר טלפון, כתוב אותו במילים ולא בספרות, רק בשורת הסיום. אם נמסר סלוגן, שלב אותו בשורת הסיום. בלי ניקוד, בלי סוגריים ובלי כותרות. החזר JSON בלבד: {\"chorus\":[\"שורה\"],\"verse\":[\"שורה\"],\"end\":\"שורת סיום\"}. אם התבקשו 0 שורות verse, החזר מערך ריק.",0.9);
+    const clean=function(a){return (Array.isArray(a)?a:[]).map(function(x){return String(x||"").replace(/[\[\]()]/g,"").trim();}).filter(Boolean);};
+    const ch=clean(j.chorus).slice(0,nc+1),ve=clean(j.verse).slice(0,nv+1),en=clean([j.end])[0]||"";
+    if(!ch.length)throw new Error("התשובה חזרה בלי פזמון");
+    const chorus="פזמון\n"+ch.join("\n"),tail=en?"\n"+en:"";
+    let raw;
+    if(L===60&&ve.length)raw=chorus+"\n\nבית 1\n"+ve.join("\n")+"\n\n"+chorus+tail;
+    else if(L===40&&ve.length)raw="בית 1\n"+ve.join("\n")+"\n\n"+chorus+tail;
+    else raw=chorus+tail;
+    busyOff();$("pasteAll").value=raw;await createSong();
+    st.textContent="המילים נכנסו לשיר. אפשר לשנות כל שורה בלשונית \"השיר\", או ללחוץ שוב לנוסח אחר.";
+  }catch(e){st.textContent="לא הצלחתי: "+(e&&e.message?e.message:"אין חיבור")+".";busyOff();}
+  btn.disabled=false;
+}
+$("jWrite").addEventListener("click",gemJingle);
 $("scAll").addEventListener("click",function(){openGenres();});
 $("scChange").addEventListener("click",function(){openGenres(genre().cat);});
 $("scSearch").addEventListener("click",function(){openGenres();setTimeout(function(){$("gSearch").focus();},80);});
