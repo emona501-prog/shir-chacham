@@ -28,5 +28,39 @@
    "type": "image/png",
    "purpose": "maskable"
   }
+ ],
+ "share_target": {
+  "action": "tamlul.html?share=1",
+  "method": "POST",
+  "enctype": "multipart/form-data",
+  "params": {
+   "files": [
+    {
+     "name": "audio",
+     "accept": [
+      "audio/*",
+      ".opus",
+      ".ogg",
+      ".m4a",
+      ".mp3",
+      ".wav",
+      ".aac"
+     ]
+    }
+   ]
+  }
+ },
+ "shortcuts": [
+  {
+   "name": "תמלול חכם",
+   "short_name": "תמלול",
+   "url": "tamlul.html",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
  ]
 }

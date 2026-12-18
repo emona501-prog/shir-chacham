@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>תמלול חכם</title>
+<meta name="theme-color" content="#a81c63">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f6f3fa;--surface:#fff;--ink:#1e1830;--muted:#6f6888;--line:#e6e0f0;--accent:#a81c63;--accent2:#7b3fe4;--ok:#1f8a5b;--bad:#c0392b}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:system-ui,-apple-system,"Segoe UI",Rubik,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;padding:calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+h1{font-size:26px;font-weight:800;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:15px;margin:2px 0 18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(60,30,90,.05)}
+.card h2{font-size:17px;margin-bottom:8px}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px}
+.primary{width:100%;padding:16px;font-size:18px;font-weight:700;color:#fff;background:linear-gradient(90deg,var(--accent),var(--accent2));box-shadow:0 4px 14px rgba(168,28,99,.25)}
+.primary:disabled{opacity:.5}
+.sec{padding:9px 14px;font-size:15px;background:#f1ecf8;color:var(--ink)}
+.sec.acc{background:var(--accent);color:#fff}
+input[type=text],input[type=password]{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fbfaff;direction:ltr;text-align:left}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hint{font-size:14px;color:var(--muted)}
+.hint a{color:var(--accent)}
+.status{font-size:14px;color:var(--muted);min-height:1.2em}
+.status.bad{color:var(--bad)}
+.status.ok{color:var(--ok)}
+.item .name{font-weight:700;font-size:15px;word-break:break-all}
+.item audio{width:100%;margin:8px 0;height:40px}
+.text{white-space:pre-wrap;font-size:17px;line-height:1.7;background:#fbfaff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;min-height:48px;outline:none}
+.text:empty::before{content:attr(data-ph);color:var(--muted)}
+.opts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+.chip{padding:8px 12px;border-radius:20px;background:#f1ecf8;font-size:14px}
+.chip[aria-pressed=true]{background:var(--accent);color:#fff}
+.notes{display:flex;justify-content:center;gap:10px;margin:6px 0}
+.notes span{width:10px;height:22px;border-radius:5px;background:linear-gradient(var(--accent),var(--accent2));animation:b 1s ease-in-out infinite}
+.notes span:nth-child(2){animation-delay:.15s}.notes span:nth-child(3){animation-delay:.3s}.notes span:nth-child(4){animation-delay:.45s}
+@keyframes b{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.back{font-size:14px;color:var(--accent);text-decoration:none;white-space:nowrap;padding-top:6px}
+#all{display:none}
+</style>
+</head>
+<body>
+<div class="top">
+  <div><h1>תמלול חכם</h1><div class="sub">הודעה קולית נכנסת, טקסט יוצא</div></div>
+  <a class="back" href="./">‹ לשיר חכם</a>
+</div>
+
+<div class="card" id="keyCard" hidden>
+  <h2>חיבור לג'מיני</h2>
+  <p class="hint" style="margin-bottom:10px">התמלול נעשה על ידי ג'מיני, עם מפתח חינמי. המפתח נשמר רק בטלפון הזה, והוא משותף לאפליקציה "שיר חכם".
+  משיגים מפתח כאן: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a></p>
+  <input type="password" id="key" placeholder="הדבק כאן את המפתח" autocomplete="off">
+  <div class="row" style="margin-top:10px"><button class="sec acc" id="keySave">שמירה</button><span class="status" id="keyMsg"></span></div>
+</div>
+
+<div class="card">
+  <button class="primary" id="pick">בחירת הודעה קולית</button>
+  <input type="file" id="file" accept="audio/*,video/*,.opus,.ogg,.oga,.m4a,.mp3,.wav,.aac,.amr,.3gp,.webm,.mp4" multiple hidden>
+  <p class="hint" style="margin-top:10px">אפשר לבחור כמה הקלטות ביחד. מוואטסאפ: לוחצים לחיצה ארוכה על ההודעה הקולית, ואז שיתוף ובוחרים "שיר חכם" (אם האפליקציה מותקנת מהאתר).</p>
+  <div class="opts" role="group" aria-label="סוג התמלול">
+    <button class="chip" data-mode="exact" aria-pressed="true">מילה במילה</button>
+    <button class="chip" data-mode="clean" aria-pressed="false">מסודר וקריא</button>
+    <button class="chip" data-mode="sum" aria-pressed="false">תמלול וסיכום</button>
+  </div>
+</div>
+
+<div id="list"></div>
+
+<div class="card" id="all">
+  <div class="row"><button class="primary" id="copyAll">העתקת כל התמלולים</button></div>
+  <div class="row" style="margin-top:8px;justify-content:center"><button class="sec" id="shareAll">שיתוף</button><button class="sec" id="clear">ניקוי הרשימה</button></div>
+  <div class="status" id="allMsg" style="text-align:center;margin-top:6px"></div>
+</div>
+
+<script>
+"use strict";
+const $=function(id){return document.getElementById(id);};
+const GBASE="https://generativelanguage.googleapis.com/v1beta/";
+let GKEY="",GMODEL="";
+try{GKEY=localStorage.getItem("shir-chacham-gkey")||"";GMODEL=localStorage.getItem("shir-chacham-gmodel")||"";}catch(e){}
+let MODE="exact";try{MODE=localStorage.getItem("tamlul-mode")||"exact";}catch(e){}
+const ITEMS=[];
+
+function keyUi(){$("keyCard").hidden=!!GKEY;}
+async function pickModel(key){
+  const r=await fetch(GBASE+"models?pageSize=200&key="+encodeURIComponent(key));
+  if(!r.ok)throw new Error(r.status===400||r.status===403?"המפתח לא תקין או לא פעיל":"שגיאה "+r.status);
+  const j=await r.json();
+  const ms=(j.models||[]).filter(function(m){return (m.supportedGenerationMethods||[]).indexOf("generateContent")>=0&&/gemini/.test(m.name)&&/flash/.test(m.name)&&!/image|tts|audio|live|embedding|thinking/.test(m.name);});
+  if(!ms.length)throw new Error("לא נמצא מודל מתאים במפתח הזה");
+  const score=function(m){const n=m.name;const v=parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/)||[0,0])[1])||0;return v*10-(/lite/.test(n)?3:0)-(/preview|exp/.test(n)?2:0)-(/-\d{3}$/.test(n)?1:0);};
+  ms.sort(function(a,b){return score(b)-score(a);});
+  return ms[0].name.replace(/^models\//,"");
+}
+$("keySave").addEventListener("click",async function(){
+  const k=$("key").value.trim(),st=$("keyMsg");
+  if(!k){st.textContent="הדבק מפתח";return;}
+  st.className="status";st.textContent="בודק…";
+  try{const m=await pickModel(k);GKEY=k;GMODEL=m;try{localStorage.setItem("shir-chacham-gkey",k);localStorage.setItem("shir-chacham-gmodel",m);}catch(e){}
+    st.className="status ok";st.textContent="נשמר";keyUi();ITEMS.forEach(function(it){if(it.state==="nokey")run(it);});}
+  catch(e){st.className="status bad";st.textContent=e.message;}
+});
+
+/* ---- מצב תמלול ---- */
+document.querySelectorAll(".chip[data-mode]").forEach(function(c){
+  c.setAttribute("aria-pressed",String(c.dataset.mode===MODE));
+  c.addEventListener("click",function(){MODE=c.dataset.mode;try{localStorage.setItem("tamlul-mode",MODE);}catch(e){}
+    document.querySelectorAll(".chip[data-mode]").forEach(function(x){x.setAttribute("aria-pressed",String(x===c));});});
+});
+const PROMPTS={
+  exact:"תמלל את ההקלטה מילה במילה, בשפה שבה מדברים (בדרך כלל עברית). הוסף פיסוק וחלוקה לפסקאות. אל תתרגם, אל תסכם ואל תוסיף שום דבר משלך. אם מדברים כמה אנשים, סמן כל קטע ב'דובר 1:', 'דובר 2:'. מילה שלא שומעים, כתוב [לא ברור]. אם אין דיבור בכלל, כתוב רק: (אין דיבור בהקלטה).",
+  clean:"תמלל את ההקלטה בשפה שבה מדברים (בדרך כלל עברית), בכתיב מסודר וקריא: הורד מילות מילוי (אה, כאילו, יעני), חזרות ופתיחות שנקטעו, אבל שמור על כל התוכן ועל הסגנון של הדובר. הוסף פיסוק וחלוקה לפסקאות. אל תתרגם ואל תוסיף מידע. אם יש שאלות, כתוב כל שאלה בשורה נפרדת. אם אין דיבור, כתוב רק: (אין דיבור בהקלטה).",
+  sum:"תמלל את ההקלטה בשפה שבה מדברים (בדרך כלל עברית), בכתיב מסודר וקריא בלי מילות מילוי, עם פיסוק. אחרי התמלול כתוב שורה ריקה, ואז 'בקצרה:' ועד שלוש נקודות קצרות של מה שהדובר אומר או מבקש. אל תתרגם ואל תמציא. אם אין דיבור, כתוב רק: (אין דיבור בהקלטה)."
+};
+
+/* ---- הכנת הקובץ ---- */
+const RAW={opus:"audio/ogg",ogg:"audio/ogg",oga:"audio/ogg",mp3:"audio/mpeg",wav:"audio/wav",aac:"audio/aac",flac:"audio/flac",aiff:"audio/aiff",aif:"audio/aiff"};
+function ext(n){return ((n||"").split(".").pop()||"").toLowerCase();}
+function b64(buf){const u=new Uint8Array(buf);let s="";const CH=0x8000;for(let i=0;i<u.length;i+=CH)s+=String.fromCharCode.apply(null,u.subarray(i,i+CH));return btoa(s);}
+async function toWav(file){
+  const AC=window.AudioContext||window.webkitAudioContext;const ac=new AC();
+  try{
+    const src=await new Promise(function(ok,no){file.arrayBuffer().then(function(b){ac.decodeAudioData(b,ok,no);},no);});
+    const rate=16000,len=Math.ceil(src.duration*rate);
+    const off=new OfflineAudioContext(1,len,rate);const s=off.createBufferSource();s.buffer=src;s.connect(off.destination);s.start();
+    const out=(await off.startRendering()).getChannelData(0);
+    const buf=new ArrayBuffer(44+out.length*2),v=new DataView(buf);
+    const w=function(o,t){for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));};
+    w(0,"RIFF");v.setUint32(4,36+out.length*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+    v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,out.length*2,true);
+    for(let i=0;i<out.length;i++){const x=Math.max(-1,Math.min(1,out[i]));v.setInt16(44+i*2,x<0?x*0x8000:x*0x7fff,true);}
+    return {mime:"audio/wav",data:b64(buf)};
+  }finally{try{ac.close();}catch(e){}}
+}
+async function prep(file){
+  const e=ext(file.name),t=(file.type||"").toLowerCase();
+  let mime=RAW[e]||"";
+  if(!mime&&/^audio\/(ogg|mpeg|mp3|wav|x-wav|aac|flac|aiff)/.test(t))mime=t.replace("mp3","mpeg").replace("x-wav","wav");
+  if(mime&&file.size<18e6)return {mime:mime,data:b64(await file.arrayBuffer())};
+  try{const r=await toWav(file);if(r.data.length<26e6)return r;throw new Error("big");}
+  catch(err){if(err&&err.message==="big")throw new Error("ההקלטה ארוכה מדי לתמלול אחד (עד כ־13 דקות)");
+    if(mime)throw new Error("הקובץ גדול מדי (עד 18 מגה)");
+    throw new Error("הטלפון לא הצליח לפתוח את סוג הקובץ הזה");}
+}
+
+/* ---- ג'מיני ---- */
+async function transcribe(part){
+  if(!GMODEL){GMODEL=await pickModel(GKEY);try{localStorage.setItem("shir-chacham-gmodel",GMODEL);}catch(e){}}
+  const body={contents:[{parts:[{inline_data:{mime_type:part.mime,data:part.data}},{text:PROMPTS[MODE]}]}],
+    systemInstruction:{parts:[{text:"אתה מתמלל מקצועי של הודעות קוליות בעברית. אתה מחזיר טקסט רגיל בלבד, בלי כותרות, בלי הקדמה ובלי סימני markdown."}]},
+    generationConfig:{temperature:0.1}};
+  const ac=new AbortController();const to=setTimeout(function(){ac.abort();},120000);let r;
+  try{r=await fetch(GBASE+"models/"+GMODEL+":generateContent?key="+encodeURIComponent(GKEY),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:ac.signal});}
+  catch(e){throw new Error(ac.signal.aborted?"ג'מיני לא ענה תוך שתי דקות":"אין חיבור לאינטרנט");}
+  finally{clearTimeout(to);}
+  if(r.status===404){GMODEL="";try{localStorage.removeItem("shir-chacham-gmodel");}catch(e){}throw new Error("המודל הוחלף, לחץ שוב לנסות");}
+  if(r.status===429)throw new Error("נגמרה המכסה החינמית לעכשיו, נסה שוב בעוד כמה דקות");
+  if(r.status===413)throw new Error("הקובץ גדול מדי");
+  if(!r.ok)throw new Error(r.status===400||r.status===403?"המפתח לא תקין, או שג'מיני לא קיבל את הקובץ":"שגיאה "+r.status);
+  const j=await r.json();
+  const p=(((j.candidates||[])[0]||{}).content||{}).parts||[];
+  const txt=p.map(function(x){return x.text||"";}).join("").replace(/\*\*/g,"").trim();
+  if(!txt)throw new Error("התשובה חזרה ריקה");
+  return txt;
+}
+
+/* ---- רשימה ---- */
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function add(file){
+  const it={file:file,state:"wait"};ITEMS.push(it);
+  const c=el("div","card item"),name=el("div","name",file.name||"הקלטה");
+  const au=el("audio");au.controls=true;au.preload="metadata";au.src=URL.createObjectURL(file);
+  const load=el("div","notes");load.innerHTML="<span></span><span></span><span></span><span></span>";load.hidden=true;
+  const st=el("div","status");const tx=el("div","text");tx.contentEditable="true";tx.dataset.ph="התמלול יופיע כאן";
+  const row=el("div","row"),cp=el("button","sec acc","העתקה"),sh=el("button","sec","שיתוף"),again=el("button","sec","תמלול מחדש");
+  row.append(cp,sh,again);row.hidden=true;
+  c.append(name,au,load,st,tx,row);$("list").appendChild(c);
+  it.ui={st:st,tx:tx,row:row,load:load};
+  cp.addEventListener("click",function(){copy(tx.innerText.trim(),st);});
+  sh.addEventListener("click",function(){share(tx.innerText.trim(),st);});
+  again.addEventListener("click",function(){run(it);});
+  run(it);refreshAll();
+}
+async function run(it){
+  const u=it.ui;u.row.hidden=true;u.st.className="status";
+  if(!GKEY){it.state="nokey";u.st.textContent="צריך קודם לחבר את ג'מיני (למעלה)";keyUi();$("key").focus();return;}
+  it.state="busy";u.load.hidden=false;u.st.textContent="מכין את ההקלטה…";u.tx.textContent="";
+  try{
+    if(!it.part)it.part=await prep(it.file);
+    u.st.textContent="מתמלל…";
+    const t=await transcribe(it.part);
+    u.tx.textContent=t;it.state="done";u.st.className="status ok";u.st.textContent="מוכן. אפשר לתקן את הטקסט ישירות בתיבה.";u.row.hidden=false;
+  }catch(e){it.state="err";u.st.className="status bad";u.st.textContent="לא הצלחתי: "+(e&&e.message?e.message:"שגיאה");u.row.hidden=false;}
+  u.load.hidden=true;refreshAll();
+}
+function allText(){
+  const done=ITEMS.filter(function(i){return i.state==="done";});
+  if(done.length===1)return done[0].ui.tx.innerText.trim();
+  return done.map(function(i,n){return "הקלטה "+(n+1)+":\n"+i.ui.tx.innerText.trim();}).join("\n\n");
+}
+function refreshAll(){$("all").style.display=ITEMS.filter(function(i){return i.state==="done";}).length?"block":"none";}
+async function copy(t,st){
+  if(!t)return;
+  try{await navigator.clipboard.writeText(t);}
+  catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");}catch(x){}a.remove();}
+  st.className="status ok";st.textContent="הועתק";
+}
+async function share(t,st){
+  if(!t)return;
+  if(navigator.share){try{await navigator.share({text:t});return;}catch(e){if(e&&e.name==="AbortError")return;}}
+  location.href="https://wa.me/?text="+encodeURIComponent(t);
+}
+$("copyAll").addEventListener("click",function(){copy(allText(),$("allMsg"));});
+$("shareAll").addEventListener("click",function(){share(allText(),$("allMsg"));});
+$("clear").addEventListener("click",function(){ITEMS.length=0;$("list").textContent="";refreshAll();});
+$("pick").addEventListener("click",function(){$("file").click();});
+$("file").addEventListener("change",function(){Array.from(this.files||[]).forEach(add);this.value="";});
+
+/* ---- קבצים ששותפו מוואטסאפ ---- */
+async function inbox(){
+  if(!/[?&]shared=1/.test(location.search)||!("caches" in window))return;
+  history.replaceState(null,"","tamlul.html");
+  try{
+    const c=await caches.open("tamlul-inbox"),keys=await c.keys();
+    for(const k of keys){const r=await c.match(k);if(r){const b=await r.blob();const n=decodeURIComponent(r.headers.get("x-name")||"הקלטה.ogg");add(new File([b],n,{type:b.type}));}await c.delete(k);}
+  }catch(e){}
+}
+keyUi();inbox();
+if(/^https?:$/.test(location.protocol)&&"serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+window.__t={add:add,ITEMS:ITEMS};
+</script>
+</body>
+</html>
